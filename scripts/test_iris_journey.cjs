@@ -21,12 +21,19 @@ const menBookingMessages = {
   "opcion-men-natural-brow": "Hola Nohuska, quiero solicitar cita para laminado de cejas masculino con tinte híbrido de 55 €, con visagismo y depilación incluidos.",
   "opcion-men-bigote": "Hola Nohuska, quiero solicitar cita para laminado o alisado de bigote de 48 €. ¿Qué disponibilidad tenéis?"
 };
+const valuationMessages = {
+  "opcion-microblading": "Hola Nohuska, quiero solicitar una valoración para microblading de cejas. Me gustaría conocer el diseño y la disponibilidad.",
+  "opcion-nanoblading": "Hola Nohuska, quiero información sobre nanoblading hiperrealista y solicitar una valoración gratuita.",
+  "opcion-micropigmentacion": "Hola Nohuska, quiero consultar qué técnica de micropigmentación de cejas encaja mejor conmigo.",
+  "opcion-powder-brows": "Hola Nohuska, quiero información sobre Powder Brows y solicitar una valoración.",
+  "opcion-retoque-antiguo": "Hola Nohuska, tengo una micropigmentación de cejas antigua y quiero valorar si se puede retocar."
+};
 let cases = 0;
 for (const file of ["cejas-granollers.html", "extensiones-pestanas-granollers.html", "micropigmentacion-cejas-granollers.html", "lifting-pestanas-granollers.html", "nohuska-natural-brow-granollers.html", "nohuska-men-granollers.html"]) {
   const html = read("tratamientos/" + file);
   assert.match(html, /<label for="consultation-choice">/);
   assert.ok(html.indexOf("nohuska-conversiones.js") < html.indexOf("nohuska-recorrido.js"));
-  const options = [...html.matchAll(/<option\b([^>]*)>([^<]*)<\/option>/g)].map(m => ({ id: m[1].match(/id="([^"]+)"/)?.[1], value: m[1].match(/value="([^"]*)"/)[1], textContent: m[2], dataset: { bookingDetail: m[1].match(/data-booking-detail="([^"]+)"/)?.[1], bookingMessage: m[1].match(/data-booking-message="([^"]+)"/)?.[1], consultationLabel: m[1].match(/data-consultation-label="([^"]+)"/)?.[1] } }));
+  const options = [...html.matchAll(/<option\b([^>]*)>([^<]*)<\/option>/g)].map(m => ({ id: m[1].match(/id="([^"]+)"/)?.[1], value: m[1].match(/value="([^"]*)"/)[1], textContent: m[2], dataset: { bookingDetail: m[1].match(/data-booking-detail="([^"]+)"/)?.[1], bookingMessage: m[1].match(/data-booking-message="([^"]+)"/)?.[1], consultationLabel: m[1].match(/data-consultation-label="([^"]+)"/)?.[1], valuationMessage: m[1].match(/data-valuation-message="([^"]+)"/)?.[1] } }));
   const priced = /<select\b[^>]*\bdata-priced-options\b/.test(html);
   const pmu = file === "micropigmentacion-cejas-granollers.html";
   const lifting = file === "lifting-pestanas-granollers.html";
@@ -63,8 +70,10 @@ for (const file of ["cejas-granollers.html", "extensiones-pestanas-granollers.ht
     assert.deepEqual(options.slice(1).map(o => o.textContent).sort(), [
       "Micropigmentación de cejas · 230 €", "Microblading manual · 297 €", "Nanoblading manual · 297 €",
       "Corrección de un trabajo antiguo · A valorar", "Hair Stroke · A valorar", "Powder Brows · A valorar",
-      "Repaso de un trabajo de Nohuska · A valorar", "Trabajo de otro centro · A valorar"
+      "Repaso de un trabajo de Nohuska · A valorar", "Trabajo de otro centro · A valorar",
+      "Técnica mixta · A valorar", "Retoque de cejas antiguas · A valorar"
     ].sort());
+    for (const [id, message] of Object.entries(valuationMessages)) assert.equal(options.find(o => o.id === id).dataset.valuationMessage, message);
   }
   if (file === "nohuska-men-granollers.html") {
     for (const [id, expected] of Object.entries(menBookingMessages)) {
@@ -219,14 +228,17 @@ for (const file of ["cejas-granollers.html", "extensiones-pestanas-granollers.ht
       location.hash = "";
     }
     if (pmu) {
-      for (const [hash,label] of [["#microblading","Microblading manual"], ["#nanoblading","Nanoblading manual"], ["#resultado-nanoblading","Nanoblading manual"], ["#hair-stroke","Hair Stroke"], ["#repaso-nohuska","Repaso de un trabajo de Nohuska"], ["#trabajo-otro-centro","Trabajo de otro centro"], ["#correccion","Corrección de un trabajo antiguo"]]) {
+      for (const [hash,label] of [["#microblading","Microblading manual"], ["#nanoblading","Nanoblading manual"], ["#resultado-nanoblading","Nanoblading manual"], ["#hair-stroke","Hair Stroke"], ["#tecnica-mixta","Técnica mixta"], ["#retoque-antiguo","Retoque de cejas antiguas"], ["#repaso-nohuska","Repaso de un trabajo de Nohuska"], ["#trabajo-otro-centro","Trabajo de otro centro"], ["#correccion","Corrección de un trabajo antiguo"]]) {
         location.hash = hash; start();
         const [name, price] = options[choice.selectedIndex].textContent.split(" · ");
         assert.equal(name,label,"Keep the technique even when its reporting code is shared");
         for (const [i,link] of links.entries()) {
           const message = new URL(link.href).searchParams.get("text");
           if (link.dataset.fixedConsultation !== undefined) { assert.deepEqual(link,originals[i]); continue; }
-          assert(message.includes(label) && link.dataset.service === "micropigmentacion-cejas");
+          const exactValuation = originals[i].dataset.contactIntent === "valuation" && options[choice.selectedIndex].dataset.valuationMessage;
+          if (exactValuation) assert.equal(message.split("\n\nReferencia: WEB-")[0], exactValuation);
+          else assert(message.includes(label));
+          assert.equal(link.dataset.service, "micropigmentacion-cejas");
           if (originals[i].dataset.contactIntent === "appointment") assert(message.includes(price === "A valorar" ? "presupuesto" : "solicitar cita"));
           if (withReference) assert(message.endsWith("Referencia: WEB-MICROPIGMENTACION-CEJAS-GRANOLLERS-INSTAGRAM-SOCIAL"));
         }
@@ -237,7 +249,7 @@ for (const file of ["cejas-granollers.html", "extensiones-pestanas-granollers.ht
       }
       location.hash="";
       start();
-      for (const [label,intent] of [["Repaso de un trabajo de Nohuska","quote"],["Nanoblading manual","appointment"],["Trabajo de otro centro","quote"],["Microblading manual","appointment"],["Corrección de un trabajo antiguo","quote"],["Micropigmentación de cejas","appointment"]]) {
+      for (const [label,intent] of [["Repaso de un trabajo de Nohuska","quote"],["Nanoblading manual","appointment"],["Trabajo de otro centro","quote"],["Microblading manual","appointment"],["Corrección de un trabajo antiguo","quote"],["Técnica mixta","quote"],["Retoque de cejas antiguas","quote"],["Micropigmentación de cejas","appointment"]]) {
         choice.selectedIndex = options.findIndex(o=>o.textContent.startsWith(label+" · "));
         listeners.change(); listeners.pageshow();
         for (const [i,link] of links.entries()) if (originals[i].dataset.contactIntent === "appointment") assert.equal(link.dataset.contactIntent,intent);
@@ -276,7 +288,7 @@ for (const file of ["cejas-granollers.html", "extensiones-pestanas-granollers.ht
           } else if (original.dataset.contactIntent === "valuation") {
             assert.equal(link.dataset.contactIntent, "valuation");
             assert.equal(link.textContent, "Valoración gratuita: " + name);
-            assert.equal(message, "Hola Nohuska, quiero una valoración gratuita de " + name + " en Granollers.");
+            assert.equal(message, options[i].dataset.valuationMessage || "Hola Nohuska, quiero una valoración gratuita de " + name + " en Granollers.");
           } else {
             assert.equal(link.textContent, "Consultar " + name + " por WhatsApp");
             assert.equal(message, "Hola Nohuska, quiero consultar " + name + " en Granollers.");
@@ -356,7 +368,7 @@ for(const [position,service,words] of [['cierre-guia-extensiones','extensiones-p
 }
 const browPage = read("tratamientos/micropigmentacion-cejas-granollers.html");
 const browHero = pmuHero.match(/data-cta-position="hero-micropigmentacion-cejas-granollers-valoracion"[^>]*href="([^"]+)"/)[1];
-assert.match(new URL(browHero).searchParams.get("text"), /valoración gratuita de cejas.*microblading, nanoblading/);
+assert.equal(new URL(browHero).searchParams.get("text"), valuationMessages["opcion-micropigmentacion"]);
 assert.doesNotMatch(browPage, /sin disponibilidad confirmada|sin confirmar su disponibilidad|sin dar por confirmada|no confirma que se realicen/);
 const browSchema = JSON.parse(browPage.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
 assert(browPage.includes('data-fixed-consultation') && browPage.includes('Pedir valoración gratuita de nanoblading'));
@@ -378,3 +390,21 @@ const moustacheBookings = [...moustache.matchAll(/<a\b[^>]*data-contact-intent="
 assert.equal(moustacheBookings.length, 2, "Keep direct appointment choices in the bigote hero and closing section");
 for (const match of moustacheBookings) assert.equal(new URL(match[1]).searchParams.get("text"), menBookingMessages["opcion-men-bigote"]);
 console.log("PASS: five exact Men messages in selector and fixed cards; male section links, manual choice, reset and both bigote appointment links.");
+
+const powderPage = read("tratamientos/powder-brows-granollers.html");
+for (const [id, message] of Object.entries(valuationMessages)) {
+  const html = id === "opcion-powder-brows" ? powderPage : browPage;
+  const links = [...html.matchAll(/<a\b[^>]*data-contact-intent="valuation"[^>]*href="([^"]+)"[^>]*>/g)];
+  assert(links.some(link => new URL(link[1]).searchParams.get("text") === message), "Exact valuation works without JavaScript: " + id);
+}
+const powderValuations = [...powderPage.matchAll(/<a\b[^>]*data-contact-intent="valuation"[^>]*href="([^"]+)"[^>]*>/g)];
+assert.equal(powderValuations.length, 3);
+for (const link of powderValuations) assert.equal(new URL(link[1]).searchParams.get("text"), valuationMessages["opcion-powder-brows"]);
+const powderAdvice = powderPage.match(/<a\b[^>]*data-contact-intent="consultation"[^>]*href="([^"]+)"[^>]*>Solicitar orientación/);
+assert.equal(new URL(powderAdvice[1]).searchParams.get("text"), "Hola Nohuska, quiero valorar mis cejas antes de reservar Powder Brows");
+assert.equal((powderPage.match(/href="tel:\+34624011715"/g) || []).length, 2);
+assert(powderPage.includes('href="micropigmentacion-cejas-granollers.html#tecnica-mixta"'));
+assert(browSchema["@graph"].find(node => node["@type"] === "Service").serviceType.includes("Técnica mixta: pelo a pelo y sombreado"));
+assert.match(browPage, /id="tecnica-mixta" data-consultation-value="opcion-tecnica-mixta"/);
+assert.doesNotMatch(browPage + powderPage, /280\s*€/);
+console.log("PASS: five exact PMU valuation messages, no-JS links, mixed-technique quote and distinct prior-pigment orientation.");

@@ -70,7 +70,7 @@ assert.ok(/@media\(max-width:760px\)\{\.nohuska-cookie-banner\{[^}]*bottom:78px/
 console.log("PASS: firmas destinations, mobile contact routes/messages, responsive rule and lifting labels (static markup).");
 
 // Las barras fijas no deben competir con los contactos ni los campos del contenido.
-for (const file of ["tinte-hibrido-cejas-granollers.html", "lifting-pestanas-granollers.html", "nohuska-natural-brow-granollers.html", "cejas-granollers.html", "micropigmentacion-cejas-granollers.html", "limpieza-facial-coreana-granollers.html", "micropigmentacion-capilar-granollers.html", "centro-estetica-granollers.html", "freckles-barcelona.html", "micropigmentacion-pecas-granollers.html"]) {
+for (const file of ["tinte-hibrido-cejas-granollers.html", "lifting-pestanas-granollers.html", "nohuska-natural-brow-granollers.html", "cejas-granollers.html", "micropigmentacion-cejas-granollers.html", "powder-brows-granollers.html", "limpieza-facial-coreana-granollers.html", "micropigmentacion-capilar-granollers.html", "centro-estetica-granollers.html", "freckles-barcelona.html", "micropigmentacion-pecas-granollers.html"]) {
 const lifting=read("tratamientos/" + file);
 assert.match(lifting, /class="mobile-contact" hidden/);
 assert.match(lifting, /\.mobile-contact\[hidden\]\{display:none\}/);
@@ -91,18 +91,18 @@ callback([{target:contacts[1],isIntersecting:true},{target:contacts[0],isInterse
 callback([{target:contacts[1],isIntersecting:false}]);assert(!floating.hidden);
 callback([{target:preferences,isIntersecting:true}]);assert(floating.hidden);
 }
-console.log("PASS: ten treatment floating contacts yield to visible contacts, selection controls and cookie preferences.");
+console.log("PASS: eleven treatment floating contacts yield to visible contacts, selection controls and cookie preferences.");
 
 const menLayout=read('tratamientos/nohuska-men-granollers.html');
 assert(!menLayout.match(/<div\b[^>]*id="laminado-masculino"[^>]*>/)[0].includes('data-consultation-value'),'The general male lamination section must not assume tint or no tint');
 assert.match(menLayout,/footer \.nohuska-cookie-settings\{position:static/);
-for(const file of ['nohuska-men-granollers.html','cejas-valles-oriental.html','laminado-bigote-granollers.html']){
+for(const file of ['nohuska-men-granollers.html','cejas-valles-oriental.html','laminado-bigote-granollers.html','powder-brows-granollers.html']){
 const footerLayout=read('tratamientos/'+file);
 assert.match(footerLayout,/footer \.nohuska-cookie-settings\{position:static/);
-const footerCookieScript=[...footerLayout.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(m=>m[1].includes('nohuska-cookie-settings'))[1];
+const footerCookieScript=[...footerLayout.matchAll(/<script(?: data-mobile-contact-visibility)?>([\s\S]*?)<\/script>/g)].find(m=>m[1].includes('nohuska-cookie-settings'))[1];
 for(const present of [true,false]){
  const existing=present?{}:null;let moved=null;
- require('node:vm').runInNewContext(footerCookieScript,{document:{addEventListener:(event,fn)=>{assert.equal(event,'DOMContentLoaded');fn();},querySelector:selector=>selector==='.nohuska-cookie-settings'?existing:{appendChild:node=>{moved=node;}}}});
+ require('node:vm').runInNewContext(footerCookieScript,{window:{},document:{addEventListener:(event,fn)=>{assert.equal(event,'DOMContentLoaded');fn();},querySelector:selector=>selector==='.nohuska-cookie-settings'?existing:{appendChild:node=>{moved=node;}}}});
  assert.equal(moved,existing,'Move the existing cookie control, without cloning it or failing when absent');
 }
 }

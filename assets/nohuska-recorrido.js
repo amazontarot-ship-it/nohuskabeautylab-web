@@ -42,6 +42,7 @@
       if (link.dataset.contactIntent === "quote") selectedMessage = "Hola Nohuska, quiero una valoración gratuita de " + technique + " en Granollers para conocer mi presupuesto.";
       if (original.intent === "appointment" && option.dataset.bookingMessage) selectedMessage = option.dataset.bookingMessage;
       else if (original.intent === "appointment" && option.dataset.bookingDetail) selectedMessage += " Incluye " + option.dataset.bookingDetail + ". ¿Qué disponibilidad hay?";
+      if (original.intent === "valuation" && option.dataset.valuationMessage) selectedMessage = option.dataset.valuationMessage;
       url.searchParams.set("text", selectedMessage + finishMessage + suffix);
       link.href = url.toString();
       link.dataset.service = choice.value;
