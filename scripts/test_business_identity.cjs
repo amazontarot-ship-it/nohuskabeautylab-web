@@ -341,6 +341,66 @@ for(const question of moustacheGraph.find(node=>node['@type']==='FAQPage').mainE
 assert(moustachePage.includes('50 minutos') && moustachePage.includes('productos aptos para esta zona') && moustachePage.includes('no muestra un resultado de laminado de bigote'));
 const maleCapilar=fs.readFileSync(path.join(root,'tratamientos/micropigmentacion-capilar-granollers.html'),'utf8');
 assert(maleCapilar.includes('450 € cubren las 3 sesiones del plan') && maleCapilar.includes('no 450 € por sesión'),'Entradas price is the complete three-session plan');
+
+// Capilar: confirmed entradas package, separate objectives and contextual enquiries.
+const capilarConfirmedPrice="Desde 450 €. Para entradas, el precio es de 450 € en total e incluye las 3 sesiones del plan, no 450 € por sesión. Las demás zonas y objetivos se presupuestan tras una valoración gratuita.";
+const capilarWomanMessage="Hola Nohuska, quiero solicitar una valoración de micropigmentación capilar para mujer. Me gustaría mejorar visualmente la densidad de una zona.";
+const capilarManMessage="Hola Nohuska, quiero información sobre micropigmentación capilar masculina y solicitar una valoración.";
+const capilarShavedMessage="Hola Nohuska, quiero consultar la micropigmentación capilar efecto rapado y conocer el presupuesto.";
+const capilarBarcelona=fs.readFileSync(path.join(root,'tratamientos/micropigmentacion-capilar-barcelona.html'),'utf8');
+const capilarWomenGuide=fs.readFileSync(path.join(root,'guias/micropigmentacion-capilar-mujer-densidad-entradas.html'),'utf8');
+const capilarPriceGuide=fs.readFileSync(path.join(root,'guias/micropigmentacion-capilar-precio-duracion-sesiones.html'),'utf8');
+for(const [html,question,visible] of [[maleCapilar,'¿Cuánto cuesta la micropigmentación capilar en Granollers?','¿Cuánto cuesta en Granollers?'],[capilarBarcelona,'¿Cuánto cuesta?','¿Cuánto cuesta?'],[capilarPriceGuide,'¿Cuánto cuesta la micropigmentación capilar?','¿Cuánto cuesta la micropigmentación capilar?']]){
+ const graph=JSON.parse(html.match(/type="application\/ld\+json"[^>]*>([^]*?)<\/script>/i)[1])['@graph'];
+ const answer=graph.find(n=>n['@type']==='FAQPage').mainEntity.find(q=>q.name===question).acceptedAnswer.text;
+ assert.equal(answer,capilarConfirmedPrice,'450 EUR covers the complete three-session entradas plan only');
+ const displayed=[...html.matchAll(/<summary>([^]*?)<\/summary><p>([^]*?)<\/p>/g)].find(m=>m[1]===visible)[2];
+ assert.equal(displayed,answer,'Visible and structured capilar pricing must agree');
+}
+const capilarPriceFaq=JSON.parse(capilarPriceGuide.match(/type="application\/ld\+json"[^>]*>([^]*?)<\/script>/i)[1])['@graph'].find(n=>n['@type']==='FAQPage');
+const capilarSessions=capilarPriceFaq.mainEntity.find(q=>q.name==='¿Cuántas sesiones se necesitan?').acceptedAnswer.text;
+assert.equal(capilarSessions,"Para entradas, el plan confirmado incluye 3 sesiones por 450 € en total. Para otras zonas no hay un número fijo: depende de la piel, de cómo se distribuye el cabello y del acabado que buscas.");
+assert.equal(capilarPriceGuide.match(/<summary>¿Cuántas sesiones se necesitan\?<\/summary><p>([^]*?)<\/p>/)[1],capilarSessions);
+for(const html of [maleCapilar,capilarBarcelona]){
+ const service=JSON.parse(html.match(/type="application\/ld\+json"[^>]*>([^]*?)<\/script>/i)[1])['@graph'].find(n=>n['@type']==='Service');
+ assert(service.serviceType.includes('Efecto rapado'));
+ assert.match(service.description,/mujeres y hombres/);
+ assert.match(service.description,/efecto rapado/);
+}
+assert(!capilarBarcelona.includes('Muchas consultas que recibimos desde Barcelona'));
+assert.match(capilarBarcelona,/efecto densidad[\s\S]*efecto rapado/i);
+assert.match(maleCapilar,/43 reseñas del centro · consulta del <time datetime="2026-11-30">30\/11\/2026<\/time>/);
+for(const [html,position,expected] of [[maleCapilar,'capilar-mujer-valoracion',capilarWomanMessage],[capilarBarcelona,'barcelona-capilar-masculina',capilarManMessage],[capilarBarcelona,'barcelona-capilar-rapado',capilarShavedMessage]]){
+ const tag=html.match(new RegExp('<a\\b[^>]*data-cta-position="'+position+'"[^>]*>'))[0];
+ assert(tag.includes('data-service="micropigmentacion-capilar"') && tag.includes('data-contact-intent="valuation"') && tag.includes('data-fixed-consultation'));
+ assert.equal(new URL(tag.match(/href="([^"]+)"/)[1]).searchParams.get('text'),expected);
+}
+for(const [html,purpose] of [[capilarWomenGuide,'woman'],[capilarPriceGuide,'price']]){
+ const contacts=[...html.matchAll(/<a\b[^>]*href="(https:\/\/wa.me\/[^"]+)"[^>]*>/g)];
+ assert.equal(contacts.length,4);
+ for(const [index,match] of contacts.entries()){
+  const text=new URL(match[1]).searchParams.get('text');
+  for(const attr of ['data-service="micropigmentacion-capilar"','data-contact-intent="valuation"','data-fixed-consultation','data-cta-position='])assert(match[0].includes(attr));
+  if(purpose==='woman'){assert.match(text,/para mujer/);if(index!==1)assert.equal(text,capilarWomanMessage);}
+  else assert.match(text,/presupuesto/);
+  if(index===1)assert.match(text,/fotografías/,'Do not turn the photo enquiry into a generic valuation');
+  assert.doesNotMatch(text,/solicitar cita|450\s*€/);
+ }
+}
+assert(capilarWomenGuide.includes('href="../resultados.html#capilar"'));
+for(const [position,expected] of [['capilar-caida-orientacion','Hola Nohuska, noto caída o poca densidad y quiero saber si la micropigmentación capilar puede encajar con mi caso'],['capilar-fotos-orientacion','Hola Nohuska, quiero enviar fotografías para una valoración de micropigmentación capilar. Referencia: WEB-CAPILAR-FOTOS'],['capilar-desplazamiento-orientacion','Hola Nohuska, quiero enviar fotografías para una valoración capilar. Referencia: WEB-CAPILAR-ZONA']]){
+ const tag=maleCapilar.match(new RegExp('<a\\b[^>]*data-cta-position="'+position+'"[^>]*>'))[0];
+ assert(tag.includes('data-contact-intent="valuation"')&&tag.includes('data-service="micropigmentacion-capilar"')&&tag.includes('data-fixed-consultation'));
+ assert.equal(new URL(tag.match(/href="([^"]+)"/)[1]).searchParams.get('text'),expected,'Keep the original motive and legacy reference');
+}
+const capilarBcnBooking=capilarBarcelona.match(/<a\b[^>]*data-contact-intent="appointment"[^>]*href="([^"]+)"[^>]*>/g);
+assert.equal(capilarBcnBooking.length,1);
+assert.equal(new URL(capilarBcnBooking[0].match(/href="([^"]+)"/)[1]).searchParams.get('text'),"Hola Nohuska, quiero solicitar cita para micropigmentación capilar en Granollers, tras confirmar mi valoración y presupuesto. ¿Qué disponibilidad tenéis?");
+assert(capilarBarcelona.includes('href="tel:+34624011715"') && capilarBarcelona.includes('Una consulta por WhatsApp no confirma una reserva'));
+for(const [position,text] of [['barcelona-capilar-fotos-hero','Hola Nohuska, vengo desde Barcelona y quiero valorar micropigmentación capilar'],['barcelona-capilar-fotos-panel','Hola Nohuska, quiero enviar fotos para valorar micropigmentación capilar desde Barcelona'],['barcelona-capilar-valoracion-cierre','Hola Nohuska, quiero valorar micropigmentación capilar desde Barcelona'],['barcelona-capilar-valoracion-movil','Hola Nohuska, quiero información sobre micropigmentación capilar']]){
+ const tag=capilarBarcelona.match(new RegExp('<a\\b[^>]*data-cta-position="'+position+'"[^>]*>'))[0];
+ assert.equal(new URL(tag.match(/href="([^"]+)"/)[1]).searchParams.get('text'),text,'Preserve the original Barcelona motive and origin');
+}
 const originalNanoContact=brow.match(/<a\b[^>]*data-cta-position="caso-nanoblading"[^>]*>/)[0];
 assert(originalNanoContact.includes('data-fixed-consultation') && originalNanoContact.includes('data-contact-intent="valuation"'));
 assert.match(new URL(originalNanoContact.match(/href="([^"]+)"/)[1]).searchParams.get('text'),/valoración gratuita.*nanoblading.*antes y después/i,'Keep the own-case nanoblading enquiry specific');
