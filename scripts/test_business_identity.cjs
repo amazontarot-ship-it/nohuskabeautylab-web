@@ -176,6 +176,8 @@ for(const [name,price,url] of [['Lifting de pestañas · Lash Lift','55','liftin
 }
 assert(liftingHero.indexOf('55 €')<liftingHero.indexOf('<img'),'Show the confirmed lifting offer before its photo');
 assert(liftingHero.includes('sin tinte')&&liftingHero.includes('45 €')&&liftingHero.includes('45 min aprox.')&&liftingHero.includes('tinte vegano')&&liftingHero.includes('1 h aprox.'));
+assert.match(liftingHero,/hidratación incluida y curvatura personalizada[^]*?Sin tinte: 45 €/,'Show the included care and personalized curvature before the prices');
+assert(liftingPage.includes('42 reseñas del centro · consulta del <time datetime="2026-11-30">30/11/2026</time>'),'Keep the verified Google count dated and business-wide');
 const extensionHero=extensions.match(/<section class="hero">([^]*?)<\/section>/)[1];
 for(const price of ['Primera puesta: 55 €','Relleno: 35 €','Click Lash™: 35 €'])assert(extensionHero.indexOf(price)>=0&&extensionHero.indexOf(price)<extensionHero.indexOf('<img'),'Show the initial fee, refill and Click Lash price before the photo');
 assert(lashesGraph.find(v=>v['@type']==='Service').serviceType.includes('Extensiones de pestañas de volumen'));
