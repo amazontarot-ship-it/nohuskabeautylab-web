@@ -13,7 +13,7 @@
     var finishMessage = preference ? "\nAcabado que busco: " + preference : "";
     // La valoración no lleva tarifa. Un trabajo a valorar tampoco ofrece cita de tratamiento.
     var terms = choice.dataset.pricedOptions !== undefined && option.textContent.match(/^(.+) · (\d+ €|A valorar)$/);
-    var technique = terms ? terms[1] : option.textContent;
+    var technique = option.dataset.consultationLabel || (terms ? terms[1] : option.textContent);
     var quoteOnly = terms && terms[2] === "A valorar";
     links.forEach(function (original) {
       var link = original.link;
@@ -40,7 +40,8 @@
         ? message.split("\n\nReferencia: WEB-")[0] + "\nMe interesa: " + technique + "."
         : "Hola Nohuska, quiero " + request + (original.intent === "appointment" ? option.textContent : technique) + " en Granollers.";
       if (link.dataset.contactIntent === "quote") selectedMessage = "Hola Nohuska, quiero una valoración gratuita de " + technique + " en Granollers para conocer mi presupuesto.";
-      if (original.intent === "appointment" && option.dataset && option.dataset.bookingDetail) selectedMessage += " Incluye " + option.dataset.bookingDetail + ". ¿Qué disponibilidad hay?";
+      if (original.intent === "appointment" && option.dataset.bookingMessage) selectedMessage = option.dataset.bookingMessage;
+      else if (original.intent === "appointment" && option.dataset.bookingDetail) selectedMessage += " Incluye " + option.dataset.bookingDetail + ". ¿Qué disponibilidad hay?";
       url.searchParams.set("text", selectedMessage + finishMessage + suffix);
       link.href = url.toString();
       link.dataset.service = choice.value;

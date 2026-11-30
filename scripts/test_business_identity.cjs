@@ -127,7 +127,8 @@ for(const file of ['nohuska-natural-brow-granollers.html','lifting-pestanas-gran
 }
 const naturalSnippet=fs.readFileSync(path.join(root,'tratamientos/nohuska-natural-brow-granollers.html'),'utf8');
 assert.equal([...naturalSnippet.matchAll(/<div class="fact" data-nosnippet>/g)].length,2,'Exclude only the duplicate price/time cards from snippets');
-assert(naturalSnippet.includes('Natural Brow incluye visagismo, diseño, laminado, depilación y tinte de cejas'),'Natural Brow must make the complete package scope explicit');
+assert(naturalSnippet.includes('Natural Brow incluye visagismo, diseño, laminado, depilación y tinte híbrido de cejas'),'Natural Brow must make the complete package scope explicit');
+assert(naturalSnippet.includes('5,0/5 · 42 reseñas del centro') && naturalSnippet.includes('<time datetime="2026-11-30">30 de noviembre de 2026</time>'));
 assert(!/<(?:main|body)[^>]*data-nosnippet/.test(naturalSnippet),'Keep the treatment content available for search snippets');
 const bcnNanoTime=barcelonaGraph.find(v=>v["@type"]==="FAQPage").mainEntity.find(v=>v.name==="¿Cuánto tiempo debo reservar para nanoblading?").acceptedAnswer.text;
 assert.equal(barcelona.match(/<summary>¿Cuánto tiempo debo reservar para nanoblading\?<\/summary><p>([^]*?)<\/p>/)[1],bcnNanoTime);
@@ -224,7 +225,7 @@ const naturalGraph=JSON.parse(naturalSnippet.match(/type="application\/ld\+json"
 const noTint=naturalGraph.find(v=>v['@type']==='Service' && (v.url||'').endsWith('#laminado-sin-tinte'));assert.equal(Number(noTint.offers.price),45);assert.equal(noTint.offers.priceCurrency,'EUR');
 const naturalFaq=naturalGraph.find(v=>v['@type']==='FAQPage');
 const naturalService=naturalGraph.find(v=>v['@type']==='Service');
-for(const component of ['Diseño de cejas','Tinte de cejas']){
+for(const component of ['Diseño de cejas','Tinte híbrido de cejas']){
  assert(naturalService.serviceType.includes(component),'Natural Brow includes '+component);
  assert(!naturalService.alternateName.includes(component+' Granollers'),'The package is not an alias for the standalone service: '+component);
 }

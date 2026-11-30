@@ -6,12 +6,20 @@ const vm = require("node:vm");
 const assert = require("node:assert/strict");
 const read = file => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
 const script = read("assets/nohuska-recorrido.js");
+const bookingMessages = {
+  "noTint": "Hola Nohuska, quiero solicitar cita para laminado de cejas sin tinte de 45 €, con visagismo y depilación incluidos. ¿Qué disponibilidad tenéis?",
+  "brow": "Hola Nohuska, quiero solicitar cita para Natural Brow™ de 55 €, con visagismo, depilación, laminado y tinte. ¿Qué disponibilidad tenéis?",
+  "design": "Hola Nohuska, quiero solicitar cita para diseño personalizado de cejas con depilación. ¿Qué disponibilidad tenéis?",
+  "visagism": "Hola Nohuska, quiero información sobre diseño de cejas con visagismo y solicitar una cita.",
+  "maintenance": "Hola Nohuska, quiero solicitar cita para mantenimiento y depilación de cejas.",
+  "tint": "Hola Nohuska, quiero solicitar cita para tinte híbrido de cejas de 35 €. ¿Qué disponibilidad tenéis?"
+};
 let cases = 0;
 for (const file of ["cejas-granollers.html", "extensiones-pestanas-granollers.html", "micropigmentacion-cejas-granollers.html", "lifting-pestanas-granollers.html", "nohuska-natural-brow-granollers.html", "nohuska-men-granollers.html"]) {
   const html = read("tratamientos/" + file);
   assert.match(html, /<label for="consultation-choice">/);
   assert.ok(html.indexOf("nohuska-conversiones.js") < html.indexOf("nohuska-recorrido.js"));
-  const options = [...html.matchAll(/<option\b([^>]*)>([^<]*)<\/option>/g)].map(m => ({ id: m[1].match(/id="([^"]+)"/)?.[1], value: m[1].match(/value="([^"]*)"/)[1], textContent: m[2], dataset: { bookingDetail: m[1].match(/data-booking-detail="([^"]+)"/)?.[1] } }));
+  const options = [...html.matchAll(/<option\b([^>]*)>([^<]*)<\/option>/g)].map(m => ({ id: m[1].match(/id="([^"]+)"/)?.[1], value: m[1].match(/value="([^"]*)"/)[1], textContent: m[2], dataset: { bookingDetail: m[1].match(/data-booking-detail="([^"]+)"/)?.[1], bookingMessage: m[1].match(/data-booking-message="([^"]+)"/)?.[1], consultationLabel: m[1].match(/data-consultation-label="([^"]+)"/)?.[1] } }));
   const priced = /<select\b[^>]*\bdata-priced-options\b/.test(html);
   const pmu = file === "micropigmentacion-cejas-granollers.html";
   const lifting = file === "lifting-pestanas-granollers.html";
@@ -40,7 +48,9 @@ for (const file of ["cejas-granollers.html", "extensiones-pestanas-granollers.ht
     ]);
     for (const o of options.slice(1)) assert.match(o.dataset.bookingDetail, /visagismo, diseño personalizado, depilación(?: y|,) laminado/);
     assert.doesNotMatch(options[1].dataset.bookingDetail, /tinte/);
-    assert.match(options[2].dataset.bookingDetail, /tinte/);
+    assert.match(options[2].dataset.bookingDetail, /tinte híbrido/);
+    assert.equal(options[1].dataset.bookingMessage, bookingMessages.noTint);
+    assert.equal(options[2].dataset.bookingMessage, bookingMessages.brow);
     assert.match(html, /data-consultation-finish[^>]*maxlength="120"|maxlength="120"[^>]*data-consultation-finish/);
   } else if (pmu) {
     assert.deepEqual(options.slice(1).map(o => o.textContent).sort(), [
@@ -87,7 +97,7 @@ for (const file of ["cejas-granollers.html", "extensiones-pestanas-granollers.ht
         location.hash = hash; start();
         assert.equal(choice.selectedIndex, index, "An official offer link selects that modality, not a default 55 € package");
         const text = new URL(links.find(l => l.dataset.contactIntent === "appointment").href).searchParams.get("text");
-        assert(text.includes(options[index].textContent) && text.includes(options[index].dataset.bookingDetail));
+        assert.equal(text.split("\n\nReferencia: WEB-")[0], options[index].dataset.bookingMessage);
         choice.selectedIndex = 0; listeners.change(); listeners.hashchange();
         assert.deepEqual(links, originals);
       }
@@ -102,7 +112,7 @@ for (const file of ["cejas-granollers.html", "extensiones-pestanas-granollers.ht
           assert.equal((text.match(/Acabado que busco:/g) || []).length, 1);
           assert.equal(link.dataset.contactIntent, originals[i].dataset.contactIntent);
           if (!index) { assert.doesNotMatch(text, /€/); assert(text.includes("con tinte") && text.includes("sin tinte")); }
-          else assert(text.includes(options[index].textContent.split(" · ")[0]));
+          else assert(text.includes(link.dataset.contactIntent === "appointment" ? options[index].dataset.bookingMessage : options[index].textContent.split(" · ")[0]));
           if (withReference) assert(text.endsWith("Referencia: WEB-" + (index ? options[index].value : originals[i].dataset.service).toUpperCase() + "-GRANOLLERS-INSTAGRAM-SOCIAL"));
         }
         finish.value = "x".repeat(200); listeners["finish-input"]();
@@ -159,13 +169,16 @@ for (const file of ["cejas-granollers.html", "extensiones-pestanas-granollers.ht
       location.hash = "";
     }
     if (file === "cejas-granollers.html") {
+      for (const [key, expected] of [["opcion-diseno-cejas", bookingMessages.design], ["opcion-visagismo-cejas", bookingMessages.visagism], ["opcion-depilacion-cejas", bookingMessages.maintenance], ["tinte-cejas", bookingMessages.tint], ["laminado-cejas", bookingMessages.noTint], ["nohuska-brow", bookingMessages.brow]]) {
+        assert.equal(options.find(o => o.id === key || o.value === key).dataset.bookingMessage, expected);
+      }
       const guide=read("tratamientos/guia-tratamientos-nohuska.html");
-      for (const [hash,label] of [["#diseno-cejas","Diseño de cejas"],["#depilacion-cejas","Depilación de cejas"]]) {
+      for (const [hash,label] of [["#diseno-cejas","Diseño de cejas"],["#depilacion-cejas","Mantenimiento y depilación de cejas"]]) {
         assert(guide.includes('href="cejas-granollers.html'+hash+'"'));
         location.hash=hash; start();
         assert.equal(options[choice.selectedIndex].textContent,label);
         const booking=links.find(link=>link.dataset.contactIntent==="appointment");
-        assert(new URL(booking.href).searchParams.get("text").includes("solicitar cita para "+label));
+        assert.equal(new URL(booking.href).searchParams.get("text").split("\n\nReferencia: WEB-")[0], options[choice.selectedIndex].dataset.bookingMessage);
         choice.selectedIndex=0; listeners.change(); assert.deepEqual(links,originals);
       }
       location.hash="";
@@ -224,7 +237,7 @@ for (const file of ["cejas-granollers.html", "extensiones-pestanas-granollers.ht
             assert.equal(link.dataset.contactIntent, "appointment");
             assert.equal(link.textContent, price + " · Reservar " + name);
             const detail = options[i].dataset.bookingDetail;
-            assert.equal(message, "Hola Nohuska, quiero solicitar cita para " + options[i].textContent + " en Granollers." + (detail ? " Incluye " + detail + ". ¿Qué disponibilidad hay?" : ""));
+            assert.equal(message, options[i].dataset.bookingMessage || "Hola Nohuska, quiero solicitar cita para " + options[i].textContent + " en Granollers." + (detail ? " Incluye " + detail + ". ¿Qué disponibilidad hay?" : ""));
           } else if (original.dataset.contactIntent === "valuation") {
             assert.equal(link.dataset.contactIntent, "valuation");
             assert.equal(link.textContent, "Valoración gratuita: " + name);
@@ -234,14 +247,17 @@ for (const file of ["cejas-granollers.html", "extensiones-pestanas-granollers.ht
             assert.equal(message, "Hola Nohuska, quiero consultar " + name + " en Granollers.");
           }
         } else if (link.dataset.contactIntent === "valuation") {
-          assert.ok(url.searchParams.get("text").includes("una valoración gratuita de " + options[i].textContent));
-          assert.equal(link.textContent, "Valoración gratuita: " + options[i].textContent);
+          const label = options[i].dataset.consultationLabel || options[i].textContent;
+          assert.ok(url.searchParams.get("text").includes("una valoración gratuita de " + label));
+          assert.equal(link.textContent, "Valoración gratuita: " + label);
+          assert.doesNotMatch(url.searchParams.get("text"), /€/);
         } else if (link.dataset.contactIntent === "appointment") {
-          assert.ok(url.searchParams.get("text").includes("solicitar cita para " + options[i].textContent));
-          assert.equal(link.textContent, "Solicitar cita de " + options[i].textContent);
+          assert.equal(url.searchParams.get("text").split("\n\nReferencia: WEB-")[0], options[i].dataset.bookingMessage);
+          assert.equal(link.textContent, "Solicitar cita de " + (options[i].dataset.consultationLabel || options[i].textContent));
         } else {
-          assert.ok(url.searchParams.get("text").includes(options[i].textContent));
-          assert.equal(link.textContent, "Consultar " + options[i].textContent + " por WhatsApp");
+          const label = options[i].dataset.consultationLabel || options[i].textContent;
+          assert.ok(url.searchParams.get("text").includes(label));
+          assert.equal(link.textContent, "Consultar " + label + " por WhatsApp");
         }
         assert.equal(link.dataset.service, options[i].value);
         assert.equal(link.dataset.ctaPosition, "conservada");
