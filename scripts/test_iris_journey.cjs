@@ -14,6 +14,13 @@ const bookingMessages = {
   "maintenance": "Hola Nohuska, quiero solicitar cita para mantenimiento y depilación de cejas.",
   "tint": "Hola Nohuska, quiero solicitar cita para tinte híbrido de cejas de 35 €. ¿Qué disponibilidad tenéis?"
 };
+const menBookingMessages = {
+  "opcion-men-diseno": "Hola Nohuska, quiero solicitar cita para mantenimiento y depilación de cejas masculino de 15 €. ¿Qué disponibilidad tenéis?",
+  "opcion-men-premium": "Hola Nohuska, quiero solicitar cita para diseño de cejas masculino Premium con visagismo y depilación por 18 €. ¿Qué disponibilidad tenéis?",
+  "opcion-men-laminado": "Hola Nohuska, quiero solicitar cita para laminado de cejas masculino sin tinte de 45 €, con visagismo y depilación incluidos.",
+  "opcion-men-natural-brow": "Hola Nohuska, quiero solicitar cita para laminado de cejas masculino con tinte híbrido de 55 €, con visagismo y depilación incluidos.",
+  "opcion-men-bigote": "Hola Nohuska, quiero solicitar cita para laminado o alisado de bigote de 48 €. ¿Qué disponibilidad tenéis?"
+};
 let cases = 0;
 for (const file of ["cejas-granollers.html", "extensiones-pestanas-granollers.html", "micropigmentacion-cejas-granollers.html", "lifting-pestanas-granollers.html", "nohuska-natural-brow-granollers.html", "nohuska-men-granollers.html"]) {
   const html = read("tratamientos/" + file);
@@ -58,6 +65,17 @@ for (const file of ["cejas-granollers.html", "extensiones-pestanas-granollers.ht
       "Corrección de un trabajo antiguo · A valorar", "Hair Stroke · A valorar", "Powder Brows · A valorar",
       "Repaso de un trabajo de Nohuska · A valorar", "Trabajo de otro centro · A valorar"
     ].sort());
+  }
+  if (file === "nohuska-men-granollers.html") {
+    for (const [id, expected] of Object.entries(menBookingMessages)) {
+      const option = options.find(o => o.id === id);
+      assert.equal(option.dataset.bookingMessage, expected, "Keep the owner's exact male service message");
+      const position = "men-tarjeta-" + id.replace("opcion-men-", "");
+      const tag = html.match(new RegExp('<a\\b[^>]*data-cta-position="' + position + '"[^>]*>'))[0];
+      assert(tag.includes("data-fixed-consultation") && tag.includes('data-contact-intent="appointment"'));
+      assert(tag.includes('data-service="' + option.value + '"'));
+      assert.equal(new URL(tag.match(/href="([^"]+)"/)[1]).searchParams.get("text"), expected, "The card must work without JavaScript");
+    }
   }
   for (const withReference of [false, true]) {
     const links = [...html.matchAll(/<a\b([^>]*href="https:\/\/wa.me\/34624011715[^>]+)>([^<]*)<\/a>/g)].map(m => {
@@ -182,6 +200,23 @@ for (const file of ["cejas-granollers.html", "extensiones-pestanas-granollers.ht
         choice.selectedIndex=0; listeners.change(); assert.deepEqual(links,originals);
       }
       location.hash="";
+    }
+    if (file === "nohuska-men-granollers.html") {
+      for (const [hash, id] of [["#diseno-masculino", "opcion-men-diseno"], ["#diseno-premium", "opcion-men-premium"], ["#bigote", "opcion-men-bigote"]]) {
+        location.hash = hash; start();
+        assert.equal(options[choice.selectedIndex].id, id);
+        const booking = links.find(link => link.dataset.contactIntent === "appointment" && link.dataset.fixedConsultation === undefined);
+        assert.equal(new URL(booking.href).searchParams.get("text").split("\n\nReferencia: WEB-")[0], menBookingMessages[id]);
+        choice.selectedIndex = 0; listeners.change(); assert.deepEqual(links, originals);
+      }
+      location.hash = "#laminado-masculino"; start();
+      assert.equal(choice.selectedIndex, 0, "The general laminado section must not select tint by default");
+      const tintIndex = options.findIndex(o => o.id === "opcion-men-natural-brow");
+      choice.selectedIndex = tintIndex; listeners.change();
+      location.hash = "#diseno-masculino"; listeners.hashchange(); listeners.pageshow();
+      assert.equal(choice.selectedIndex, tintIndex, "An explicit male modality wins over later section browsing");
+      choice.selectedIndex = 0; listeners.change(); assert.deepEqual(links, originals);
+      location.hash = "";
     }
     if (pmu) {
       for (const [hash,label] of [["#microblading","Microblading manual"], ["#nanoblading","Nanoblading manual"], ["#resultado-nanoblading","Nanoblading manual"], ["#hair-stroke","Hair Stroke"], ["#repaso-nohuska","Repaso de un trabajo de Nohuska"], ["#trabajo-otro-centro","Trabajo de otro centro"], ["#correccion","Corrección de un trabajo antiguo"]]) {
@@ -337,3 +372,9 @@ for (const technique of ["Microblading manual", "Nanoblading manual"]) {
 }
 assert.ok(home.includes('data-service="tinte-cejas"'));
 console.log(`PASS: ${contacts} treatment WhatsApp destinations with predefined context; specific modality tags and confirmed manual microblading/nanoblading offer.`);
+
+const moustache = read("tratamientos/laminado-bigote-granollers.html");
+const moustacheBookings = [...moustache.matchAll(/<a\b[^>]*data-contact-intent="appointment"[^>]*href="([^"]+)"/g)];
+assert.equal(moustacheBookings.length, 2, "Keep direct appointment choices in the bigote hero and closing section");
+for (const match of moustacheBookings) assert.equal(new URL(match[1]).searchParams.get("text"), menBookingMessages["opcion-men-bigote"]);
+console.log("PASS: five exact Men messages in selector and fixed cards; male section links, manual choice, reset and both bigote appointment links.");

@@ -96,7 +96,7 @@ console.log("PASS: ten treatment floating contacts yield to visible contacts, se
 const menLayout=read('tratamientos/nohuska-men-granollers.html');
 assert(!menLayout.match(/<div\b[^>]*id="laminado-masculino"[^>]*>/)[0].includes('data-consultation-value'),'The general male lamination section must not assume tint or no tint');
 assert.match(menLayout,/footer \.nohuska-cookie-settings\{position:static/);
-for(const file of ['nohuska-men-granollers.html','cejas-valles-oriental.html']){
+for(const file of ['nohuska-men-granollers.html','cejas-valles-oriental.html','laminado-bigote-granollers.html']){
 const footerLayout=read('tratamientos/'+file);
 assert.match(footerLayout,/footer \.nohuska-cookie-settings\{position:static/);
 const footerCookieScript=[...footerLayout.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(m=>m[1].includes('nohuska-cookie-settings'))[1];
@@ -134,7 +134,11 @@ for(const [file,service,word] of [['nohuska-men-granollers.html','nohuska-men',/
  const html=read('tratamientos/'+file);
  for(const tag of html.matchAll(/<a\b[^>]*href="(https:\/\/wa\.me\/[^\"]+|tel:[^\"]+)"[^>]*>/g)){
   const href=tag[1];if(href.startsWith('tel:')){assert.equal(href,'tel:+34624011715');continue;}
-  const url=new URL(href),message=url.searchParams.get('text');assert.equal(url.origin+url.pathname,'https://wa.me/34624011715');assert.match(message,word);
+  const url=new URL(href),message=url.searchParams.get('text');assert.equal(url.origin+url.pathname,'https://wa.me/34624011715');
+  if(file==='nohuska-men-granollers.html' && tag[0].includes('data-cta-position="men-tarjeta-bigote"')) {
+   assert(tag[0].includes('data-service="laminado-bigote"') && tag[0].includes('data-fixed-consultation'));
+   assert.equal(message,'Hola Nohuska, quiero solicitar cita para laminado o alisado de bigote de 48 €. ¿Qué disponibilidad tenéis?');
+  } else assert.match(message,word);
   if(!tag[0].includes('data-fixed-consultation'))assert(tag[0].includes('data-service="'+service+'"'));
   const intent=tag[0].match(/data-contact-intent="([^"]+)"/)[1];assert(['appointment','valuation','consultation'].includes(intent));
   if(intent==='appointment')assert.match(message,/solicitar cita/);else assert.doesNotMatch(message,/solicitar cita/);

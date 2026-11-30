@@ -323,8 +323,8 @@ const menGraph=JSON.parse(menPage.match(/type="application\/ld\+json"[^>]*>([^]*
 assert.equal(menGraph.find(node=>node['@type']==='CollectionPage').about['@id'],'https://nohuska.com/#business');
 const menOptions=[...menPage.matchAll(/<option\b[^>]*value="([^"]*)"[^>]*>([^<]+)<\/option>/g)];
 assert.deepEqual(menOptions.map(m=>[m[1],m[2]]),[
- ['','Necesito orientación para elegir'],['cejas','Diseño de cejas masculino · 15 €'],['cejas','Diseño de cejas masculino Premium · 18 €'],
- ['laminado-cejas','Laminado de cejas masculino sin tinte · 45 €'],['nohuska-brow','Natural Brow con tinte para hombre · 55 €'],['laminado-bigote','Laminado o alisado de bigote · 48 €'],
+ ['','Necesito orientación para elegir'],['cejas','Mantenimiento y depilación de cejas masculino · 15 €'],['cejas','Diseño de cejas masculino Premium · 18 €'],
+ ['laminado-cejas','Laminado de cejas masculino sin tinte · 45 €'],['nohuska-brow','Natural Brow con tinte híbrido para hombre · 55 €'],['laminado-bigote','Laminado o alisado de bigote · 48 €'],
  ['limpieza-facial','Limpieza facial coreana para hombre · 50 €'],['micropigmentacion-cejas','Microblading masculino · 297 €'],['micropigmentacion-cejas','Nanoblading masculino · 297 €'],
  ['micropigmentacion-cejas','Micropigmentación de cejas para hombre · 230 €'],['micropigmentacion-capilar','Micropigmentación capilar masculina · A valorar']
 ]);
