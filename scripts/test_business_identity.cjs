@@ -347,6 +347,10 @@ assert.match(new URL(originalNanoContact.match(/href="([^"]+)"/)[1]).searchParam
 // Confirmed facial offer: the cervical massage is included, not a medical claim or surcharge.
 const facialOfferPage=fs.readFileSync(path.join(root,'tratamientos/limpieza-facial-coreana-granollers.html'),'utf8');
 const centreOfferPage=fs.readFileSync(path.join(root,'tratamientos/centro-estetica-granollers.html'),'utf8');
+const facialGuidePage=fs.readFileSync(path.join(root,'guias/limpieza-facial-coreana-que-es.html'),'utf8');
+const facialVallesPage=fs.readFileSync(path.join(root,'tratamientos/limpieza-facial-valles-oriental.html'),'utf8');
+const facialBookingMessage="Hola Nohuska, quiero solicitar cita para la higiene facial vegana K-Beauty de 50 €, con masaje facial, capilar y de cervicales incluidos. ¿Qué disponibilidad tenéis?";
+const facialAdviceMessage="Hola Nohuska, quiero consultar si vuestra higiene facial encaja con las necesidades de mi piel.";
 const facialGraph=JSON.parse(facialOfferPage.match(/type="application\/ld\+json"[^>]*>([^]*?)<\/script>/i)[1])['@graph'];
 const facialService=facialGraph.find(node=>node['@type']==='Service');
 assert.equal(facialService.offers.price,'50.00');assert.equal(facialService.offers.priceCurrency,'EUR');
@@ -358,22 +362,36 @@ for(const name of ['¿Qué incluye la limpieza facial profunda?','¿Cuánto cues
  const visible=[...facialOfferPage.matchAll(/<summary>([^]*?)<\/summary><p>([^]*?)<\/p>/g)].find(item=>item[1]===name);
  assert(question && visible,name);assert.equal(normalizeFacial(question.acceptedAnswer.text),normalizeFacial(visible[2]),name+' must match its visible answer');
 }
-for(const html of [facialOfferPage,centreOfferPage,menPage,home,menu]){
+for(const html of [facialOfferPage,centreOfferPage,facialGuidePage,facialVallesPage,menPage,home,menu]){
  assert.match(html,/facial, capilar y (?:de cervicales|cervical)/,'Keep the confirmed included massages coherent');
  assert.doesNotMatch(html,/sin química|cero irritación|apto para cualquier piel|trata(?:r)? (?:dolor cervical|contracturas)/i);
 }
-for(const [file,html] of [['facial',facialOfferPage],['centro',centreOfferPage]]){
+for(const [file,html,count] of [['facial',facialOfferPage,8],['centro',centreOfferPage,2],['guía facial',facialGuidePage,5],['Vallès facial',facialVallesPage,6],['portada facial',home,2]]){
  const facialContacts=[...html.matchAll(/<a\b[^>]*data-service="limpieza-facial"[^>]*href="(https:\/\/wa\.me\/[^\"]+)"[^>]*>/g)];
- assert.equal(facialContacts.length,file==='facial'?8:2,file+' facial contacts');
+ assert.equal(facialContacts.length,count,file+' facial contacts');
  for(const match of facialContacts){
   const tag=match[0],url=new URL(match[1]),message=url.searchParams.get('text');
   assert.equal(url.origin+url.pathname,'https://wa.me/34624011715');assert.match(message,/higiene facial|limpieza facial/);
   assert.doesNotMatch(message,/lifting|cejas|micropigmentación|CAMPANA-OTRA/);
   const intent=tag.match(/data-contact-intent="([^"]+)"/)[1];
   if(intent==='appointment'){assert.match(message,/solicitar cita/);assert.match(message,/50 €/);}
-  else{assert.equal(intent,'valuation');assert.match(message,/valoración gratuita/);assert.doesNotMatch(message,/solicitar cita/);}
+  else{assert.equal(intent,'valuation');assert.doesNotMatch(message,/solicitar cita/);}
+  if(/data-cta-position="men-facial-/.test(tag)){
+   const expected=intent==='appointment'?'Hola Nohuska, quiero solicitar cita para limpieza facial coreana para hombre, de 50 € y aproximadamente 1 hora. ¿Qué disponibilidad tenéis?':'Hola Nohuska, quiero una valoración gratuita para limpieza facial coreana para hombre. Quiero explicar cómo está mi piel antes de reservar.';
+   assert.equal(message,expected,'Preserve the specific male enquiry');
+  }else assert.equal(message,intent==='appointment'?facialBookingMessage:facialAdviceMessage,file+' exact facial message');
  }
 }
+for(const html of [facialOfferPage,facialGuidePage,facialVallesPage]){
+ assert.match(html,/extracción(?: de puntos negros)? cuando sea adecuada/);
+ assert.match(html,/Una consulta por WhatsApp no confirma una reserva/);
+ assert.equal((html.match(/href="tel:\+34624011715"/g)||[]).length,2,'A phone link is available in the hero and closing');
+ for(const tag of html.matchAll(/<a\b[^>]*href="https:\/\/wa.me\/[^"]+"[^>]*>/g))assert.match(tag[0],/data-contact-intent="(?:appointment|valuation)"/);
+}
+assert.match(facialGuidePage,/En Nohuska la extracción se adapta a la piel; Dermapen y dermaplaning no forman parte de esta higiene\./);
+assert.doesNotMatch(facialGuidePage,/Si buscas extracción, Dermapen|>Reservar valoración</);
+assert.match(facialOfferPage,/42 reseñas del centro · consulta del <time datetime="2026-11-30">30\/11\/2026<\/time>/);
+assert.match(facialOfferPage,/Carla Andrés Ruiz[^]*?datetime="2026-11-09">9 de noviembre de 2026<\/time>/);
 assert.match(facialOfferPage,/valoración gratuita es opcional/);
 assert.match(centreOfferPage,/id="cuidado-facial"/);
 assert.match(centreOfferPage,/data-service="general"[^>]*data-contact-intent="valuation"/);
