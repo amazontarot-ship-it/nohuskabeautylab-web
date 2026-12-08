@@ -8,11 +8,19 @@ const graphs=html=>[...html.matchAll(/type="application\/ld\+json"[^>]*>([\s\S]*
 const walk=(v,fn)=>{if(Array.isArray(v))v.forEach(x=>walk(x,fn));else if(v&&typeof v==='object'){fn(v);Object.values(v).forEach(x=>walk(x,fn))}};
 const plain=s=>s.replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/&nbsp;/g,' ').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/\s+/g,' ').replace(/\s+([.,;:!?])/g,'$1').trim();
 const facts=nodes=>nodes.filter(n=>n['@type']!=='FAQPage').map(n=>{n=structuredClone(n);walk(n,v=>{delete v.image;delete v.primaryImageOfPage});return n});
+const confirmedFacts=nodes=>{const result=facts(nodes);walk(result,n=>{
+ if(n['@type']==='Service'&&n.name==='Laminado o alisado de bigote en Granollers'){n.description=n.description.replace('48 €','49 €');n.offers.price='49.00'}
+ if(n['@type']==='Service'&&n.name==='Nanoblading manual de cejas en Granollers')n.offers.price='277.00';
+ if(n['@type']==='Service'&&n.name==='Microblading manual de cejas en Granollers')n.offers.price='257.00';
+ if(n['@type']==='Offer'&&n.name==='Nanoblading manual')n.price='277.00';
+ if(n['@type']==='Offer'&&n.name==='Microblading manual')n.price='257.00';
+ if(n['@type']==='Offer'&&n.description?.includes('Dark Lips: según valoración.'))n.description=n.description.replace('Dark Lips: según valoración.','Dark Lips: desde 350 €.');
+});return result};
 const files=['','tratamientos','guias','pecas'].flatMap(d=>fs.readdirSync(path.join(root,d)).filter(n=>n.endsWith('.html')).map(n=>path.posix.join(d,n)));
 assert.equal(execFileSync('git',['ls-files','outputs/','docs/','backups/','SEO-*.md','ANTES-DE-PUBLICAR.md'],{cwd:root,encoding:'utf8'}).trim(),'','No internal records published');
 for(const file of files){
  const html=read(file),before=baseline(file),nodes=graphs(html);
- assert.deepEqual(facts(nodes),facts(graphs(before)),file+': preserve every existing business/service fact, offer, address and identifier');
+ assert.deepEqual(facts(nodes),confirmedFacts(graphs(before)),file+': preserve business/service facts, except the owner-confirmed price changes');
  assert(!/nuodermoestetica|Nuo Dermo|Plaça de la Porxada|931\s*41\s*48\s*60/i.test(html),file);
  assert(!/openingHoursSpecification/.test(html),'No invented opening schedule');
  walk(nodes,n=>{
