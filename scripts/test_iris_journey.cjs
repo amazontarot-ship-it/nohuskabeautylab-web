@@ -68,10 +68,10 @@ for (const file of ["cejas-granollers.html", "extensiones-pestanas-granollers.ht
     assert.match(html, /data-consultation-finish[^>]*maxlength="120"|maxlength="120"[^>]*data-consultation-finish/);
   } else if (pmu) {
     assert.deepEqual(options.slice(1).map(o => o.textContent).sort(), [
-      "Micropigmentación de cejas · 230 €", "Microblading manual · 257 €", "Nanoblading manual · 277 €",
-      "Corrección de un trabajo antiguo · Desde 350 €", "Hair Stroke · A valorar", "Powder Brows · 287 €",
+      "Micropigmentación de cejas · 230 €", "Microblading manual · 297 €", "Nanoblading manual · 297 €",
+      "Corrección de un trabajo antiguo · A valorar", "Hair Stroke · A valorar", "Powder Brows · A valorar",
       "Repaso de un trabajo de Nohuska · A valorar", "Trabajo de otro centro · A valorar",
-      "Técnica mixta · 327 €", "Retoque de cejas antiguas · A valorar"
+      "Técnica mixta · A valorar", "Retoque de cejas antiguas · A valorar"
     ].sort());
     for (const [id, message] of Object.entries(valuationMessages)) assert.equal(options.find(o => o.id === id).dataset.valuationMessage, message);
   }
@@ -249,7 +249,7 @@ for (const file of ["cejas-granollers.html", "extensiones-pestanas-granollers.ht
       }
       location.hash="";
       start();
-      for (const [label,intent] of [["Repaso de un trabajo de Nohuska","quote"],["Nanoblading manual","appointment"],["Trabajo de otro centro","quote"],["Microblading manual","appointment"],["Corrección de un trabajo antiguo","quote"],["Técnica mixta","appointment"],["Retoque de cejas antiguas","quote"],["Micropigmentación de cejas","appointment"]]) {
+      for (const [label,intent] of [["Repaso de un trabajo de Nohuska","quote"],["Nanoblading manual","appointment"],["Trabajo de otro centro","quote"],["Microblading manual","appointment"],["Corrección de un trabajo antiguo","quote"],["Técnica mixta","quote"],["Retoque de cejas antiguas","quote"],["Micropigmentación de cejas","appointment"]]) {
         choice.selectedIndex = options.findIndex(o=>o.textContent.startsWith(label+" · "));
         listeners.change(); listeners.pageshow();
         for (const [i,link] of links.entries()) if (originals[i].dataset.contactIntent === "appointment") assert.equal(link.dataset.contactIntent,intent);
@@ -374,14 +374,14 @@ assert.equal(new URL(browHero).searchParams.get("text"), valuationMessages["opci
 assert.doesNotMatch(browPage, /sin disponibilidad confirmada|sin confirmar su disponibilidad|sin dar por confirmada|no confirma que se realicen/);
 const browSchema = JSON.parse(browPage.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
 assert(browPage.includes('data-fixed-consultation') && browPage.includes('Pedir valoración gratuita de nanoblading'));
-for (const [key,price] of [["microblading","257"],["nanoblading","277"]]) {
+for (const [key,price] of [["microblading","297"],["nanoblading","297"]]) {
   const service=browSchema["@graph"].find(n => n["@type"]==="Service" && n["@id"]?.endsWith("#"+key));
   assert(service && service.offers.price === price+".00" && service.offers.priceCurrency==="EUR" && service.description.includes("repaso no incluido"));
   assert(browPage.includes('id="'+key+'" data-consultation-value="opcion-'+key+'"><strong>') && browPage.includes(' '+price+' €</strong>'));
 }
 assert(read("tratamientos/micropigmentacion-granollers.html").includes('href="micropigmentacion-cejas-granollers.html#nanoblading"'));
 for (const technique of ["Microblading manual", "Nanoblading manual"]) {
-  assert.ok(browPage.includes('value="micropigmentacion-cejas">' + technique + ' · ' + (technique.startsWith('Micro') ? '257' : '277') + ' €</option>'));
+  assert.ok(browPage.includes('value="micropigmentacion-cejas">' + technique + ' · ' + '297' + ' €</option>'));
   assert.ok(browSchema["@graph"].find(node => node["@type"] === "Service").serviceType.includes(technique));
 }
 assert.ok(home.includes('href="tratamientos/cejas-granollers.html"') && read('tratamientos/cejas-granollers.html').includes('tinte-hibrido-cejas-granollers.html'));
