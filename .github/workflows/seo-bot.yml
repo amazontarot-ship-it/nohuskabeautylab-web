@@ -18,6 +18,8 @@ jobs:
     steps:
       - name: Revisar la web
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - name: Proteger identidad y enlaces de contacto
         run: |

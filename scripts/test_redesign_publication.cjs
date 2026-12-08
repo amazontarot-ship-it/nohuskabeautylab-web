@@ -3,7 +3,7 @@ const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p
 const files=['','tratamientos','guias','pecas'].flatMap(dir=>fs.readdirSync(path.join(root,dir)).filter(p=>p.endsWith('.html')).map(p=>path.posix.join(dir,p)));
 const sitemap=[...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
 assert(sitemap.length>=47);
-for(const url of sitemap){const file=new URL(url).pathname.slice(1)||'index.html',html=read(file);assert(!/name="robots" content="noindex/.test(html),file);assert(html.includes('rel="canonical" href="'+url+'"'),file);}
+for(const url of sitemap){const file=new URL(url).pathname.slice(1)||'index.html',html=read(file);const robots=html.match(/<meta\b(?=[^>]*name="robots")[^>]*>/)?.[0]||'';assert(!/content="[^"]*noindex/.test(robots),file);const canonical=html.match(/<link\b(?=[^>]*rel="canonical")[^>]*>/)?.[0]||'';assert(canonical.includes('href="'+url+'"'),file);}
 for(const file of files){
  const html=read(file),ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length,file+' duplicate ID');
  assert(!/127\.0\.0\.1|localhost/.test(html),file);

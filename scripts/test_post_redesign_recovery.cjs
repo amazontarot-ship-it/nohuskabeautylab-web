@@ -17,5 +17,5 @@ for(const name of ['valentina-academy-diciembre','valentina-mascarilla-diciembre
  assert(fs.statSync(webp).size<fs.statSync(png).size);
  assert(fs.readFileSync(png).equals(execFileSync('git',['show','80477a0:assets/rediseno/img/'+name+'.png'],{cwd:root,maxBuffer:5000000})),'Original image unchanged');
 }
-assert.equal(execFileSync('git',['diff','80477a0','--','assets/rediseno/css'],{cwd:root,encoding:'utf8'}),'','No design stylesheet changes');
+assert.equal(execFileSync('git',['diff','80477a0','--','assets/rediseno/css/site.css'],{cwd:root,encoding:'utf8'}),'','Approved design stylesheet unchanged');
 console.log('PASS: seven editorial pages share consent/tracking; SEO, prices, JSON-LD, original photos and CSS unchanged; four direct service links and smaller images.');

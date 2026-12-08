@@ -27,7 +27,7 @@
         if (finishMessage) originalUrl.searchParams.set("text", originalParts[0] + finishMessage + (originalParts.length > 1 ? "\n\nReferencia: WEB-" + originalParts[1] : ""));
         link.href = finishMessage ? originalUrl.toString() : original.href;
         link.dataset.service = original.service;
-        link.textContent = original.label;
+        if (link.dataset.preserveLabel === undefined) link.textContent = original.label;
         return;
       }
       var url = new URL(original.href);
@@ -46,7 +46,7 @@
       url.searchParams.set("text", selectedMessage + finishMessage + suffix);
       link.href = url.toString();
       link.dataset.service = choice.value;
-      if (keepMessage) return;
+      if (keepMessage || link.dataset.preserveLabel !== undefined) return;
       if (link.dataset.contactIntent === "quote") link.textContent = "Pedir presupuesto tras valoración";
       else if (original.intent === "appointment") link.textContent = terms ? terms[2] + " · Reservar " + technique : "Solicitar cita de " + technique;
       else if (original.intent === "valuation") link.textContent = "Valoración gratuita: " + technique;

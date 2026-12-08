@@ -1,0 +1,30 @@
+/* Existing indexed routes use the approved editorial design and contact controller. */
+.consultation-choice{margin-top:24px;min-width:0}
+.consultation-choice label{display:block;font:600 .75rem/1.5 var(--label);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.consultation-choice select,.consultation-choice input{width:100%;max-width:100%;min-height:48px;padding:12px;border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--paper);color:var(--ink);font:inherit}
+.booking-actions{flex-wrap:wrap;margin-top:18px}
+.booking-actions .btn{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.consultation-choice select{scroll-margin-top:36px}
+.booking-notice{margin-top:20px;font-size:.875rem;color:var(--muted)}
+.category-index{display:flex;flex-wrap:wrap;gap:12px 24px;padding-block:20px}
+.category-index a{min-width:0;overflow-wrap:anywhere}
+.indexed-techniques>.split{margin-block:36px 64px}
+.indexed-article .content{max-width:900px}
+.indexed-article .section p+p,.indexed-article .panel p+p{margin-top:18px}
+.indexed-article .section h2{margin-bottom:28px}
+.indexed-article .section h3{margin-block:24px 12px}
+.indexed-article .section ul:not(.numbered){padding-left:22px;list-style:disc}
+.indexed-article .two-col,.indexed-article .grid,.indexed-article .steps,.indexed-article .related{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.indexed-article .two-col>*{min-width:0}
+.indexed-article .panel,.indexed-article .step{padding:24px;border:1px solid var(--line)}
+.indexed-article .related a{padding:16px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.indexed-article .comparison{width:100%;table-layout:fixed;border-collapse:collapse;overflow-wrap:anywhere}
+.indexed-article .comparison th,.indexed-article .comparison td{padding:12px;border:1px solid var(--line);text-align:left}
+.indexed-article .conversion-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.indexed-article .quick-answer{padding:24px;border:1px solid var(--line);margin-block:24px}
+.indexed-article .quick-answer strong,.indexed-article .step b{display:block;margin-bottom:12px}
+.legacy-anchor{display:block;scroll-margin-top:100px}
+@media(max-width:900px){.indexed-article .two-col,.indexed-article .grid,.indexed-article .steps,.indexed-article .related{grid-template-columns:1fr}}
+@media(max-width:820px){main .page-hero figure img,main .page-hero .hero-video video{width:auto;max-width:100%;height:auto;max-height:62svh;object-fit:contain;aspect-ratio:auto;margin-inline:auto}}
+@media(max-width:600px){.booking-actions{display:grid;grid-template-columns:minmax(0,1fr)}.indexed-article .conversion-actions{display:grid}.indexed-article .comparison{font-size:.875rem}}
+@media(max-width:400px){.page-hero h1:not(:has(em)){font-size:2.2rem;overflow-wrap:break-word}}
