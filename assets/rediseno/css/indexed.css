@@ -26,5 +26,5 @@
 .legacy-anchor{display:block;scroll-margin-top:100px}
 @media(max-width:900px){.indexed-article .two-col,.indexed-article .grid,.indexed-article .steps,.indexed-article .related{grid-template-columns:1fr}}
 @media(max-width:820px){main .page-hero figure img,main .page-hero .hero-video video{width:auto;max-width:100%;height:auto;max-height:62svh;object-fit:contain;aspect-ratio:auto;margin-inline:auto}}
-@media(max-width:600px){.booking-actions{display:grid;grid-template-columns:minmax(0,1fr)}.indexed-article .conversion-actions{display:grid}.indexed-article .comparison{font-size:.875rem}}
+@media(max-width:600px){.booking-actions{display:grid;grid-template-columns:minmax(0,1fr)}.indexed-article .conversion-actions{display:grid}.indexed-article .comparison{font-size:.875rem}.prices .amount{white-space:normal;max-width:10ch}}
 @media(max-width:400px){.page-hero h1:not(:has(em)){font-size:2.2rem;overflow-wrap:break-word}}
