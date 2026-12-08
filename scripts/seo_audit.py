@@ -20,7 +20,7 @@ DOMAIN = "https://nohuska.com"
 EXCLUDED = {"404.html", "aviso-legal.html", "cookies.html", "privacidad.html", "opina.html"}
 MAX_HTML_BYTES = 150_000
 MAX_IMAGE_BYTES = 450_000
-REQUIRED_SCHEMA_TYPES = {"BeautySalon", "Service", "LocalBusiness", "CollectionPage"}
+REQUIRED_SCHEMA_TYPES = {"BeautySalon", "Service", "LocalBusiness", "CollectionPage", "WebPage", "AboutPage", "ContactPage"}
 
 
 class SEOParser(HTMLParser):

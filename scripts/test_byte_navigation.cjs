@@ -8,7 +8,7 @@ const root = path.join(__dirname, "..");
 const read = file => fs.readFileSync(path.join(root, file), "utf8");
 const home = read("index.html");
 assert.match(home, /id="firmas"/);
-assert.match(home, /id="firmas"><span id="estrellas"/);
+assert.match(home, /id="firmas"[^>]*><\/span><span id="estrellas"/);
 const guide = read("guias/lifting-o-extensiones-pestanas.html");
 const mobileGuide = guide.match(/<a\b[^>]*class="mobile-contact"[^>]*>/)[0];
 assert.match(mobileGuide, /data-service="pestanas"/);

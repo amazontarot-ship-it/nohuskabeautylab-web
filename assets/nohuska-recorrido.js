@@ -12,9 +12,9 @@
     var preference = finish ? finish.value.replace(/\s+/g, " ").trim().slice(0, 120) : "";
     var finishMessage = preference ? "\nAcabado que busco: " + preference : "";
     // La valoración no lleva tarifa. Un trabajo a valorar tampoco ofrece cita de tratamiento.
-    var terms = choice.dataset.pricedOptions !== undefined && option.textContent.match(/^(.+) · (\d+ €|A valorar)$/);
+    var terms = choice.dataset.pricedOptions !== undefined && option.textContent.match(/^(.+) · ((?:Desde )?\d+ €|A valorar)$/);
     var technique = option.dataset.consultationLabel || (terms ? terms[1] : option.textContent);
-    var quoteOnly = terms && terms[2] === "A valorar";
+    var quoteOnly = terms && (terms[2] === "A valorar" || terms[2].indexOf("Desde ") === 0);
     links.forEach(function (original) {
       var link = original.link;
       // Un enlace de una técnica concreta no es parte del selector general.

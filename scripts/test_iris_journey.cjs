@@ -68,10 +68,10 @@ for (const file of ["cejas-granollers.html", "extensiones-pestanas-granollers.ht
     assert.match(html, /data-consultation-finish[^>]*maxlength="120"|maxlength="120"[^>]*data-consultation-finish/);
   } else if (pmu) {
     assert.deepEqual(options.slice(1).map(o => o.textContent).sort(), [
-      "Micropigmentación de cejas · 230 €", "Microblading manual · 297 €", "Nanoblading manual · 297 €",
-      "Corrección de un trabajo antiguo · A valorar", "Hair Stroke · A valorar", "Powder Brows · A valorar",
+      "Micropigmentación de cejas · 230 €", "Microblading manual · 257 €", "Nanoblading manual · 277 €",
+      "Corrección de un trabajo antiguo · Desde 350 €", "Hair Stroke · A valorar", "Powder Brows · 287 €",
       "Repaso de un trabajo de Nohuska · A valorar", "Trabajo de otro centro · A valorar",
-      "Técnica mixta · A valorar", "Retoque de cejas antiguas · A valorar"
+      "Técnica mixta · 327 €", "Retoque de cejas antiguas · A valorar"
     ].sort());
     for (const [id, message] of Object.entries(valuationMessages)) assert.equal(options.find(o => o.id === id).dataset.valuationMessage, message);
   }
@@ -239,7 +239,7 @@ for (const file of ["cejas-granollers.html", "extensiones-pestanas-granollers.ht
           if (exactValuation) assert.equal(message.split("\n\nReferencia: WEB-")[0], exactValuation);
           else assert(message.includes(label));
           assert.equal(link.dataset.service, "micropigmentacion-cejas");
-          if (originals[i].dataset.contactIntent === "appointment") assert(message.includes(price === "A valorar" ? "presupuesto" : "solicitar cita"));
+          if (originals[i].dataset.contactIntent === "appointment") assert(message.includes((price === "A valorar" || price.startsWith("Desde ")) ? "presupuesto" : "solicitar cita"));
           if (withReference) assert(message.endsWith("Referencia: WEB-MICROPIGMENTACION-CEJAS-GRANOLLERS-INSTAGRAM-SOCIAL"));
         }
         choice.selectedIndex = options.findIndex(o=>o.textContent.startsWith("Hair Stroke · ")); listeners.change();
@@ -249,7 +249,7 @@ for (const file of ["cejas-granollers.html", "extensiones-pestanas-granollers.ht
       }
       location.hash="";
       start();
-      for (const [label,intent] of [["Repaso de un trabajo de Nohuska","quote"],["Nanoblading manual","appointment"],["Trabajo de otro centro","quote"],["Microblading manual","appointment"],["Corrección de un trabajo antiguo","quote"],["Técnica mixta","quote"],["Retoque de cejas antiguas","quote"],["Micropigmentación de cejas","appointment"]]) {
+      for (const [label,intent] of [["Repaso de un trabajo de Nohuska","quote"],["Nanoblading manual","appointment"],["Trabajo de otro centro","quote"],["Microblading manual","appointment"],["Corrección de un trabajo antiguo","quote"],["Técnica mixta","appointment"],["Retoque de cejas antiguas","quote"],["Micropigmentación de cejas","appointment"]]) {
         choice.selectedIndex = options.findIndex(o=>o.textContent.startsWith(label+" · "));
         listeners.change(); listeners.pageshow();
         for (const [i,link] of links.entries()) if (originals[i].dataset.contactIntent === "appointment") assert.equal(link.dataset.contactIntent,intent);
@@ -276,7 +276,7 @@ for (const file of ["cejas-granollers.html", "extensiones-pestanas-granollers.ht
             assert(pmuActions.includes(original.textContent) || (lifting && original.textContent === "Consultar mi caso"));
             assert.equal(link.textContent, original.textContent, "Preserve the action to send photographs or request a quote");
             assert.equal(message, new URL(original.href).searchParams.get("text").split("\n\nReferencia: WEB-")[0] + "\nMe interesa: " + name + ".");
-          } else if (original.dataset.contactIntent === "appointment" && price === "A valorar") {
+          } else if (original.dataset.contactIntent === "appointment" && (price === "A valorar" || price.startsWith("Desde "))) {
             assert.equal(link.dataset.contactIntent, "quote");
             assert.equal(link.textContent, "Pedir presupuesto tras valoración");
             assert.equal(message, "Hola Nohuska, quiero una valoración gratuita de " + name + " en Granollers para conocer mi presupuesto.");
@@ -325,21 +325,23 @@ const lashClosing = lashGuide.match(/<section class="cta">([\s\S]*?)<\/section>/
 assert(lashClosing.includes('href="../tratamientos/extensiones-pestanas-granollers.html"') && lashClosing.includes('>Consultar lifting con o sin tinte</a>'), "Offer extensions without relabelling a lifting enquiry");
 assert(new URL(lashGuide.match(/class="mobile-contact"[^>]*href="([^"]+)"/)[1]).searchParams.get("text").includes("volumen"));
 const home = read("index.html");
-const heroActions=home.match(/<div class="hero-actions">([\s\S]*?)<\/div>/)[1];
-for(const [pos,intent] of [["portada","valoración gratuita"],["portada-cita","solicitar cita"]]){
-  const href=heroActions.match(new RegExp('data-cta-position="'+pos+'" href="([^"]+)"'))[1], wa=new URL(href);
-  assert.equal(wa.origin+wa.pathname,"https://wa.me/34624011715"); assert(wa.searchParams.get("text").includes(intent));
+const heroActions=home.match(/<div class="actions">([\s\S]*?)<\/div>/)[1];
+assert(heroActions.includes('href="contacto.html"'));
+const contactPage=read('contacto.html');
+for(const tag of contactPage.matchAll(/href="(https:\/\/wa.me\/[^"]+)"/g)){
+ const wa=new URL(tag[1]);assert.equal(wa.pathname,'/34624011715');assert(wa.searchParams.get('text')?.trim());
 }
 assert(!home.includes('Tu primera visita es gratuita') && home.includes('href="resultados.html"'));
 const catalogue=JSON.parse(home.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i)[1]).hasOfferCatalog.itemListElement;
 for(const [slug,words] of [["cejas-granollers",/diseño y depilación/i],["nohuska-natural-brow-granollers",/laminado de cejas sin tinte.*Natural Brow™ con tinte/i],["micropigmentacion-cejas-granollers",/microblading y nanoblading manuales/i],["lifting-pestanas-granollers",/lifting coreano.*tinte/i],["extensiones-pestanas-granollers",/pelo a pelo, volumen y Click Lash/i]]){
   const path="tratamientos/"+slug+".html",url="https://nohuska.com/"+path,entries=catalogue.filter(item=>item.url===url);
-  assert.equal(entries.length,1);assert.match(entries[0].name,words);assert(home.includes('href="'+path+'"'));assert(read(path).includes('rel="canonical" href="'+url+'"'));
+  assert.equal(entries.length,1);assert.match(entries[0].name,words);assert(home.includes('href="tratamientos/cejas-granollers.html"') && home.includes('href="tratamientos/pestanas-granollers.html"')); assert(read(path).includes('rel="canonical" href="'+url+'"'));
 }
-for (const treatment of ["Laminado de cejas", "Tinte de pestañas", "Lifting de pestañas con tinte", "Click Lash", "Extensiones de pestañas pelo a pelo"]) {
-  assert.ok(home.includes("Consultar " + treatment + " por WhatsApp"));
+for(const slug of ['cejas-granollers','pestanas-granollers']) {
+ const category=read('tratamientos/'+slug+'.html');assert(category.includes('https://wa.me/34624011715'));
+ assert(category.includes('data-contact-intent="appointment"'));
+ assert([...category.matchAll(/href="(https:\/\/wa.me\/[^\"]+)"/g)].some(m=>/valoración/i.test(new URL(m[1]).searchParams.get('text'))),'The category retains a valuation message');
 }
-assert.match(home, /Una consulta por WhatsApp no confirma una reserva/);
 for (const file of fs.readdirSync(path.join(__dirname, "../tratamientos")).filter(f => f.endsWith(".html"))) {
   const html = read("tratamientos/" + file);
   if (html.includes('<section class="cta"')) assert.match(html, /Una consulta por WhatsApp no confirma una reserva/, file);
@@ -372,17 +374,17 @@ assert.equal(new URL(browHero).searchParams.get("text"), valuationMessages["opci
 assert.doesNotMatch(browPage, /sin disponibilidad confirmada|sin confirmar su disponibilidad|sin dar por confirmada|no confirma que se realicen/);
 const browSchema = JSON.parse(browPage.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
 assert(browPage.includes('data-fixed-consultation') && browPage.includes('Pedir valoración gratuita de nanoblading'));
-for (const [key,price] of [["microblading","297"],["nanoblading","297"]]) {
+for (const [key,price] of [["microblading","257"],["nanoblading","277"]]) {
   const service=browSchema["@graph"].find(n => n["@type"]==="Service" && n["@id"]?.endsWith("#"+key));
   assert(service && service.offers.price === price+".00" && service.offers.priceCurrency==="EUR" && service.description.includes("repaso no incluido"));
   assert(browPage.includes('id="'+key+'" data-consultation-value="opcion-'+key+'"><strong>') && browPage.includes(' '+price+' €</strong>'));
 }
 assert(read("tratamientos/micropigmentacion-granollers.html").includes('href="micropigmentacion-cejas-granollers.html#nanoblading"'));
 for (const technique of ["Microblading manual", "Nanoblading manual"]) {
-  assert.ok(browPage.includes('value="micropigmentacion-cejas">' + technique + ' · 297 €</option>'));
+  assert.ok(browPage.includes('value="micropigmentacion-cejas">' + technique + ' · ' + (technique.startsWith('Micro') ? '257' : '277') + ' €</option>'));
   assert.ok(browSchema["@graph"].find(node => node["@type"] === "Service").serviceType.includes(technique));
 }
-assert.ok(home.includes('data-service="tinte-cejas"'));
+assert.ok(home.includes('href="tratamientos/cejas-granollers.html"') && read('tratamientos/cejas-granollers.html').includes('tinte-hibrido-cejas-granollers.html'));
 console.log(`PASS: ${contacts} treatment WhatsApp destinations with predefined context; specific modality tags and confirmed manual microblading/nanoblading offer.`);
 
 const moustache = read("tratamientos/laminado-bigote-granollers.html");

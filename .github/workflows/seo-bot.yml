@@ -25,6 +25,7 @@ jobs:
           node scripts/test_contact_tracking.cjs
           node scripts/test_iris_journey.cjs
           node scripts/test_byte_navigation.cjs
+          node scripts/test_redesign_publication.cjs
 
       - name: Ejecutar auditoría SEO
         id: audit

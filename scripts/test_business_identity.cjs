@@ -30,31 +30,31 @@ assert(opina.includes('no un formulario directo de reseña'));
 const brow=fs.readFileSync(path.join(root,'tratamientos/micropigmentacion-cejas-granollers.html'),'utf8');
 const browGraph=JSON.parse(brow.match(/type="application\/ld\+json"[^>]*>([^]*?)<\/script>/i)[1])['@graph'];
 const nano=browGraph.find(v=>v['@id']==='https://nohuska.com/tratamientos/micropigmentacion-cejas-granollers.html#nanoblading');
-assert.equal(nano.serviceType,'Nanoblading manual');assert.equal(nano.offers.price,'297.00');assert.equal(nano.offers.priceCurrency,'EUR');
+assert.equal(nano.serviceType,'Nanoblading manual');assert.equal(nano.offers.price,'277.00');assert.equal(nano.offers.priceCurrency,'EUR');
 assert(brow.includes('id="nanoblading"'));assert(nano.image.endsWith('/nanoblading-cejas-antes-despues-nohuska.jpg'));
 const hair=browGraph.find(v=>v['@id']?.endsWith('#hair-stroke'));assert.equal(hair.provider['@id'],'https://nohuska.com/#business');assert(brow.includes('id="hair-stroke"'));
 const priceAnswer=browGraph.find(v=>v['@type']==='FAQPage').mainEntity.find(v=>v.name==='¿Cuánto cuesta la micropigmentación de cejas?').acceptedAnswer.text;
 const visiblePrice=brow.match(/<summary>¿Cuánto cuesta la micropigmentación de cejas\?<\/summary><p>([^]*?)<\/p>/)[1].replace(/<[^>]+>/g,'');
 assert.equal(visiblePrice,priceAnswer,'Visible and structured brow prices must agree');
-assert(priceAnswer.includes('micropigmentación de cejas cuesta 230 €') && priceAnswer.includes('microblading y el nanoblading manuales cuestan 297 € cada uno, sin repaso incluido'));
+assert(priceAnswer.includes('micropigmentación de cejas cuesta 230 €') && priceAnswer.includes('microblading cuesta 257 € y el nanoblading manual 277 €, sin repaso incluido'));
 assert(priceAnswer.includes('corregir una micropigmentación antigua, el precio se determina tras valorar'));
 const menu=fs.readFileSync(path.join(root,'tratamientos/guia-tratamientos-nohuska.html'),'utf8');
-assert(menu.includes('Micropigmentación de cejas: 230 €') && menu.includes('Microblading y nanoblading manuales: 297 € cada uno, sin repaso'));
+assert(menu.includes('Micropigmentación de cejas: 230 €') && menu.includes('Microblading: 257 €. Nanoblading manual: 277 €, sin repaso'));
 const browCards=(menu.match(/<article\b[^>]*>[\s\S]*?<\/article>/g)||[]).filter(card=>card.includes('href="nohuska-natural-brow-granollers.html"'));
 assert.equal(browCards.length,1,'Keep the comparison on one card linking the same canonical page');
 for(const detail of ['id="laminado-cejas"','id="experiencia-brow"','45 €','55 €','1 hora'])assert(browCards[0].includes(detail),'Keep both incoming anchors and the confirmed offer');
 const llms=fs.readFileSync(path.join(root,'llms.txt'),'utf8');
-assert(llms.includes('Micropigmentación de cejas: 230 €') && llms.includes('Microblading y nanoblading manuales: 297 € cada uno, sin repaso incluido') && llms.includes('correcciones de trabajos antiguos se presupuestan tras valoración'));
+assert(llms.includes('Micropigmentación de cejas: 230 €') && llms.includes('Microblading: 257 €. Nanoblading manual: 277 €, sin repaso incluido') && llms.includes('correcciones de trabajos antiguos cuestan desde 350 €, con presupuesto tras valoración'));
 const barcelona=fs.readFileSync(path.join(root,'tratamientos/micropigmentacion-cejas-barcelona.html'),'utf8');
 const barcelonaGraph=JSON.parse(barcelona.match(/type="application\/ld\+json"[^>]*>([^]*?)<\/script>/i)[1])['@graph'];
 const offers=barcelonaGraph.find(v=>v['@type']==='Service').offers;
-for(const name of ['Nanoblading manual','Microblading manual']){const offer=offers.find(v=>v.name===name);assert.equal(offer.price,'297');assert.equal(offer.priceCurrency,'EUR');assert(offer.description.includes('Retoque no incluido'));}
+for(const name of ['Nanoblading manual','Microblading manual']){const offer=offers.find(v=>v.name===name);assert.equal(offer.price,name==='Nanoblading manual'?'277.00':'257.00');assert.equal(offer.priceCurrency,'EUR');assert(offer.description.includes('Retoque no incluido'));}
 const barcelonaPrice=barcelonaGraph.find(v=>v['@type']==='FAQPage').mainEntity.find(v=>v.name==='¿Cuánto cuesta el nanoblading?').acceptedAnswer.text;
 assert.equal(barcelona.match(/<summary>¿Cuánto cuesta el nanoblading\?<\/summary><p>([^]*?)<\/p>/)[1],barcelonaPrice,'Visible and structured Barcelona prices must agree');
-assert(barcelonaPrice.includes('microblading y el nanoblading manuales cuestan 297 € cada uno') && barcelonaPrice.includes('micropigmentación de cejas cuesta 230 €') && barcelonaPrice.includes('corregir un trabajo anterior'));
+assert(barcelonaPrice.includes('microblading cuesta 257 € y el nanoblading manual 277 €') && barcelonaPrice.includes('micropigmentación de cejas cuesta 230 €') && barcelonaPrice.includes('corregir un trabajo anterior'));
 assert(barcelonaPrice.includes('no incluyen retoque'));
 const bcnDescription=barcelona.match(/<meta name="description" content="([^"]+)"/)[1];
-assert(bcnDescription.includes("297 €")&&bcnDescription.includes("230 €")&&bcnDescription.includes("repaso no incluido"));
+assert(bcnDescription.includes("257 €")&&bcnDescription.includes("277 €")&&bcnDescription.includes("230 €")&&bcnDescription.includes("repaso no incluido"));
 assert.equal(bcnDescription,barcelona.match(/<meta property="og:description" content="([^"]+)"/)[1]);
 assert.equal([...barcelona.matchAll(/<img\b[^>]*src="\.\.\/assets\/nanoblading-cejas-antes-despues-nohuska\.jpg"/g)].length,1,'Barcelona must show its existing case once, not duplicate it');
 assert(barcelona.indexOf('src="../assets/nanoblading-cejas-antes-despues-nohuska.jpg"')<barcelona.indexOf('<div class="facts">'),'Barcelona must show the real case in the hero');
@@ -100,14 +100,16 @@ const lashesGraph=JSON.parse(lashes.match(/type="application\/ld\+json"[^>]*>([^
 const clickAnswer=lashesGraph.find(v=>v['@type']==='FAQPage').mainEntity.find(v=>v.name==='¿Qué es Click Lash?').acceptedAnswer.text;
 assert.equal(lashes.match(/<summary>¿Qué es Click Lash\?<\/summary><p>([^]*?)<\/p>/)[1],clickAnswer,'Visible and structured Click Lash price must agree');
 assert(clickAnswer.includes('La tarifa es de 35 €.')&&clickAnswer.includes('30 minutos'));
-assert(home.includes('no reseñas de Google ni una puntuación agregada'));assert(home.includes('href="opina.html"'));assert(home.includes('Click Lash</span>'));assert(home.includes('Extensiones de pestañas pelo a pelo</span>'));
+assert(home.includes('Selección de opiniones facilitada por Nohuska') && home.includes('Son experiencias personales, no promesas de resultados'));
+assert(home.includes('https://g.page/r/CbhT2P__bcl1EBM/review'));
+assert(home.includes('href="tratamientos/pestanas-granollers.html"'));
 const results=fs.readFileSync(path.join(root,'resultados.html'),'utf8');
 const resultGraph=JSON.parse(results.match(/type="application\/ld\+json"[^>]*>([^]*?)<\/script>/i)[1])['@graph'];
 const caseList=resultGraph.find(v=>v['@type']==='ItemList');
 assert.equal(caseList.numberOfItems,caseList.itemListElement.length,'Case count must match structured entries');
 assert.equal(caseList.numberOfItems,[...results.matchAll(/<figure\b[^>]*\bid="/g)].length,'Every listed case must have a visible figure');
 for(const item of caseList.itemListElement)assert(results.includes('id="'+new URL(item.url).hash.slice(1)+'"'),'Case fragment must exist');
-assert(results.includes('href="tratamientos/micropigmentacion-cejas-granollers.html#resultado-nanoblading"'));
+assert(results.includes('href="tratamientos/cejas-granollers.html"')); assert(generalBrows.includes('micropigmentacion-cejas-granollers.html'));
 assert(brow.includes('href="../resultados.html#nanoblading"'),'Existing brow case must connect to the collection');
 const extensionOptions=extensionsGraph.find(v=>v['@type']==='FAQPage').mainEntity.find(v=>v.name==='¿Qué opciones de pestañas postizas ofrecéis en Granollers?').acceptedAnswer.text;
 assert.equal(extensions.match(/<summary>¿Qué opciones de pestañas postizas ofrecéis en Granollers\?<\/summary><p>([^]*?)<\/p>/)[1],extensionOptions,'Visible and structured extension choices must agree');
@@ -132,7 +134,7 @@ assert(naturalSnippet.includes('5,0/5 · 42 reseñas del centro') && naturalSnip
 assert(!/<(?:main|body)[^>]*data-nosnippet/.test(naturalSnippet),'Keep the treatment content available for search snippets');
 const bcnNanoTime=barcelonaGraph.find(v=>v["@type"]==="FAQPage").mainEntity.find(v=>v.name==="¿Cuánto tiempo debo reservar para nanoblading?").acceptedAnswer.text;
 assert.equal(barcelona.match(/<summary>¿Cuánto tiempo debo reservar para nanoblading\?<\/summary><p>([^]*?)<\/p>/)[1],bcnNanoTime);
-assert(bcnNanoTime.includes("aproximadamente 2 horas")&&bcnNanoTime.includes("no está incluido en los 297 €"));
+assert(bcnNanoTime.includes("aproximadamente 2 horas")&&bcnNanoTime.includes("no está incluido en los 277 €"));
 const bcnHub=fs.readFileSync(path.join(root,"tratamientos/micropigmentacion-barcelona.html"),"utf8");
 assert(bcnHub.includes("micropigmentacion-cejas-barcelona.html#precios-cejas-barcelona")&&barcelona.includes("id=\"precios-cejas-barcelona\""));
 assert(bcnHub.includes("285 €")&&bcnHub.includes("Desde 190 €")&&bcnHub.includes("Desde 450 €"));
@@ -150,7 +152,8 @@ for(const [fragment,name,price] of [['lifting-sin-tinte','Lifting coreano sin ti
  assert(offer,'Each lifting price must link its actual variant');
  assert.equal(offer.name,name);assert.equal(offer.price,price);assert.equal(offer.priceCurrency,'EUR');assert.equal(offer.seller['@id'],'https://nohuska.com/#business');
  assert(liftingPage.includes('id="'+fragment+'" data-consultation-value="opcion-'+fragment+'"'));
- for(const file of ['index.html','tratamientos/pestanas-granollers.html','tratamientos/pestanas-valles-oriental.html','tratamientos/guia-tratamientos-nohuska.html','guias/lifting-o-extensiones-pestanas.html'])
+ assert(home.includes('href="tratamientos/pestanas-granollers.html"'),'The new homepage routes to the existing category');
+ for(const file of ['tratamientos/pestanas-granollers.html','tratamientos/pestanas-valles-oriental.html','tratamientos/guia-tratamientos-nohuska.html','guias/lifting-o-extensiones-pestanas.html'])
   assert(fs.readFileSync(path.join(root,file),'utf8').includes('lifting-pestanas-granollers.html#'+fragment),file+' must route both lifting options to the canonical landing');
 }
 for(const question of liftingGraph.find(v=>v['@type']==='FAQPage').mainEntity){
@@ -165,15 +168,19 @@ assert.equal(liftingPage.match(/<summary>¿Cuánto dura el resultado del lifting
 assert(liftingResult.includes('5–6 semanas')&&liftingResult.includes('no una garantía')&&liftingResult.includes('1 hora'));
 assert(business.hasOfferCatalog.itemListElement.some(v=>v.name==='Extensiones de pestañas: pelo a pelo, volumen y Click Lash'&&v.url==='https://nohuska.com/tratamientos/extensiones-pestanas-granollers.html'),'Homepage catalog must identify the existing extensions service');
 for(const [name,price,fragment] of [['Click Lash','35','click-lash'],['Extensiones de pestañas pelo a pelo','55','pelo-a-pelo'],['Extensiones de pestañas de volumen','55','volumen']]){
- const card=[...home.matchAll(/<details class="treatment-item">([^]*?)<\/details>/g)].find(m=>m[1].includes('class="treatment-name">'+name+'</span>'));
- assert(card&&card[1].includes('<strong>'+price+' €</strong>')&&card[1].includes('tratamientos/extensiones-pestanas-granollers.html#'+fragment),'Homepage must route each confirmed extension offer to the matching specialist section');
+ const target=typeof url==='string'?url:'extensiones-pestanas-granollers.html#'+fragment;
+ const [file,anchor]=target.split('#'), page=fs.readFileSync(path.join(root,'tratamientos',file),'utf8');
+ assert(page.includes(price+' €'),'The linked specialist page retains the confirmed price for '+name);
+ if(anchor)assert(page.includes('id="'+anchor+'"'),'Keep the treatment anchor');
 }
 const liftingHero=liftingPage.match(/<section class="hero">([^]*?)<\/section>/)[1];
 const liftingLimits=JSON.parse(liftingPage.match(/type="application\/ld\+json"[^>]*>([^]*?)<\/script>/i)[1])['@graph'].find(v=>v['@type']==='FAQPage').mainEntity.find(v=>v.name==='¿Qué desventajas tiene el lifting de pestañas?').acceptedAnswer.text;
 assert.equal(liftingPage.match(/<summary>¿Qué desventajas tiene el lifting de pestañas\?<\/summary><p>([^]*?)<\/p>/)[1],liftingLimits,'Visible and structured lifting limitations must agree');
 for(const [name,price,url] of [['Lifting de pestañas · Lash Lift','55','lifting-pestanas-granollers.html'],['Nohuska Korean Gaze™','85','nohuska-korean-gaze-granollers.html'],['Laminado de cejas','45','nohuska-natural-brow-granollers.html#laminado-sin-tinte'],['Natural Brow™','55','nohuska-natural-brow-granollers.html#natural-brow-con-tinte'],['Tinte híbrido','35','tinte-hibrido-cejas-granollers.html']]){
- const card=[...home.matchAll(/<details class="treatment-item">([^]*?)<\/details>/g)].find(m=>m[1].includes('class="treatment-name">'+name+'</span>'));
- assert(card&&card[1].includes(price+' €')&&card[1].includes('href="tratamientos/'+url+'"'),'Homepage commercial cards must expose their confirmed offer and matching detail page');
+ const target=typeof url==='string'?url:'extensiones-pestanas-granollers.html#'+fragment;
+ const [file,anchor]=target.split('#'), page=fs.readFileSync(path.join(root,'tratamientos',file),'utf8');
+ assert(page.includes(price+' €'),'The linked specialist page retains the confirmed price for '+name);
+ if(anchor)assert(page.includes('id="'+anchor+'"'),'Keep the treatment anchor');
 }
 assert(liftingHero.indexOf('55 €')<liftingHero.indexOf('<img'),'Show the confirmed lifting offer before its photo');
 assert(liftingHero.includes('sin tinte')&&liftingHero.includes('45 €')&&liftingHero.includes('45 min aprox.')&&liftingHero.includes('tinte vegano')&&liftingHero.includes('1 h aprox.'));
@@ -299,8 +306,8 @@ for(const page of [tintPage,home,naturalSnippet,fs.readFileSync(path.join(root,'
 assert.doesNotMatch(tintPage,/25(?:\.00|\s*€)|tinte de cejas general/i);
 assert(liftingPage.includes('<q>Me hice el lifting de pestañas + tinte. Me ha encantado</q> — Alba Castelló.'),'The lifting excerpt must remain a faithful attributed quotation, not an invented testimonial');
 assert(liftingPage.includes('href="https://share.google/avmiWneWwmrhqdJWC"')&&liftingPage.includes('es una opinión individual, no acredita el caso fotografiado ni garantiza un resultado'),'Keep the verified review source without implying the reviewer is the photographed client or guaranteeing a result');
-const homeBrowChoice=home.match(/<a class="seo-path" href="tratamientos\/micropigmentacion-cejas-granollers.html">([^]*?)<\/a>/)[1];
-assert(homeBrowChoice.includes('Nanoblading manual: 297 € · sesión inicial de aproximadamente 2 horas · repaso no incluido'),'The homepage cited by assistants must expose the confirmed nanoblading price, initial appointment time and excluded follow-up');
+assert(home.includes('href="tratamientos/micropigmentacion-cejas-granollers.html#nanoblading"'));
+assert(brow.includes('277 €') && brow.includes('2 horas') && brow.includes('repaso no incluido'),'The linked specialist page retains price, duration and follow-up exclusions');
 // Men remains a service section of the same business, without invented male result photographs.
 const menPage=fs.readFileSync(path.join(root,'tratamientos/nohuska-men-granollers.html'),'utf8');
 const moustachePage=fs.readFileSync(path.join(root,'tratamientos/laminado-bigote-granollers.html'),'utf8');
@@ -325,7 +332,7 @@ const menOptions=[...menPage.matchAll(/<option\b[^>]*value="([^"]*)"[^>]*>([^<]+
 assert.deepEqual(menOptions.map(m=>[m[1],m[2]]),[
  ['','Necesito orientación para elegir'],['cejas','Mantenimiento y depilación de cejas masculino · 15 €'],['cejas','Diseño de cejas masculino Premium · 18 €'],
  ['laminado-cejas','Laminado de cejas masculino sin tinte · 45 €'],['nohuska-brow','Natural Brow con tinte híbrido para hombre · 55 €'],['laminado-bigote','Laminado o alisado de bigote · 48 €'],
- ['limpieza-facial','Limpieza facial coreana para hombre · 50 €'],['micropigmentacion-cejas','Microblading masculino · 297 €'],['micropigmentacion-cejas','Nanoblading masculino · 297 €'],
+ ['limpieza-facial','Limpieza facial coreana para hombre · 50 €'],['micropigmentacion-cejas','Microblading masculino · 257 €'],['micropigmentacion-cejas','Nanoblading masculino · 277 €'],
  ['micropigmentacion-cejas','Micropigmentación de cejas para hombre · 230 €'],['micropigmentacion-capilar','Micropigmentación capilar masculina · A valorar']
 ]);
 assert(!/visagismo|diseño personalizado/.test(menOptions[1][0]) && /visagismo, diseño personalizado y depilación/.test(menOptions[2][0]),'Keep basic maintenance separate from Premium');
@@ -422,11 +429,11 @@ for(const name of ['¿Qué incluye la limpieza facial profunda?','¿Cuánto cues
  const visible=[...facialOfferPage.matchAll(/<summary>([^]*?)<\/summary><p>([^]*?)<\/p>/g)].find(item=>item[1]===name);
  assert(question && visible,name);assert.equal(normalizeFacial(question.acceptedAnswer.text),normalizeFacial(visible[2]),name+' must match its visible answer');
 }
-for(const html of [facialOfferPage,centreOfferPage,facialGuidePage,facialVallesPage,menPage,home,menu]){
+for(const html of [facialOfferPage,centreOfferPage,facialGuidePage,facialVallesPage,menPage,menu]){
  assert.match(html,/facial, capilar y (?:de cervicales|cervical)/,'Keep the confirmed included massages coherent');
  assert.doesNotMatch(html,/sin química|cero irritación|apto para cualquier piel|trata(?:r)? (?:dolor cervical|contracturas)/i);
 }
-for(const [file,html,count] of [['facial',facialOfferPage,8],['centro',centreOfferPage,2],['guía facial',facialGuidePage,5],['Vallès facial',facialVallesPage,6],['portada facial',home,2]]){
+for(const [file,html,count] of [['facial',facialOfferPage,8],['centro',centreOfferPage,2],['guía facial',facialGuidePage,5],['Vallès facial',facialVallesPage,6]]){
  const facialContacts=[...html.matchAll(/<a\b[^>]*data-service="limpieza-facial"[^>]*href="(https:\/\/wa\.me\/[^\"]+)"[^>]*>/g)];
  assert.equal(facialContacts.length,count,file+' facial contacts');
  for(const match of facialContacts){
