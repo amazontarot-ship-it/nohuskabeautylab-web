@@ -41,6 +41,13 @@ function createPage(options = {}) {
   if (options.phoneService) phone.dataset.service = options.phoneService;
   const booksy = new Element("a", "https://booksy.com/es-es/192632_nohuska-beauty-lab");
   const maps = new Element("a", "https://www.google.com/maps/place/Nohuska");
+  const inlineSettings = new Element("button");
+  if (options.inline) {
+    const banner = new Element("div");
+    banner.id = "nohuska-cookie-banner";
+    banner.dataset.inlineConsent = "true";
+    banner.hidden = true;
+  }
   const storage = (initial, blocked) => {
     const values = { ...initial };
     return {
@@ -61,6 +68,7 @@ function createPage(options = {}) {
     createElement(tag) { return new Element(tag); },
     getElementById(id) { return elements.find(element => element.id === id && !element.removed) || null; },
     querySelectorAll(selector) {
+      if (selector === "[data-cookie-open]") return [inlineSettings];
       if (selector.includes('a[href^="https://wa.me/')) return [wa];
       if (selector.includes('a[href^="tel:')) return [phone];
       if (selector.includes('a[href*="booksy.com')) return [booksy];
@@ -70,7 +78,7 @@ function createPage(options = {}) {
   };
   const window = {
     location,
-    localStorage: storage({ nohuska_analytics_consent: options.consent }, options.blockLocal),
+    localStorage: storage({ nohuska_analytics_consent: options.consent, "nohuska-consent": options.prototypeConsent }, options.blockLocal),
     sessionStorage: storage(options.session, options.blockSession)
   };
   const context = vm.createContext({ window, document, URL, URLSearchParams, Date });
@@ -84,7 +92,7 @@ function createPage(options = {}) {
       assert.ok(banner, "Consent dialog must exist");
       banner.querySelectorAll().find(button => button.dataset.cookieChoice === value).click();
     },
-    reopen() { elements.find(element => element.className === "nohuska-cookie-settings").click(); },
+    reopen() { (options.inline ? inlineSettings : elements.find(element => element.className === "nohuska-cookie-settings")).click(); },
     scripts: () => document.head.children.filter(element => element.tagName === "script")
   };
 }
@@ -268,4 +276,26 @@ for (const [source, hosts] of [
     }
   }
 }
-console.log("PASS: contact events, historical modality aliases/references, consent, AI attribution and WhatsApp references.");
+for (const blockLocal of [false, true]) {
+  const page = createPage({ inline: true, prototypeConsent: "granted", blockLocal });
+  const banner = page.document.getElementById("nohuska-cookie-banner");
+  assert.equal(banner.hidden, false, "Prototype permission did not authorize Analytics");
+  assert.equal(page.scripts().length, 0);
+  page.choose("denied"); page.wa.click();
+  assert.equal(banner.hidden, true); assert.equal(page.events().length, 0);
+  page.reopen(); assert.equal(banner.hidden, false);
+  page.choose("granted"); page.wa.click();
+  assert.equal(page.scripts().length, 1); assert.equal(page.events().length, 1);
+  page.reopen(); page.choose("granted");
+  assert.equal(page.scripts().length, 1, "Only one Analytics script");
+  page.reopen(); page.choose("denied"); page.wa.click();
+  assert.equal(page.events().length, 1, "No contact events after withdrawal");
+  assert.equal(page.window["ga-disable-G-EV7CGL8W75"], true);
+  assert.equal(page.document.getElementById("nohuska-cookie-banner"), banner, "Keep the redesign banner");
+}
+for (const consent of ["granted", "denied"]) {
+  const page = createPage({ inline: true, consent });
+  assert.equal(page.document.getElementById("nohuska-cookie-banner").hidden, true);
+  assert.equal(page.scripts().length, consent === "granted" ? 1 : 0);
+}
+console.log("PASS: contact events, shared inline/legacy consent, rejection, withdrawal, blocked storage, AI attribution and WhatsApp references.");

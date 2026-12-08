@@ -72,23 +72,7 @@ document.querySelectorAll(".filters").forEach(group => {
   }));
 });
 
-// Cookie consent: equal choices, stored locally. Analytics would load only on "granted" (no ID in this prototype).
-(() => {
-  const KEY = "nohuska-consent";
-  const banner = document.querySelector("[data-cookie]");
-  if (!banner) return;
-  let stored = null;
-  try { stored = localStorage.getItem(KEY); } catch {}
-  banner.hidden = stored === "granted" || stored === "denied";
-  banner.querySelectorAll("[data-cookie-choice]").forEach(b => b.addEventListener("click", () => {
-    try { localStorage.setItem(KEY, b.dataset.cookieChoice); } catch {}
-    banner.hidden = true;
-  }));
-  document.querySelectorAll("[data-cookie-open]").forEach(b => b.addEventListener("click", () => {
-    banner.hidden = false;
-    banner.querySelector("button")?.focus();
-  }));
-})();
+// Consent and contact measurement share the existing nohuska-conversiones.js controller.
 
 // Google map only after an explicit click, so no data reaches Google by just visiting.
 document.querySelectorAll("[data-map-load]").forEach(button => button.addEventListener("click", () => {

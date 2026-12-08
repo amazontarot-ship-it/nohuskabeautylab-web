@@ -83,7 +83,8 @@
 
   function removeConsentBanner() {
     var banner = document.getElementById("nohuska-cookie-banner");
-    if (banner) banner.remove();
+    if (banner && banner.dataset.inlineConsent === "true") banner.hidden = true;
+    else if (banner) banner.remove();
   }
 
   function setConsent(value) {
@@ -105,7 +106,8 @@
   }
 
   function showConsentBanner() {
-    if (document.getElementById("nohuska-cookie-banner")) return;
+    var existing = document.getElementById("nohuska-cookie-banner");
+    if (existing) { existing.hidden = false; return; }
 
     var banner = document.createElement("section");
     banner.id = "nohuska-cookie-banner";
@@ -126,6 +128,17 @@
   }
 
   function addConsentControls() {
+    var inlineBanner = document.getElementById("nohuska-cookie-banner");
+    if (inlineBanner && inlineBanner.dataset.inlineConsent === "true") {
+      inlineBanner.hidden = analyticsConsent === "granted" || analyticsConsent === "denied";
+      inlineBanner.querySelectorAll("[data-cookie-choice]").forEach(function (button) {
+        button.addEventListener("click", function () { setConsent(button.dataset.cookieChoice); });
+      });
+      document.querySelectorAll("[data-cookie-open]").forEach(function (button) {
+        button.addEventListener("click", showConsentBanner);
+      });
+      return;
+    }
     var style = document.createElement("style");
     style.textContent = [
       ".nohuska-cookie-banner{position:fixed;z-index:10000;left:18px;right:18px;bottom:18px;max-width:820px;margin:auto;padding:20px;display:grid;grid-template-columns:1fr auto;gap:22px;align-items:center;background:#102522;color:#fff;border:1px solid rgba(255,255,255,.22);box-shadow:0 18px 60px rgba(8,28,25,.32);font:400 14px/1.5 Arial,sans-serif}",
