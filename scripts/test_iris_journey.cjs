@@ -16,6 +16,9 @@ for(const name of pages){
  const file='tratamientos/'+name+'.html',html=read(file),before=old(file);
  assert.deepEqual(getOptions(html),getOptions(before),name+': confirmed options, prices and exact messages unchanged');
  assert.equal(/data-consultation-finish/.test(html),/data-consultation-finish/.test(before));
+ const closing=html.match(/<section\b[^>]*class="cta"[^>]*>([\s\S]*?)<\/section>/)?.[1];assert(closing,name+': closing contact');
+ const closingWa=[...closing.matchAll(/<a\b[^>]*href="https:\/\/wa\.me\/[^\"]+"[^>]*>/g)];assert(closingWa.length,name+': closing valuation');
+ for(const [tag] of closingWa){assert(!tag.includes('data-fixed-consultation'),name+': generic closing follows selected technique');assert(tag.includes('data-contact-intent="valuation"'))}
  assert(html.indexOf('nohuska-conversiones.js')<html.indexOf('nohuska-recorrido.js'));
  for(const reference of ['', '\n\nReferencia: WEB-TEST-GRANOLLERS-INSTAGRAM-SOCIAL']){
   const options=getOptions(html).map(o=>({id:o.attributes.id,value:o.attributes.value,textContent:o.textContent,dataset:data(o.attributes)}));
