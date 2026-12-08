@@ -25,6 +25,7 @@ jobs:
         run: |
           node scripts/test_business_identity.cjs
           node scripts/test_catalogue_prices.cjs
+          node scripts/test_geo_premium.cjs
           node scripts/test_contact_tracking.cjs
           node scripts/test_iris_journey.cjs
           node scripts/test_byte_navigation.cjs

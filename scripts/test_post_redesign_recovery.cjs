@@ -7,7 +7,11 @@ for(const file of pages){
  assert.equal((now.match(/id="nohuska-cookie-banner"/g)||[]).length,1,file+' consent');
  assert(now.includes('data-inline-consent="true"'));
  assert(!now.includes('Esta página no activa analítica'));
- for(const re of [/<title>[\s\S]*?<\/title>/g,/<h1\b[\s\S]*?<\/h1>/g,/<meta name="description"[^>]*>/g,/<link rel="canonical"[^>]*>/g,/<script type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/g,/\d+(?:[.,]\d+)?\s*(?:€|&euro;)/g])assert.deepEqual(now.match(re),before.match(re),file+' unchanged SEO/prices');
+ const protectedFields=[/<h1\b[\s\S]*?<\/h1>/g,/<link rel="canonical"[^>]*>/g,/\d+(?:[.,]\d+)?\s*(?:€|&euro;)/g];
+ // Smile metadata and its new Service are checked explicitly by test_geo_premium.
+ if(file!=='smile.html')protectedFields.push(/<title>[\s\S]*?<\/title>/g,/<meta name="description"[^>]*>/g,/<script type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/g);
+ const comparable=h=>file==='smile.html'?h.replace(/<script type="application\/ld\+json">(.*?)<\/script>/g,(m,json)=>JSON.parse(json)['@type']==='Service'?'':m):h;
+ for(const re of protectedFields)assert.deepEqual(comparable(now).match(re),comparable(before).match(re),file+' unchanged SEO/prices');
 }
 assert(!read('assets/rediseno/js/site.js').includes('localStorage.getItem(KEY)'));
 const home=read('index.html');
@@ -18,4 +22,4 @@ for(const name of ['valentina-academy-diciembre','valentina-mascarilla-diciembre
  assert(fs.readFileSync(png).equals(execFileSync('git',['show','80477a0:assets/rediseno/img/'+name+'.png'],{cwd:root,maxBuffer:5000000})),'Original image unchanged');
 }
 assert.equal(execFileSync('git',['diff','80477a0','--','assets/rediseno/css/site.css'],{cwd:root,encoding:'utf8'}),'','Approved design stylesheet unchanged');
-console.log('PASS: seven editorial pages share consent/tracking; SEO, prices, JSON-LD, original photos and CSS unchanged; four direct service links and smaller images.');
+console.log('PASS: seven editorial pages preserve consent, prices, original photos and CSS; SEO unchanged except the explicitly tested Smile metadata/Service.');

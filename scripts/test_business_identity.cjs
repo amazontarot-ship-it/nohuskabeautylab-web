@@ -20,7 +20,15 @@ const files=['','tratamientos','guias','pecas'].flatMap(d=>fs.readdirSync(path.j
 assert.equal(execFileSync('git',['ls-files','outputs/','docs/','backups/','SEO-*.md','ANTES-DE-PUBLICAR.md'],{cwd:root,encoding:'utf8'}).trim(),'','No internal records published');
 for(const file of files){
  const html=read(file),before=baseline(file),nodes=graphs(html);
- assert.deepEqual(facts(nodes),confirmedFacts(graphs(before)),file+': preserve business/service facts, except the owner-confirmed price changes');
+ const expectedFacts=confirmedFacts(graphs(before)),actualFacts=facts(nodes);
+ if(file==='smile.html'){
+  const page=expectedFacts.find(n=>n['@type']==='WebPage');
+  page.name='Gemas dentales en Granollers | Nohuska Smile';
+  page.description='Gemas dentales y tooth gems en Granollers, colocadas por una Técnico Superior en Higiene Bucodental. Diseño personalizado y valoración gratuita en Nohuska.';
+  page.mainEntity={'@id':'https://nohuska.com/smile.html#service'};
+  assert.equal(actualFacts.filter(n=>n['@id']==='https://nohuska.com/smile.html#service').length,1);
+ }
+ assert.deepEqual(actualFacts.filter(n=>n['@id']!=='https://nohuska.com/smile.html#service'),expectedFacts,file+': preserve business/service facts, except confirmed prices and the Smile relation tested in test_geo_premium');
  assert(!/nuodermoestetica|Nuo Dermo|Plaça de la Porxada|931\s*41\s*48\s*60/i.test(html),file);
  assert(!/openingHoursSpecification/.test(html),'No invented opening schedule');
  walk(nodes,n=>{
@@ -42,7 +50,8 @@ const home=read('index.html'),business=graphs(home)[0];
 assert.equal(business.identifier.value,'ChIJW9xVvX7HpBIRuFPY__9tyXU');
 assert(business.sameAs.some(u=>u.includes('maps.apple.com/place?place-id=IDBEF4062C5D5DD17')));
 assert(read('opina.html').includes('https://g.page/r/CbhT2P__bcl1EBM/review'));
-for(const file of ['index.html','resultados.html','valentina.html','the-soul-of-nohuska.html','formacion.html','contacto.html','smile.html'])assert.equal(read(file).replace(/\r/g,''),baseline(file).replace(/\r/g,''),file+': approved identity page unchanged');
+for(const file of ['index.html','resultados.html','valentina.html','the-soul-of-nohuska.html','formacion.html','contacto.html'])assert.equal(read(file).replace(/\r/g,''),baseline(file).replace(/\r/g,''),file+': approved identity page unchanged');
+assert.equal(read('smile.html').slice(read('smile.html').indexOf('<header')).replace(/\r/g,''),baseline('smile.html').slice(baseline('smile.html').indexOf('<header')).replace(/\r/g,''),'Smile visible design and content unchanged');
 assert.equal(read('assets/rediseno/css/site.css').replace(/\r/g,''),baseline('assets/rediseno/css/site.css').replace(/\r/g,''));
 assert.equal(read('assets/rediseno/js/site.js').replace(/\r/g,''),baseline('assets/rediseno/js/site.js').replace(/\r/g,''));
 console.log('PASS: 57 pages preserve business identity, structured service facts/prices, authentic Maps links and visible FAQ; approved identity pages/CSS/JS unchanged.');
