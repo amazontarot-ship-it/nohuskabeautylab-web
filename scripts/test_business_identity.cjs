@@ -9,6 +9,9 @@ const walk=(v,fn)=>{if(Array.isArray(v))v.forEach(x=>walk(x,fn));else if(v&&type
 const plain=s=>s.replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/&nbsp;/g,' ').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/\s+/g,' ').replace(/\s+([.,;:!?])/g,'$1').trim();
 const facts=nodes=>nodes.filter(n=>n['@type']!=='FAQPage').map(n=>{n=structuredClone(n);walk(n,v=>{delete v.image;delete v.primaryImageOfPage});return n});
 const confirmedFacts=nodes=>{const result=facts(nodes);walk(result,n=>{
+ if(n['@type']==='Person'&&n.name==='Valentina'&&n.url==='https://nohuska.com/#nohuska')n.url='https://nohuska.com/valentina.html#valentina';
+ if(n['@type']==='Service'&&n.name==='Lifting de pestañas en Granollers')n.description=n.description.replace('unos 45 minutos','aproximadamente 1 hora');
+ if(n['@type']==='WebPage'&&n.url==='https://nohuska.com/tratamientos/lifting-pestanas-granollers.html')n.name='Lifting de pestañas en Granollers · Coreano | Nohuska';
  if(n['@type']==='Service'&&n.name==='Laminado o alisado de bigote en Granollers'){n.description=n.description.replace('48 €','49 €');n.offers.price='49.00'}
  if(n['@type']==='Service'&&n.name==='Nanoblading manual de cejas en Granollers')n.offers.price='277.00';
  if(n['@type']==='Service'&&n.name==='Microblading manual de cejas en Granollers')n.offers.price='257.00';
@@ -31,6 +34,7 @@ for(const file of files){
  assert.deepEqual(actualFacts.filter(n=>n['@id']!=='https://nohuska.com/smile.html#service'),expectedFacts,file+': preserve business/service facts, except confirmed prices and the Smile relation tested in test_geo_premium');
  assert(!/nuodermoestetica|Nuo Dermo|Plaça de la Porxada|931\s*41\s*48\s*60/i.test(html),file);
  assert(!/openingHoursSpecification/.test(html),'No invented opening schedule');
+ assert(!/\bTina\b/.test(html),file+': obsolete professional attribution');
  walk(nodes,n=>{
   const types=[].concat(n['@type']||[]);
   if(n['@id']==='https://nohuska.com/#business'){if(n.name)assert.equal(n.name,'Nohuska Beauty Lab');if(n.telephone)assert.equal(n.telephone,'+34624011715')}

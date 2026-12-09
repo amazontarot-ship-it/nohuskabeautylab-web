@@ -38,9 +38,21 @@ for(const file of ['cejas-granollers','cejas-valles-oriental','micropigmentacion
  const html=read('tratamientos/'+file+'.html');assert(!/\b(?:230|297|48|18)\s*€/.test(html),file+': no obsolete brow/moustache prices');
 }
 const graph=html=>JSON.parse(html.match(/type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/)[1])['@graph'];
+for(const [slug,price] of [['camuflaje-ojeras-granollers','297'],['facial-contouring-granollers','350'],['micropigmentacion-blush-granollers','297']]){
+ const html=read('tratamientos/'+slug+'.html'),faq=graph(html).find(n=>n['@type']==='FAQPage');
+ const answer=faq.mainEntity.find(q=>q.name.startsWith('¿Cuánto cuesta')).acceptedAnswer.text;
+ assert(answer.includes('desde '+price+' €'),slug+': confirmed minimum, not a fixed total');
+ assert(html.includes('<p>'+answer+'</p>'),slug+': visible and structured prices agree');
+ assert(!html.includes('El precio es a valoración'),slug+': old price wording removed');
+}
 for(const [id,price] of [['microblading','257.00'],['nanoblading','277.00']])assert.equal(graph(general).find(v=>v['@id']?.endsWith('#'+id)).offers.price,price);
 const bigote=read('tratamientos/laminado-bigote-granollers.html');assert.equal(graph(bigote).find(v=>v['@type']==='Service').offers.price,'49.00');
 for(const link of bigote.matchAll(/href="(https:\/\/wa\.me\/[^\"]+)"/g))assert(!new URL(link[1]).searchParams.get('text').includes('48 €'));
 const lips=read('tratamientos/micropigmentacion-labios-granollers.html');assert(graph(lips).find(v=>v['@type']==='Service').offers.description.includes('Dark Lips: desde 350 €.'));
 const llms=read('llms.txt');for(const text of ['Microblading: 257 €. Nanoblading manual: 277 €','Powder Brows: 287 €. Técnica mixta: 327 €','Neutralización Dark Lips: desde 350 €.','Premium con visagismo, diseño personalizado y depilación 25 €','49 €, unos 50 minutos'])assert(llms.includes(text),text);
+for(const file of ['tratamientos/lifting-pestanas-granollers.html','tratamientos/pestanas-granollers.html','tratamientos/guia-tratamientos-nohuska.html','guias/lifting-o-extensiones-pestanas.html','llms.txt']){
+ const html=read(file);assert(!/45 (?:minutos|min aprox)/.test(html),file+': lifting appointment now 1 hour');
+ assert(/1 hora|1 h aprox/.test(html),file+': appointment duration');
+ if(/(?:lifting|pestanas)-granollers/.test(file))assert(html.includes('5–6 semanas'),file+': indicative result');
+}
 console.log('PASS: '+count+' owner-confirmed catalogue prices, distinct general/Men design fees, selectors, structured offers, WhatsApp and llms.txt.');

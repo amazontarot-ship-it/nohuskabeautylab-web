@@ -8,12 +8,29 @@ const withoutSchema=h=>h.replace(/<script type="application\/ld\+json"[^>]*>[\s\
 const body=h=>withoutSchema(h).slice(withoutSchema(h).indexOf('<body>')).replace(/>\s+</g,'><');
 const matches=(h,re)=>[...h.matchAll(re)].map(m=>m[0]);
 const visibleChanges=new Set(['tratamientos/cejas-granollers.html','tratamientos/micropigmentacion-cejas-granollers.html','tratamientos/nohuska-natural-brow-granollers.html']);
+const confirmedFacialFaq={
+ 'tratamientos/camuflaje-ojeras-granollers.html':['El precio es a valoración, porque depende del tipo de ojera y de las sesiones. La valoración es gratuita y te damos el presupuesto antes de reservar.','El camuflaje de ojeras tiene un precio desde 297 €. La valoración es gratuita: revisamos si es adecuado para tu caso y confirmamos el presupuesto antes de reservar.'],
+ 'tratamientos/facial-contouring-granollers.html':['El precio es a valoración, porque depende de las zonas y la intensidad. La valoración es gratuita y te damos el presupuesto antes de reservar.','Facial Contouring tiene un precio desde 350 €, según las zonas y la intensidad. La valoración es gratuita y confirmamos el presupuesto antes de reservar.'],
+ 'tratamientos/micropigmentacion-blush-granollers.html':['El precio es a valoración, según la zona y la intensidad. La valoración es gratuita y te damos el presupuesto antes de reservar.','La micropigmentación Blush tiene un precio desde 297 €, según la zona y la intensidad. La valoración es gratuita y confirmamos el presupuesto antes de reservar.']
+};
 for(const file of files){
  const h=read(file),old=before(file);
+ const faq=confirmedFacialFaq[file];
+ let expectedBody=faq?body(old).replace(faq[0],faq[1]).replace('Tina y Valentina hacen la valoración.','Valentina realiza la valoración.'):body(old);
+ if(['tratamientos/lifting-pestanas-granollers.html','tratamientos/pestanas-granollers.html','tratamientos/guia-tratamientos-nohuska.html','guias/lifting-o-extensiones-pestanas.html'].includes(file)){
+  for(const [from,to] of [
+   ['Dura entre 45 minutos y 1 hora. La curvatura suele mantenerse unas 6–8 semanas','La cita dura aproximadamente 1 hora. La curvatura suele mantenerse unas 5–6 semanas'],
+   ['Entre 6 y 8 semanas, dependiendo del ciclo natural de renovación de tus pestañas y los cuidados posteriores.','Unas 5–6 semanas, dependiendo del ciclo natural de renovación de tus pestañas y los cuidados posteriores. Es una orientación, no una garantía.'],
+   ['La cita dura unos 45 minutos sin tinte o aproximadamente 1 hora con tinte vegano.','La cita dura aproximadamente 1 hora, con o sin tinte vegano.'],
+   ['No debe confundirse con la cita: unos 45 minutos sin tinte o aproximadamente 1 hora con tinte.','No debe confundirse con la cita: aproximadamente 1 hora, con o sin tinte.'],
+   ['unos 45 minutos','aproximadamente 1 hora'],['Curvatura sobre tu pestaña, sin fibras · 45 min aprox.','Curvatura sobre tu pestaña, sin fibras · 1 h aprox.'],
+   ['cita de unos <strong>45 minutos</strong>','cita de aproximadamente <strong>1 hora</strong>']
+  ])expectedBody=expectedBody.replaceAll(from,to);
+ }
  for(const re of [/<h1\b[\s\S]*?<\/h1>/g,/<link[^>]*rel="canonical"[^>]*>/g,/<(?:img|video|source)\b[^>]*>/g,/<option\b[\s\S]*?<\/option>/g,/href="(?:https:\/\/wa\.me\/|tel:)[^"]*"/g])assert.deepEqual(matches(h,re),matches(old,re),file+': protected identity/contact field');
- assert.deepEqual(matches(body(h),/\d+(?:[.,]\d+)?\s*(?:€|&euro;)/g),matches(body(old),/\d+(?:[.,]\d+)?\s*(?:€|&euro;)/g),file+': visible prices unchanged');
- if(!visibleChanges.has(file))assert.equal(body(h),body(old),file+': entire visible body unchanged');
- if(file!=='smile.html')assert.equal(h.match(/<title>(.*?)<\/title>/)[1],old.match(/<title>(.*?)<\/title>/)[1],file+': established title unchanged');
+ assert.deepEqual(matches(body(h),/\d+(?:[.,]\d+)?\s*(?:€|&euro;)/g),matches(expectedBody,/\d+(?:[.,]\d+)?\s*(?:€|&euro;)/g),file+': confirmed visible prices');
+ if(!visibleChanges.has(file))assert.equal(body(h),expectedBody,file+': entire visible body unchanged except exact confirmed facial FAQ');
+ if(!['smile.html','tratamientos/lifting-pestanas-granollers.html'].includes(file))assert.equal(h.match(/<title>(.*?)<\/title>/)[1],old.match(/<title>(.*?)<\/title>/)[1],file+': established title unchanged');
 }
 for(const file of ['assets/rediseno/css/site.css','assets/rediseno/css/indexed.css','assets/rediseno/js/site.js','assets/nohuska-recorrido.js','assets/nohuska-conversiones.js','sitemap.xml','robots.txt'])assert.equal(read(file),before(file),file+': no design, tracking or indexing change');
 for(const slug of ['micropigmentacion-cejas-granollers','extensiones-pestanas-granollers','nohuska-natural-brow-granollers','lifting-pestanas-granollers','limpieza-facial-coreana-granollers']){
@@ -22,6 +39,11 @@ for(const slug of ['micropigmentacion-cejas-granollers','extensiones-pestanas-gr
  assert(!/mejor(?:es)? de|más barato|número uno|top 1/i.test(meta[0]),'No unsupported superiority claim');
 }
 const pmu=read('tratamientos/micropigmentacion-cejas-granollers.html');
+const lifting=read('tratamientos/lifting-pestanas-granollers.html'),liftingTitle='Lifting de pestañas en Granollers · Coreano | Nohuska';
+assert.equal(lifting.match(/<title>(.*?)<\/title>/)[1],liftingTitle);
+for(const name of ['og:title','twitter:title'])assert(lifting.includes('content="'+liftingTitle+'" '+(name.startsWith('og:')?'property':'name')+'="'+name+'"'));
+for(const name of ['og:image','twitter:image'])assert(lifting.includes('content="https://nohuska.com/assets/rediseno/img/pestanas-lifting-poster.jpg" '+(name.startsWith('og:')?'property':'name')+'="'+name+'"'));
+assert(lifting.includes('poster="/assets/rediseno/img/pestanas-lifting-poster.jpg"'),'Share preview uses the existing lifting video poster, not a brow result');
 assert(pmu.includes('href="#resultado">Ver resultados reales'));
 assert(pmu.includes('href="/index.html#opiniones">Leer opiniones de Nohuska'));
 assert(pmu.includes('id="resultado"'));assert(read('index.html').includes('id="opiniones"'));
@@ -39,4 +61,4 @@ assert(!service.offers.some(o=>o.name==='Signature Smile'));assert(service.descr
 for(const offer of service.offers){assert.equal(offer.url,'https://nohuska.com/smile.html#carta');assert.equal(offer.priceCurrency||offer.priceSpecification.priceCurrency,'EUR')}
 assert(!JSON.stringify(nodes).includes('AggregateRating'));assert(!JSON.stringify(nodes).includes('Review'));
 const llms=read('llms.txt');assert(llms.includes('Fundadora: Valentina'));assert(!llms.includes('Tina y Valentina'));assert(!llms.includes('R8'));assert(llms.includes('https://nohuska.com/resultados.html'));assert(llms.includes('https://nohuska.com/smile.html'));
-console.log('PASS: 57 pages preserve design/media/H1/canonicals/prices/contacts; 3 limited visible edits; premium metadata, real evidence links and Smile Service verified.');
+console.log('PASS: 57 pages preserve design/media/H1/canonicals/prices/contacts; only exact premium, facial FAQ and owner-confirmed lifting copy changes; metadata, evidence links and Smile Service verified.');
