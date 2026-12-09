@@ -32,7 +32,10 @@ for(const file of files){
  if(!visibleChanges.has(file))assert.equal(body(h),expectedBody,file+': entire visible body unchanged except exact confirmed facial FAQ');
  if(!['smile.html','tratamientos/lifting-pestanas-granollers.html'].includes(file))assert.equal(h.match(/<title>(.*?)<\/title>/)[1],old.match(/<title>(.*?)<\/title>/)[1],file+': established title unchanged');
 }
-for(const file of ['assets/rediseno/css/site.css','assets/rediseno/css/indexed.css','assets/rediseno/js/site.js','assets/nohuska-recorrido.js','assets/nohuska-conversiones.js','sitemap.xml','robots.txt'])assert.equal(read(file),before(file),file+': no design, tracking or indexing change');
+for(const file of ['assets/rediseno/css/site.css','assets/rediseno/css/indexed.css','assets/rediseno/js/site.js','assets/nohuska-recorrido.js','assets/nohuska-conversiones.js','robots.txt'])assert.equal(read(file),before(file),file+': no design, tracking or indexing change');
+let expectedSitemap=before('sitemap.xml');
+for(const slug of ['micropigmentacion-cejas-granollers','limpieza-facial-coreana-granollers'])expectedSitemap=expectedSitemap.replace('https://nohuska.com/tratamientos/'+slug+'.html</loc><lastmod>2026-12-08','https://nohuska.com/tratamientos/'+slug+'.html</loc><lastmod>2026-12-09');
+assert.equal(read('sitemap.xml'),expectedSitemap,'Only the two completed service-catalogue edits change lastmod');
 for(const slug of ['micropigmentacion-cejas-granollers','extensiones-pestanas-granollers','nohuska-natural-brow-granollers','lifting-pestanas-granollers','limpieza-facial-coreana-granollers']){
  const h=read('tratamientos/'+slug+'.html'),meta=[...h.matchAll(/<meta content="([^"]*)" (?:name="(?:description|twitter:description)"|property="og:description")/g)].map(m=>m[1]);
  assert.equal(meta.length,3);assert.equal(new Set(meta).size,1);assert(meta[0].length>=100&&meta[0].length<=160);

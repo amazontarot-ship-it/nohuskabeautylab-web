@@ -20,6 +20,10 @@ const confirmedFacts=nodes=>{const result=facts(nodes);walk(result,n=>{
  if(n['@type']==='Offer'&&n.description?.includes('Dark Lips: según valoración.'))n.description=n.description.replace('Dark Lips: según valoración.','Dark Lips: desde 350 €.');
 });return result};
 const files=['','tratamientos','guias','pecas'].flatMap(d=>fs.readdirSync(path.join(root,d)).filter(n=>n.endsWith('.html')).map(n=>path.posix.join(d,n)));
+const catalogueServices={
+ 'tratamientos/micropigmentacion-cejas-granollers.html':['powder-brows','tecnica-mixta','correccion'],
+ 'tratamientos/limpieza-facial-coreana-granollers.html':['dermapen','dermaplaning','rutina','programas']
+};
 assert.equal(execFileSync('git',['ls-files','outputs/','docs/','backups/','SEO-*.md','ANTES-DE-PUBLICAR.md'],{cwd:root,encoding:'utf8'}).trim(),'','No internal records published');
 for(const file of files){
  const html=read(file),before=baseline(file),nodes=graphs(html);
@@ -31,7 +35,8 @@ for(const file of files){
   page.mainEntity={'@id':'https://nohuska.com/smile.html#service'};
   assert.equal(actualFacts.filter(n=>n['@id']==='https://nohuska.com/smile.html#service').length,1);
  }
- assert.deepEqual(actualFacts.filter(n=>n['@id']!=='https://nohuska.com/smile.html#service'),expectedFacts,file+': preserve business/service facts, except confirmed prices and the Smile relation tested in test_geo_premium');
+ const addedIds=(catalogueServices[file]||[]).map(id=>'https://nohuska.com/'+file+'#'+id);
+ assert.deepEqual(actualFacts.filter(n=>n['@id']!=='https://nohuska.com/smile.html#service'&&!addedIds.includes(n['@id'])),expectedFacts,file+': preserve business/service facts; exact added services are covered by test_service_catalogue');
  assert(!/nuodermoestetica|Nuo Dermo|Plaça de la Porxada|931\s*41\s*48\s*60/i.test(html),file);
  assert(!/openingHoursSpecification/.test(html),'No invented opening schedule');
  assert(!/\bTina\b/.test(html),file+': obsolete professional attribution');

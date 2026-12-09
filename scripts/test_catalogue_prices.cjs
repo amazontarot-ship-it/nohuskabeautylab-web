@@ -37,7 +37,7 @@ assert(men.includes('Diseño de cejas masculino Premium · 25 €'));assert(men.
 for(const file of ['cejas-granollers','cejas-valles-oriental','micropigmentacion-cejas-granollers','micropigmentacion-cejas-barcelona','guia-tratamientos-nohuska','micropigmentacion-barcelona','nohuska-men-granollers']){
  const html=read('tratamientos/'+file+'.html');assert(!/\b(?:230|297|48|18)\s*€/.test(html),file+': no obsolete brow/moustache prices');
 }
-const graph=html=>JSON.parse(html.match(/type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/)[1])['@graph'];
+const graph=html=>[...html.matchAll(/type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].flatMap(m=>{const data=JSON.parse(m[1]);return data['@graph']||[data]});
 for(const [slug,price] of [['camuflaje-ojeras-granollers','297'],['facial-contouring-granollers','350'],['micropigmentacion-blush-granollers','297']]){
  const html=read('tratamientos/'+slug+'.html'),faq=graph(html).find(n=>n['@type']==='FAQPage');
  const answer=faq.mainEntity.find(q=>q.name.startsWith('¿Cuánto cuesta')).acceptedAnswer.text;
