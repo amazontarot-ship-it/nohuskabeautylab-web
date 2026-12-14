@@ -365,26 +365,31 @@
   }
 
   // Solo elecciones explícitas del selector: no enviar el texto libre del acabado.
-  var browChoice = /^\/tratamientos\/(cejas|nohuska-men|nohuska-natural-brow)-granollers\.html$/.test(path)
+  var serviceChoice = /^\/tratamientos\/(cejas|nohuska-men|nohuska-natural-brow|lifting-pestanas)-granollers\.html$/.test(path)
     ? document.getElementById("consultation-choice") : null;
-  function browModality() {
-    if (!browChoice) return "";
-    if (browChoice.value === "cejas") {
+  function selectedModality() {
+    if (!serviceChoice) return "";
+    if (serviceChoice.value === "lifting-pestanas") {
+      var id = serviceChoice.options[serviceChoice.selectedIndex].id;
+      if (id === "opcion-lifting-con-tinte") return "con_tinte_vegano";
+      if (id === "opcion-lifting-sin-tinte") return "sin_tinte";
+    }
+    if (serviceChoice.value === "cejas") {
       // El selector comparte un código de servicio para diseño y mantenimiento.
-      var selected = browChoice.options[browChoice.selectedIndex];
+      var selected = serviceChoice.options[serviceChoice.selectedIndex];
       if (selected.id === "opcion-men-premium") return "diseno_masculino_premium";
       if (selected.id === "opcion-men-diseno") return "mantenimiento_masculino";
       if (selected.id === "opcion-diseno-cejas" || selected.id === "opcion-visagismo-cejas") return "diseno_femenino";
       if (selected.id === "opcion-depilacion-cejas" || selected.dataset.browMaintenance !== undefined) return "mantenimiento_femenino";
     }
     if (path === "/tratamientos/nohuska-men-granollers.html") return "";
-    if (browChoice.value === "nohuska-brow") return "con_tinte_hibrido";
-    if (browChoice.value === "laminado-cejas") return "sin_tinte";
+    if (serviceChoice.value === "nohuska-brow") return "con_tinte_hibrido";
+    if (serviceChoice.value === "laminado-cejas") return "sin_tinte";
     return "";
   }
-  if (browChoice) browChoice.addEventListener("change", function () {
-    if (analyticsConsent !== "granted" || !window.nohuskaAnalyticsLoaded || !browModality()) return;
-    var data = {service: browChoice.value, modality: browModality(), page_path: path,
+  if (serviceChoice) serviceChoice.addEventListener("change", function () {
+    if (analyticsConsent !== "granted" || !window.nohuskaAnalyticsLoaded || !selectedModality()) return;
+    var data = {service: serviceChoice.value, modality: selectedModality(), page_path: path,
       source: source, campaign: campaign, location: locationName};
     if (isContactQa()) { data.debug_mode = true; data.test_event = true; }
     window.gtag("event", "select_service", data);
@@ -405,11 +410,12 @@
       eventData.debug_mode = true;
       eventData.test_event = true;
     }
-    if (browModality() && (eventName === "click_call" ||
-        (eventName === "click_whatsapp" && eventData.service === browChoice.value && link.dataset.fixedConsultation === undefined))) {
-      eventData.modality = browModality();
-      eventData.service = browChoice.value;
+    if (selectedModality() && (eventName === "click_call" ||
+        (eventName === "click_whatsapp" && eventData.service === serviceChoice.value && link.dataset.fixedConsultation === undefined))) {
+      eventData.modality = selectedModality();
+      eventData.service = serviceChoice.value;
     }
+    if (link.dataset.contactIntent) eventData.contact_intent = link.dataset.contactIntent;
     // Una única emisión por clic. No acredita conversación, lead ni reserva.
     window.gtag("event", eventName, eventData);
     // Inicio explícito de cita. Ni la valoración ni la reserva se confirman en la web.
@@ -455,6 +461,33 @@
     link.dataset.source = source;
     if (!link.dataset.ctaPosition) link.dataset.ctaPosition = "telefono-" + (index + 1);
   });
+
+  // Quien entra por la tarifa de tinte o del pack no debe pedir extensiones.
+  if (path === "/tratamientos/pestanas-granollers.html") {
+    var contacts = Array.from(document.querySelectorAll('a[href^="https://wa.me/34624011715"], a[href^="tel:"]'))
+      .map(function (link) { return { link: link, href: link.href, code: link.dataset.service }; });
+    function updateLashContact() {
+      var tint = window.location.hash === "#tinte-pestanas";
+      var pack = window.location.hash === "#korean-gaze";
+      var code = tint ? "tinte-pestanas" : pack ? "korean-gaze" : "";
+      contacts.forEach(function (item) {
+        var link = item.link;
+        link.dataset.service = code || item.code;
+        if (!link.dataset.contactIntent) return;
+        if (!code) { link.href = item.href; return; }
+        var appointment = link.dataset.contactIntent === "appointment";
+        var treatment = tint ? "tinte de pestañas sin lifting" : "Korean Gaze™ (Natural Brow™ y lifting coreano con tinte)";
+        var text = appointment
+          ? "Hola, quiero solicitar cita para " + treatment + (tint ? " de 10 €" : " de 85 €") + ". ¿Qué disponibilidad tenéis?"
+          : "Hola, me gustaría una valoración gratuita para " + treatment + ". ¿Podríais asesorarme?";
+        var url = new URL(item.href);
+        url.searchParams.set("text", text + "\n\nReferencia: " + buildReference(code));
+        link.href = url.toString();
+      });
+    }
+    window.addEventListener("hashchange", updateLashContact);
+    updateLashContact();
+  }
 
   document.querySelectorAll('a[href*="google.com/maps"], a[href*="maps.google.com"], a[href*="maps.app.goo.gl"]').forEach(function (link, index) {
     link.addEventListener("click", function () {

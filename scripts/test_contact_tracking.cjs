@@ -256,6 +256,26 @@ for (const [slug, id, modality] of [
   assert.deepEqual(Array.from(test.events(),e=>[e[1],e[2].modality]),
     ["select_service","click_whatsapp","booking_start","click_call"].map(event=>[event,modality]));
 }
+for (const [id, modality] of [["opcion-lifting-con-tinte","con_tinte_vegano"],["opcion-lifting-sin-tinte","sin_tinte"]]) {
+  const page = createPage({browSelector:true,inline:true});
+  const select = page.document.getElementById("consultation-choice");
+  select.value = page.wa.dataset.service = "lifting-pestanas";
+  select.selectedIndex = 0;
+  select.options = [{id}];
+  const change = () => select.listeners.change.forEach(fn => fn());
+  change();page.wa.click();
+  assert.equal(page.events().length,0);
+  page.choose("granted");
+  change();page.wa.dataset.contactIntent="valuation";page.wa.click();page.phone.click();
+  page.wa.dataset.contactIntent="appointment";page.wa.click();
+  page.reopen();page.choose("denied");change();page.phone.click();
+  assert.deepEqual(Array.from(page.events(),e=>e[1]),["select_service","click_whatsapp","click_call","click_whatsapp","booking_start"]);
+  assert.ok(page.events().every(e=>e[2].service==="lifting-pestanas"&&e[2].modality===modality));
+  assert.equal(page.events()[1][2].contact_intent,"valuation");
+}
+const gazePage=createPage({consent:"granted",url:"https://nohuska.com/tratamientos/nohuska-korean-gaze-granollers.html"});
+gazePage.wa.click();gazePage.phone.click();
+assert.ok(gazePage.events().every(e=>e[2].service==="korean-gaze"));
 const naturalBrow = createPage({ consent: "granted", url: "https://nohuska.com/tratamientos/nohuska-natural-brow-granollers.html" });
 naturalBrow.wa.click();
 assert.equal(naturalBrow.events()[0][2].service, "nohuska-brow", "Keep historical Natural Brow code");

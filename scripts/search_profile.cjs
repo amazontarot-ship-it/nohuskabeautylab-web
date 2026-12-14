@@ -1,4 +1,5 @@
 'use strict';
+const lashProfile=require('./lash_profile.cjs');
 // Fuente de las fichas de búsqueda; genera HTML estático, sin peticiones del navegador.
 const home='https://nohuska.com/', business=home+'#business', website=home+'#website', founder=home+'#valentina';
 const reviews={count:55,score:'5,0',checked:'14 de diciembre de 2026'};
@@ -22,7 +23,11 @@ const cards={
  'nohuska-men-granollers':[null,'Cejas masculinas en Granollers: mantenimiento con depilación 15 € o diseño Premium con visagismo y depilación 25 €. Micropigmentación, bigote y cuidado facial.'],
  'extensiones-pestanas-granollers':[null,'Extensiones de pestañas en Granollers con diseño personalizado. Pelo a pelo o volumen 55 €, Click Lash 35 € y relleno 35 €. Pide tu valoración gratuita.'],
  'nohuska-natural-brow-granollers':['Laminado de cejas en Granollers | Natural Brow™ · Nohuska','Laminado de cejas en Granollers con visagismo, diseño personalizado y depilación. Sin tinte 45 € o Natural Brow™ con tinte híbrido 55 €. Una hora aprox.'],
- 'lifting-pestanas-granollers':[null,'Lifting coreano de pestañas en Granollers: sin tinte 45 € o con tinte vegano 55 €. Una hora de cita y efecto orientativo de 5–6 semanas. Valoración gratuita.'],
+ 'lifting-pestanas-granollers':[null,'Lifting de pestañas en Granollers con hidratación y curva a medida. Protocolo coreano: 45 € sin tinte o 55 € con tinte vegano. 1 hora aprox. Valoración gratis.'],
+ 'nohuska-korean-gaze-granollers':['Korean Gaze™ en Granollers | Natural Brow™ y lifting coreano','Korean Gaze™ combina Natural Brow™ y lifting coreano de pestañas con tinte vegano. Una cita de 90 minutos aprox. en Nohuska, Granollers. Pack: 85 €.'],
+ 'pestanas-granollers':[null,'Tinte de pestañas en Granollers en varios tonos (10 €), lifting coreano con o sin tinte, extensiones y Korean Gaze™. Consulta a Valentina en Nohuska.'],
+ 'pestanas-valles-oriental':[null,'Lifting coreano para el Vallès Oriental en Granollers: 45 € sin tinte o 55 € con tinte vegano, una hora aprox. También tinte, extensiones y Korean Gaze™.'],
+ 'pestanas-barcelona':[null,'Pestañas en Granollers, provincia de Barcelona. Lifting coreano con o sin tinte, Korean Gaze™, tinte en varios tonos y extensiones. Consulta antes de venir.'],
  'resultados':[null,'Casos propios de nanoblading, Natural Brow™, lifting, labios, pecas y micropigmentación capilar en Granollers. Compara los resultados de Nohuska.']
 };
 const slug=file=>file.split('/').pop().replace(/\.html$/,'');
@@ -217,6 +222,7 @@ function enrich(nodes,url,title,description,image){
    web.primaryImageOfPage.about=ref(signature);
    web.relatedLink=[home+'resultados.html#natural-brow',home+'tratamientos/cejas-valles-oriental.html'];
  }
+ lashProfile.enrich(url,nodes,web);
  if(!page)nodes.push(web);
  if(url===pmu||key==='limpieza-facial-coreana-granollers'){
    const extra=url===pmu?['powder-brows','tecnica-mixta','correccion']:['dermapen','dermaplaning','rutina','programas'];
@@ -238,6 +244,7 @@ const meta=(h,k)=>attr((h.match(/<meta [^>]+>/gi)||[]).find(t=>t.includes('"'+k+
 function format(file,h){
  if(!h.includes('application/ld+json')||/\/(henna-lips|ritual-nohuska-masaje)-/.test(file))return h;
  const url=home+(file==='index.html'?'':file);
+ h=lashProfile.copy(url,h);
  if(url===lam){
    // Misma respuesta en el acordeón y en FAQPage.
    // En móvil el CSS de la imagen usa ancho y alto automáticos: reservar el marco 3:4 antes de la descarga.

@@ -50,7 +50,7 @@ const bigote=read('tratamientos/laminado-bigote-granollers.html');assert.equal(g
 for(const link of bigote.matchAll(/href="(https:\/\/wa\.me\/[^\"]+)"/g))assert(!new URL(link[1]).searchParams.get('text').includes('48 €'));
 const lips=read('tratamientos/micropigmentacion-labios-granollers.html');assert(graph(lips).find(v=>v['@type']==='Service').offers.description.includes('Dark Lips: desde 350 €.'));
 const llms=read('llms.txt');for(const text of ['Microblading: 257 €. Nanoblading manual: 277 €','Powder Brows: 287 €. Técnica mixta: 327 €','Neutralización Dark Lips: desde 350 €.','Premium con visagismo, diseño personalizado y depilación 25 €','49 €, unos 50 minutos'])assert(llms.includes(text),text);
-for(const file of ['tratamientos/lifting-pestanas-granollers.html','tratamientos/pestanas-granollers.html','tratamientos/guia-tratamientos-nohuska.html','guias/lifting-o-extensiones-pestanas.html','llms.txt']){
+for(const file of ['tratamientos/lifting-pestanas-granollers.html','tratamientos/pestanas-granollers.html','tratamientos/guia-tratamientos-nohuska.html','guias/lifting-o-extensiones-pestanas.html','tratamientos/pestanas-valles-oriental.html','tratamientos/pestanas-barcelona.html','llms.txt']){
  const html=read(file);assert(!/45 (?:minutos|min aprox)/.test(html),file+': lifting appointment now 1 hour');
  assert(/1 hora|1 h aprox/.test(html),file+': appointment duration');
  if(/(?:lifting|pestanas)-granollers/.test(file))assert(html.includes('5–6 semanas'),file+': indicative result');
