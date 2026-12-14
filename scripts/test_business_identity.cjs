@@ -67,6 +67,31 @@ for(const photo of nano.subjectOf){
  if(comparison.image.some(im=>im.contentUrl===photo.contentUrl))assert(results.includes('src="'+src.slice(1)+'"'));
 }
 assert(read('llms.txt').includes(pmu+'#resultado-nanoblading)'));
+const lam='https://nohuska.com/tratamientos/nohuska-natural-brow-granollers.html';
+const page=read(new URL(lam).pathname.slice(1)),lamNodes=graphs(page);
+const lamCatalog=lamNodes.find(n=>n['@type']==='WebPage').mainEntity;
+assert.equal(lamCatalog['@id'],business.hasOfferCatalog.itemListElement.find(c=>c.url===lam)['@id']);
+assert.equal(lamCatalog.itemListElement.length,2);
+for(const [id,anchor,price,examples] of [
+ ['laminado-sin-tinte','laminado-sin-tinte','45.00',[4]],
+ ['service','natural-brow-con-tinte','55.00',[2,3]]
+]){
+ const service=lamNodes.find(n=>n['@id']===lam+'#'+id);
+ assert.deepEqual(service.areaServed.map(z=>z.name),['Granollers','Vallès Oriental']);
+ const offer=service.offers;
+ assert(lamCatalog.itemListElement.some(o=>o['@id']===offer['@id']));
+ assert.equal(offer.itemOffered['@id'],service['@id']);
+ assert.deepEqual([offer.price,offer.priceCurrency,offer.seller['@id']], [price,'EUR',business['@id']]);
+ assert.equal(offer.url,lam+'#'+anchor);
+ assert.equal(service.availableChannel.serviceUrl,offer.url);
+ assert(page.includes('data-consultation-value="opcion-'+anchor+'" id="'+anchor+'"'));
+ assert(read('llms.txt').includes(offer.url+')'));
+ for(const pos of examples)assert.equal(gallery.itemListElement.find(e=>e.position===pos).item.about['@id'],service['@id']);
+}
+assert(page.includes('Por 10 € más, Natural Brow™ añade tinte híbrido (55 €)'));
+const colorOnly=graphs(read('tratamientos/tinte-hibrido-cejas-granollers.html')).find(n=>n['@type']==='Service');
+assert.equal(colorOnly.offers.price,'35.00');
+assert(colorOnly.description.includes('sin laminado'));
 assert(browPage.includes('data-consultation-value="opcion-nanoblading" id="resultado-nanoblading"'));
 assert.equal(business.identifier.value,'ChIJW9xVvX7HpBIRuFPY__9tyXU');
 assert(business.sameAs.some(u=>u.includes('maps.apple.com/place?place-id=IDBEF4062C5D5DD17')));

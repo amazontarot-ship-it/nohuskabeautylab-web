@@ -37,6 +37,7 @@ function createPage(options = {}) {
   }
   const wa = new Element("a", "https://wa.me/34624011715?text=" + encodeURIComponent(options.message || "Hola, quiero información de lifting."));
   if (options.waService) wa.dataset.service = options.waService;
+  if (options.browSelector) new Element("select").id = "consultation-choice";
   const phone = new Element("a", "tel:+34624011715");
   if (options.phoneService) phone.dataset.service = options.phoneService;
   const booksy = new Element("a", "https://booksy.com/es-es/192632_nohuska-beauty-lab");
@@ -209,6 +210,30 @@ assert.doesNotMatch(new URL(nextOrganic.wa.href).searchParams.get("text"), /CAMP
 const explicitPhone = createPage({ consent: "granted", phoneService: "tinte-pestanas" });
 explicitPhone.phone.click();
 assert.equal(explicitPhone.events()[0][2].service, "tinte-pestanas");
+for (const slug of ["nohuska-natural-brow", "cejas"]) {
+  const test = createPage({browSelector:true,inline:true,url:"https://nohuska.com/tratamientos/"+slug+"-granollers.html"});
+  const select = test.document.getElementById("consultation-choice");
+  const choose = value => {
+    select.value = test.wa.dataset.service = value;
+    select.listeners.change.forEach(fn => fn());
+  };
+  test.run();
+  choose("nohuska-brow");
+  test.choose("denied");
+  choose("laminado-cejas");
+  test.phone.click();
+  assert.equal(test.events().length,0);
+  test.reopen();test.choose("granted");
+  choose("tinte-cejas");
+  choose("laminado-cejas");test.phone.click();
+  choose("nohuska-brow");test.wa.dataset.contactIntent="appointment";test.wa.click();
+  test.reopen();test.choose("denied");
+  choose("laminado-cejas");test.wa.click();
+  assert.deepEqual(Array.from(test.events(),e=>[e[1],e[2].modality]),[
+    ["select_service","sin_tinte"],["click_call","sin_tinte"],["select_service","con_tinte_hibrido"],
+    ["click_whatsapp","con_tinte_hibrido"],["booking_start","con_tinte_hibrido"]
+  ]);
+}
 const naturalBrow = createPage({ consent: "granted", url: "https://nohuska.com/tratamientos/nohuska-natural-brow-granollers.html" });
 naturalBrow.wa.click();
 assert.equal(naturalBrow.events()[0][2].service, "nohuska-brow", "Keep historical Natural Brow code");

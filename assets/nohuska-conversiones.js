@@ -364,6 +364,23 @@
     targets.forEach(function (_, el) { catalogueObserver.observe(el); });
   }
 
+  // Solo elecciones explícitas del selector: no enviar el texto libre del acabado.
+  var browChoice = /^\/tratamientos\/(cejas|nohuska-natural-brow)-granollers\.html$/.test(path)
+    ? document.getElementById("consultation-choice") : null;
+  function browModality() {
+    if (!browChoice) return "";
+    if (browChoice.value === "nohuska-brow") return "con_tinte_hibrido";
+    if (browChoice.value === "laminado-cejas") return "sin_tinte";
+    return "";
+  }
+  if (browChoice) browChoice.addEventListener("change", function () {
+    if (analyticsConsent !== "granted" || !window.nohuskaAnalyticsLoaded || !browModality()) return;
+    var data = {service: browChoice.value, modality: browModality(), page_path: path,
+      source: source, campaign: campaign, location: locationName};
+    if (isContactQa()) { data.debug_mode = true; data.test_event = true; }
+    window.gtag("event", "select_service", data);
+  });
+
   function trackContactClick(eventName, method, link, position) {
     if (analyticsConsent !== "granted" || typeof window.gtag !== "function") return;
     var eventData = {
@@ -378,6 +395,11 @@
     if (isContactQa()) {
       eventData.debug_mode = true;
       eventData.test_event = true;
+    }
+    if (browModality() && (eventName === "click_call" ||
+        (eventName === "click_whatsapp" && eventData.service === browChoice.value && link.dataset.fixedConsultation === undefined))) {
+      eventData.modality = browModality();
+      eventData.service = browChoice.value;
     }
     // Una única emisión por clic. No acredita conversación, lead ni reserva.
     window.gtag("event", eventName, eventData);

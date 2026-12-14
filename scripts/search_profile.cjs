@@ -21,7 +21,7 @@ const cards={
  'tinte-hibrido-cejas-granollers':['Tinte híbrido de cejas en Granollers | Nohuska','Tinte híbrido de cejas con visagismo por 35 € en Granollers. Color temporal sin laminado. Consulta el tono y la intensidad con Nohuska antes de tu cita.'],
  'nohuska-men-granollers':[null,'Cejas y micropigmentación masculina, alisado de bigote e higiene facial en Granollers, provincia de Barcelona. Descubre los servicios de Nohuska Men.'],
  'extensiones-pestanas-granollers':[null,'Extensiones de pestañas en Granollers con diseño personalizado. Pelo a pelo o volumen 55 €, Click Lash 35 € y relleno 35 €. Pide tu valoración gratuita.'],
- 'nohuska-natural-brow-granollers':[null,'Laminado de cejas en Granollers con visagismo, diseño y depilación. Sin tinte 45 € o Natural Brow™ con tinte 55 €. Elige el acabado con Nohuska.'],
+ 'nohuska-natural-brow-granollers':['Laminado de cejas en Granollers | Natural Brow™ · Nohuska','Laminado de cejas en Granollers con visagismo, diseño personalizado y depilación. Sin tinte 45 € o Natural Brow™ con tinte híbrido 55 €. Una hora aprox.'],
  'lifting-pestanas-granollers':[null,'Lifting coreano de pestañas en Granollers: sin tinte 45 € o con tinte vegano 55 €. Una hora de cita y efecto orientativo de 5–6 semanas. Valoración gratuita.'],
  'resultados':[null,'Casos propios de nanoblading, Natural Brow™, lifting, labios, pecas y micropigmentación capilar en Granollers. Compara los resultados de Nohuska.']
 };
@@ -43,6 +43,11 @@ function preview(file,original,hero){
 }
 
 const pmu=home+'tratamientos/micropigmentacion-cejas-granollers.html';
+const lam=home+'tratamientos/nohuska-natural-brow-granollers.html';
+const tint=home+'tratamientos/tinte-hibrido-cejas-granollers.html#tinte-cejas-solo';
+const plainBrow=lam+'#laminado-sin-tinte',signature=lam+'#service',withTint=lam+'#natural-brow-con-tinte';
+const lamCatalog={...type('OfferCatalog',lam+'#catalogo'),name:'Laminado de cejas sin tinte y Natural Brow™ con tinte híbrido',url:lam};
+const lamAnswer='El laminado sin tinte cuesta 45 €. Por 10 € más, Natural Brow™ añade tinte híbrido (55 €). Ambos incluyen visagismo, diseño personalizado y depilación. Duración: 1 h aprox.';
 const browCatalog={...type('OfferCatalog',pmu+'#catalogo'),name:'Micropigmentación de cejas en Granollers: microblading, nanoblading, Hair Stroke, Powder Brows y técnica mixta',url:pmu};
 const browOffers=['microblading','nanoblading','powder-brows','tecnica-mixta','correccion'];
 const nano=pmu+'#nanoblading';
@@ -66,11 +71,17 @@ function enrich(nodes,url,title,description,image){
    businessNode.contactPoint={...type('ContactPoint',home+'#contact'),telephone:businessNode.telephone,contactType:'Reservas y valoraciones',url:home+'contacto.html'};
    businessNode.hasOfferCatalog['@id']=home+'#catalogue';
    Object.assign(businessNode.hasOfferCatalog.itemListElement.find(c=>c.url===pmu),browCatalog);
+   Object.assign(businessNode.hasOfferCatalog.itemListElement.find(c=>c.url===lam),lamCatalog);
    nodes.push({...type('WebSite',website),name:businessNode.name,url:home,inLanguage:'es',publisher:ref(business)});
  }
  if(key==='resultados'){
-   const entry=nodes.find(n=>n['@type']==='ItemList').itemListElement.find(e=>e.name==='Nanoblading'&&e.url===url+'#resultado-1');
+   const cases=nodes.find(n=>n['@type']==='ItemList').itemListElement;
+   const entry=cases.find(e=>e.name==='Nanoblading'&&e.url===url+'#resultado-1');
    entry.item={...type('CreativeWork',entry.url),name:'Nanoblading de cejas de Marina: antes y después',about:ref(nano),image:marina};
+   for(const c of cases){
+     const id=c.name==='Natural Brow™'?signature:c.name==='Laminado de cejas sin tinte'?plainBrow:null;
+     if(id)Object.assign(c.item,{'@id':c.item.contentUrl,about:ref(id),url:c.url});
+   }
  }
  if(crumbs)crumbs['@id']??=url+'#breadcrumbs';
  if(article){
@@ -80,6 +91,28 @@ function enrich(nodes,url,title,description,image){
  for(const s of services){
    s['@id']??=url+'#service';
    if(s.availableChannel?.serviceLocation?.name==='Nohuska Beauty Lab')s.availableChannel.serviceLocation['@id']=business;
+   if(url===lam){
+     const color=s['@id']===signature;
+     const original=services.find(t=>t['@id']===signature);
+     s.areaServed=original.areaServed;
+     s.availableChannel={...original.availableChannel,serviceUrl:color?withTint:plainBrow};
+     s.offers.url=s.availableChannel.serviceUrl;
+     identifyOffer(s);
+     if(color){
+       s.name='Natural Brow™ · Laminado de cejas con tinte híbrido en Granollers';
+       s.description='Tratamiento firma de Nohuska: visagismo, diseño personalizado, depilación, laminado y tinte híbrido. Aproximadamente 1 hora. El tono y la dirección se adaptan a cada ceja, sin micropigmentación.';
+       s.alternateName=['Natural Brow™','Brow lamination con tinte',{'@value':'Laminat de celles amb tint híbrid','@language':'ca'}];
+       s.isRelatedTo=[s.isRelatedTo,ref(plainBrow),ref(tint)];
+     }else{
+       s.alternateName=['Brow lamination sin tinte',{'@value':'Laminació de celles sense tint','@language':'ca'}];
+       s.image=imageDir+'natural-brow-antes-despues-2.jpg';
+       s.isRelatedTo=ref(signature);
+     }
+   }
+   if(s['@id']===tint){
+     identifyOffer(s);
+     s.isRelatedTo=ref(signature);
+   }
    if(s['@id']===pmu+'#service'){
      // Un solo catálogo: las tarifas y los mínimos se definen en la oferta de cada técnica.
      s.hasOfferCatalog={...browCatalog,itemListElement:browOffers.map(id=>ref(pmu+'#'+id+'-oferta'))};
@@ -128,10 +161,15 @@ function enrich(nodes,url,title,description,image){
    web.mentions=[ref(pmu+'#service'),ref(nano)];
    web.relatedLink=nano;
  }
- if(key==='resultados')web.relatedLink=pmu+'#resultado-nanoblading';
+ if(key==='resultados')web.relatedLink=[pmu+'#resultado-nanoblading',plainBrow,withTint];
+ if(key==='cejas-granollers'||key==='cejas-valles-oriental'){
+   web.mentions=[...(web.mentions||[]),ref(plainBrow),ref(signature),ref(tint)];
+   web.relatedLink=[...(web.relatedLink?[web.relatedLink]:[]),lam];
+ }
  if(!web.primaryImageOfPage&&image)web.primaryImageOfPage={...type('ImageObject',url+'#primaryimage'),contentUrl:image};
  if(key==='valentina')web.mainEntity={...type('Person',founder),name:'Valentina',url:url+'#valentina',worksFor:ref(business),jobTitle:'Fundadora de Nohuska Beauty Lab'};
- if(key==='cejas-valles-oriental'||key==='micropigmentacion-cejas-barcelona')web.relatedLink=pmu;
+ if(key==='cejas-valles-oriental')web.relatedLink.push(pmu);
+ if(key==='micropigmentacion-cejas-barcelona')web.relatedLink=pmu;
  if(url===pmu)web.relatedLink=[home+'resultados.html',home+'contacto.html'];
  if(!web.mainEntity){
    const primary=article||services.find(s=>s.url===url)||(services.length===1?services[0]:null);
@@ -139,6 +177,13 @@ function enrich(nodes,url,title,description,image){
    if(!primary&&['mapa-del-sitio','guia-tratamientos-nohuska'].includes(key))web.mainEntity=ref(home+'#catalogue');
  }
  if(services.length>1&&!Array.isArray(web.mainEntity))web.mentions=services.filter(s=>s['@id']!==web.mainEntity['@id']).map(s=>ref(s['@id']));
+ if(url===lam){
+   web.dateModified='2026-12-14';
+   web.mainEntity={...lamCatalog,itemListElement:[plainBrow,signature].map(id=>ref(id+'-oferta'))};
+   web.mentions=[ref(plainBrow),ref(signature),ref(tint)];
+   web.primaryImageOfPage.about=ref(signature);
+   web.relatedLink=[home+'resultados.html#natural-brow',home+'tratamientos/cejas-valles-oriental.html'];
+ }
  if(!page)nodes.push(web);
  if(url===pmu||key==='limpieza-facial-coreana-granollers'){
    const extra=url===pmu?['powder-brows','tecnica-mixta','correccion']:['dermapen','dermaplaning','rutina','programas'];
@@ -160,6 +205,14 @@ const meta=(h,k)=>attr((h.match(/<meta [^>]+>/gi)||[]).find(t=>t.includes('"'+k+
 function format(file,h){
  if(!h.includes('application/ld+json')||/\/(henna-lips|ritual-nohuska-masaje)-/.test(file))return h;
  const url=home+(file==='index.html'?'':file);
+ if(url===lam){
+   // Misma respuesta en el acordeón y en FAQPage.
+   h=h.replaceAll('El precio del servicio completo Natural Brow es de 55 € e incluye visagismo, diseño, laminado, depilación y tinte híbrido de cejas. El tinte no se suma como un suplemento.',lamAnswer)
+      .replace('fetchpriority="high" src="/assets/rediseno/img/laminado-natural-brow-mirada-20261103.jpg"','fetchpriority="high" width="1200" height="1600" src="/assets/rediseno/img/laminado-natural-brow-mirada-20261103.jpg"');
+ }
+ if(slug(file)==='cejas-granollers'){
+   h=h.replace('nohuska-natural-brow-granollers.html">Natural Brow™</a><span class="sig">','nohuska-natural-brow-granollers.html#natural-brow-con-tinte">Natural Brow™</a><span class="sig">');
+ }
  // El resumen de búsqueda debe describir la ficha, no el catálogo común del pie.
  if(url===pmu||['micropigmentacion-granollers','powder-brows-granollers'].includes(slug(file))){
    h=h.replace('<div class="footer-grid">','<div class="footer-grid" data-nosnippet>');
@@ -186,7 +239,7 @@ function format(file,h){
    return t.replace(/content="[^"]*"/,'content="'+content+'"');
  });
  const extra=Object.entries(fields).map(([k,v])=>'<meta '+(k.startsWith('og:')?'property':'name')+'="'+k+'" content="'+v+'">');
- if(['index.html','tratamientos/micropigmentacion-cejas-granollers.html','tratamientos/micropigmentacion-cejas-barcelona.html','tratamientos/limpieza-facial-coreana-granollers.html'].includes(file)&&heroURL&&!h.includes('as="image"')){
+ if((url===lam||['index.html','tratamientos/micropigmentacion-cejas-granollers.html','tratamientos/micropigmentacion-cejas-barcelona.html','tratamientos/limpieza-facial-coreana-granollers.html'].includes(file))&&heroURL&&!h.includes('as="image"')){
    h=h.replace(/<link [^>]*as="font"[^>]*>/,m=>m+'\n<link rel="preload" as="image" href="'+src+'" fetchpriority="high">');
  }
  if(extra.length)h=h.replace('</head>',extra.join('\n')+'\n</head>');
