@@ -257,6 +257,32 @@ for (const [slug, id, modality] of [
   assert.deepEqual(Array.from(test.events(),e=>[e[1],e[2].modality]),
     ["select_service","click_whatsapp","booking_start","click_call"].map(event=>[event,modality]));
 }
+for (const [service, option, modality] of [
+  ["click-lash", {}, "click_lash"],
+  ["extensiones-pelo-a-pelo", {}, "pelo_a_pelo"],
+  ["extensiones-volumen", {}, "volumen"],
+  ["extensiones-pestanas", {id:"opcion-relleno"}, "relleno"],
+  ["extensiones-pestanas", {textContent:"Retirada de extensiones · 15 €"}, "retirada"]
+]) {
+  const page = createPage({browSelector:true,inline:true,url:"https://nohuska.com/tratamientos/extensiones-pestanas-granollers.html"});
+  const select = page.document.getElementById("consultation-choice");
+  select.value = page.wa.dataset.service = service;
+  select.options = [option];
+  select.selectedIndex = 0;
+  page.wa.dataset.contactIntent = "appointment";
+  const act = () => { select.listeners.change.forEach(fn=>fn()); page.wa.click(); page.phone.click(); };
+  page.run(); act(); page.choose("denied"); act();
+  assert.equal(page.events().length,0);
+  page.reopen(); page.choose("granted"); act();
+  page.wa.dataset.fixedConsultation = "";
+  page.wa.dataset.contactIntent = "valuation";
+  page.wa.click();
+  page.reopen(); page.choose("denied"); act();
+  assert.deepEqual(Array.from(page.events(),e=>[e[1],e[2].service,e[2].modality]),[
+    ...["select_service","click_whatsapp","booking_start","click_call"].map(event=>[event,service,modality]),
+    ["click_whatsapp",service,undefined]
+  ]);
+}
 for (const [id, modality] of [["opcion-lifting-con-tinte","con_tinte_vegano"],["opcion-lifting-sin-tinte","sin_tinte"]]) {
   const page = createPage({browSelector:true,inline:true});
   const select = page.document.getElementById("consultation-choice");

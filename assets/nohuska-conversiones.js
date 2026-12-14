@@ -365,11 +365,22 @@
   }
 
   // Solo elecciones explícitas del selector: no enviar el texto libre del acabado.
-  var serviceChoice = /^\/tratamientos\/(cejas|nohuska-men|nohuska-natural-brow|lifting-pestanas)-granollers\.html$/.test(path)
+  var serviceChoice = /^\/tratamientos\/(cejas|nohuska-men|nohuska-natural-brow|lifting-pestanas|extensiones-pestanas)-granollers\.html$/.test(path)
     ? document.getElementById("consultation-choice") : null;
   function selectedModality() {
     if (!serviceChoice) return "";
     if (serviceChoice.value === "limpieza-facial" && path === "/tratamientos/nohuska-men-granollers.html") return "kbeauty_men";
+    if (path === "/tratamientos/extensiones-pestanas-granollers.html") {
+      if (serviceChoice.value === "click-lash") return "click_lash";
+      if (serviceChoice.value === "extensiones-pelo-a-pelo") return "pelo_a_pelo";
+      if (serviceChoice.value === "extensiones-volumen") return "volumen";
+      if (serviceChoice.value === "extensiones-pestanas") {
+        var option = serviceChoice.options[serviceChoice.selectedIndex];
+        if (option.id === "opcion-relleno") return "relleno";
+        if (option.textContent.startsWith("Retirada de extensiones")) return "retirada";
+      }
+      return "";
+    }
     if (serviceChoice.value === "lifting-pestanas") {
       var id = serviceChoice.options[serviceChoice.selectedIndex].id;
       if (id === "opcion-lifting-con-tinte") return "con_tinte_vegano";

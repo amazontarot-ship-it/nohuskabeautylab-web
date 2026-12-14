@@ -33,6 +33,15 @@ for(const file of files){
  assert.deepEqual(nodes,graphs(before),file+': exact business, pages, images, offers and FAQ');
  const approved=execFileSync('git',['show',profile.source+':'+file],{cwd:root,encoding:'utf8'});
  const expected=prices(graphs(approved));
+ if(file==='tratamientos/extensiones-pestanas-granollers.html'){
+   const url='https://nohuska.com/'+file;
+   const removal=nodes.find(s=>s['@id']===url+'#servicio-retirada');
+   assert(approved.includes('Retirada de extensiones · 15 €')&&html.includes('Retirada de extensiones · 15 €'));
+   assert.equal(removal.offers.itemOffered['@id'],removal['@id']);
+   assert.equal(removal.offers.seller['@id'],'https://nohuska.com/#business');
+   assert.equal(removal.offers.url,url);
+   expected.push(['Retirada de extensiones','15.00',undefined,'EUR']);
+ }
  if(file==='tratamientos/limpieza-facial-coreana-granollers.html'){
    const k=expected.find(row=>row[0]===undefined&&row[1]==='50.00');
    assert(k,'K-Beauty price preserved');k[0]='K-Beauty Luxury Facial';
