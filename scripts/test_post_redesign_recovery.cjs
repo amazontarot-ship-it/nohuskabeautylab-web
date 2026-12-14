@@ -2,7 +2,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const pages=['index.html','resultados.html','valentina.html','the-soul-of-nohuska.html','formacion.html','contacto.html','smile.html'];
 for(const file of pages){
- const now=read(file),before=execFileSync('git',['show','80477a0:'+file],{cwd:root,encoding:'utf8'});
+ const original=execFileSync('git',['show','80477a0:'+file],{cwd:root,encoding:'utf8'});
+ const now=read(file),before=require('./search_profile.cjs').format(file,original.replace(/(src="assets\/rediseno\/img\/(?:valentina-academy-diciembre|valentina-mascarilla-diciembre|valentina-nohuska-pasion|valentina-y-nohuska-diciembre))\.png"/g,'$1.webp"'));
  assert.equal((now.match(/src="assets\/nohuska-conversiones.js/g)||[]).length,1,file+' tracking');
  assert.equal((now.match(/id="nohuska-cookie-banner"/g)||[]).length,1,file+' consent');
  assert(now.includes('data-inline-consent="true"'));

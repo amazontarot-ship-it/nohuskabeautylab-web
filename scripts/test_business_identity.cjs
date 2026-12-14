@@ -3,40 +3,27 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
-const baseline=p=>execFileSync('git',['show','933813aa6da4df78f77da0609c0334a4ff5be68d:'+p],{cwd:root,encoding:'utf8'});
+const profile=require('./search_profile.cjs');
+const baseline=p=>{
+ const original=execFileSync('git',['show',profile.source+':'+p],{cwd:root,encoding:'utf8'});
+ return p.endsWith('.html')?profile.format(p,original):original;
+};
 const graphs=html=>[...html.matchAll(/type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].flatMap(m=>{const v=JSON.parse(m[1]);return v['@graph']||[v]});
 const walk=(v,fn)=>{if(Array.isArray(v))v.forEach(x=>walk(x,fn));else if(v&&typeof v==='object'){fn(v);Object.values(v).forEach(x=>walk(x,fn))}};
 const plain=s=>s.replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/&nbsp;/g,' ').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/\s+/g,' ').replace(/\s+([.,;:!?])/g,'$1').trim();
-const facts=nodes=>nodes.filter(n=>n['@type']!=='FAQPage').map(n=>{n=structuredClone(n);walk(n,v=>{delete v.image;delete v.primaryImageOfPage});return n});
-const confirmedFacts=nodes=>{const result=facts(nodes);walk(result,n=>{
- if(n['@type']==='Person'&&n.name==='Valentina'&&n.url==='https://nohuska.com/#nohuska')n.url='https://nohuska.com/valentina.html#valentina';
- if(n['@type']==='Service'&&n.name==='Lifting de pestañas en Granollers')n.description=n.description.replace('unos 45 minutos','aproximadamente 1 hora');
- if(n['@type']==='WebPage'&&n.url==='https://nohuska.com/tratamientos/lifting-pestanas-granollers.html')n.name='Lifting de pestañas en Granollers · Coreano | Nohuska';
- if(n['@type']==='Service'&&n.name==='Laminado o alisado de bigote en Granollers'){n.description=n.description.replace('48 €','49 €');n.offers.price='49.00'}
- if(n['@type']==='Service'&&n.name==='Nanoblading manual de cejas en Granollers')n.offers.price='277.00';
- if(n['@type']==='Service'&&n.name==='Microblading manual de cejas en Granollers')n.offers.price='257.00';
- if(n['@type']==='Offer'&&n.name==='Nanoblading manual')n.price='277.00';
- if(n['@type']==='Offer'&&n.name==='Microblading manual')n.price='257.00';
- if(n['@type']==='Offer'&&n.description?.includes('Dark Lips: según valoración.'))n.description=n.description.replace('Dark Lips: según valoración.','Dark Lips: desde 350 €.');
-});return result};
+// The approved Dec 9 snapshot already contains the corrected prices and Smile offers.
 const files=['','tratamientos','guias','pecas'].flatMap(d=>fs.readdirSync(path.join(root,d)).filter(n=>n.endsWith('.html')).map(n=>path.posix.join(d,n)));
-const catalogueServices={
- 'tratamientos/micropigmentacion-cejas-granollers.html':['powder-brows','tecnica-mixta','correccion'],
- 'tratamientos/limpieza-facial-coreana-granollers.html':['dermapen','dermaplaning','rutina','programas']
-};
+const prices=values=>{const list=[];walk(values,n=>{
+ if(n['@id']==='https://nohuska.com/tratamientos/micropigmentacion-cejas-granollers.html#oferta-repaso'){
+   if(n['@type'])assert.deepEqual([n['@type'],n.price,n.priceCurrency,new URL(n.url).hash],['Offer','50.00','EUR','#repaso-nohuska']);
+ }else if(n.price||n.minPrice)list.push([n.name,n.price,n.minPrice,n.priceCurrency]);
+});return list};
 assert.equal(execFileSync('git',['ls-files','outputs/','docs/','backups/','SEO-*.md','ANTES-DE-PUBLICAR.md'],{cwd:root,encoding:'utf8'}).trim(),'','No internal records published');
 for(const file of files){
  const html=read(file),before=baseline(file),nodes=graphs(html);
- const expectedFacts=confirmedFacts(graphs(before)),actualFacts=facts(nodes);
- if(file==='smile.html'){
-  const page=expectedFacts.find(n=>n['@type']==='WebPage');
-  page.name='Gemas dentales en Granollers | Nohuska Smile';
-  page.description='Gemas dentales y tooth gems en Granollers, colocadas por una Técnico Superior en Higiene Bucodental. Diseño personalizado y valoración gratuita en Nohuska.';
-  page.mainEntity={'@id':'https://nohuska.com/smile.html#service'};
-  assert.equal(actualFacts.filter(n=>n['@id']==='https://nohuska.com/smile.html#service').length,1);
- }
- const addedIds=(catalogueServices[file]||[]).map(id=>'https://nohuska.com/'+file+'#'+id);
- assert.deepEqual(actualFacts.filter(n=>n['@id']!=='https://nohuska.com/smile.html#service'&&!addedIds.includes(n['@id'])),expectedFacts,file+': preserve business/service facts; exact added services are covered by test_service_catalogue');
+ assert.deepEqual(nodes,graphs(before),file+': exact business, pages, images, offers and FAQ');
+ const approved=execFileSync('git',['show',profile.source+':'+file],{cwd:root,encoding:'utf8'});
+ assert.deepEqual(prices(nodes),prices(graphs(approved)),file+': confirmed tariffs including minimum prices');
  assert(!/nuodermoestetica|Nuo Dermo|Plaça de la Porxada|931\s*41\s*48\s*60/i.test(html),file);
  assert(!/openingHoursSpecification/.test(html),'No invented opening schedule');
  assert(!/\bTina\b/.test(html),file+': obsolete professional attribution');

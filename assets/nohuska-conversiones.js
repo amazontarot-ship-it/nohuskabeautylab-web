@@ -69,6 +69,7 @@
     script.async = true;
     script.src = "https://www.googletagmanager.com/gtag/js?id=" + analyticsId;
     document.head.appendChild(script);
+    observeCatalogue();
   }
 
   function deleteAnalyticsCookies() {
@@ -98,8 +99,11 @@
     if (value === "granted") {
       saveAttribution();
       loadAnalytics();
+      observeCatalogue();
     }
     if (value === "denied") {
+      if (catalogueObserver) catalogueObserver.disconnect();
+      catalogueObserver = null;
       clearAttribution();
       deleteAnalyticsCookies();
     }
@@ -306,6 +310,8 @@
   var locationName = getLocation();
   var source = getSource();
   var campaign = getCampaign();
+  var catalogueObserver = null;
+  var observedViews = new Set();
   addConsentControls();
   if (analyticsConsent === "granted") loadAnalytics();
   if (!analyticsConsent) showConsentBanner();
@@ -318,6 +324,44 @@
     var result = "WEB-" + serviceName.toUpperCase() + "-" + locationName.toUpperCase() + "-" + source.toUpperCase();
     if (campaign !== "sin-campana") result += "-" + campaign.toUpperCase();
     return result;
+  }
+
+  // Solo impresiones reales del contenido en pantalla, una vez por documento.
+  // No se conserva lo visto antes del consentimiento ni se envía texto de la página.
+  function observeCatalogue() {
+    if (!window.nohuskaAnalyticsLoaded || analyticsConsent !== "granted" ||
+        catalogueObserver || !window.IntersectionObserver) return;
+    var commercial = /^\/tratamientos\/[a-z0-9-]+\.html$/.test(path) &&
+      !/\/(henna-lips|ritual-nohuska|guia-|centro-estetica)/.test(path);
+    var code = commercial ? path.split("/").pop().replace(".html", "") :
+      path === "/smile.html" ? "smile" : "";
+    var targets = new Map();
+    function watch(el, name) {
+      if (el && !observedViews.has(name)) targets.set(el, name);
+    }
+    if (code) watch(document.querySelector("main h1"), "view_treatment");
+    if (code || path === "/tratamientos/guia-tratamientos-nohuska.html") {
+      document.querySelectorAll("main .amount, main .program-price, main td, main strong, main p, main a[data-contact-intent]").forEach(function (el) {
+        if (/\d\s*€/.test(el.textContent) && !el.querySelector("select, option")) watch(el, "view_prices");
+      });
+    }
+    document.querySelectorAll("main .results-gallery img, main #resultado img, main #resultados img").forEach(function (el) {
+      watch(el, "view_results");
+    });
+    if (!targets.size) return;
+    catalogueObserver = new window.IntersectionObserver(function (entries, observer) {
+      if (observer !== catalogueObserver || analyticsConsent !== "granted" || document.hidden) return;
+      entries.forEach(function (entry) {
+        var name = targets.get(entry.target);
+        if (!entry.isIntersecting || entry.intersectionRatio < 0.5 || observedViews.has(name)) return;
+        observedViews.add(name);
+        var data = {service: code || service, location: locationName, source: source, campaign: campaign, page_path: path};
+        if (isContactQa()) { data.debug_mode = true; data.test_event = true; }
+        window.gtag("event", name, data);
+        targets.forEach(function (event, el) { if (event === name) observer.unobserve(el); });
+      });
+    }, {threshold: 0.5});
+    targets.forEach(function (_, el) { catalogueObserver.observe(el); });
   }
 
   function trackContactClick(eventName, method, link, position) {
@@ -337,6 +381,10 @@
     }
     // Una única emisión por clic. No acredita conversación, lead ni reserva.
     window.gtag("event", eventName, eventData);
+    // Inicio explícito de cita. Ni la valoración ni la reserva se confirman en la web.
+    if (eventName === "click_whatsapp" && link.dataset.contactIntent === "appointment") {
+      window.gtag("event", "booking_start", eventData);
+    }
   }
 
   document.querySelectorAll('a[href^="https://wa.me/34624011715"]').forEach(function (link, index) {

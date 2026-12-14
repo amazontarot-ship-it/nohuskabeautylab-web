@@ -14,7 +14,7 @@ const confirmedFacialFaq={
  'tratamientos/micropigmentacion-blush-granollers.html':['El precio es a valoración, según la zona y la intensidad. La valoración es gratuita y te damos el presupuesto antes de reservar.','La micropigmentación Blush tiene un precio desde 297 €, según la zona y la intensidad. La valoración es gratuita y confirmamos el presupuesto antes de reservar.']
 };
 for(const file of files){
- const h=read(file),old=before(file);
+ const h=read(file),old=require('./search_profile.cjs').format(file,before(file));
  const faq=confirmedFacialFaq[file];
  let expectedBody=faq?body(old).replace(faq[0],faq[1]).replace('Tina y Valentina hacen la valoración.','Valentina realiza la valoración.'):body(old);
  if(['tratamientos/lifting-pestanas-granollers.html','tratamientos/pestanas-granollers.html','tratamientos/guia-tratamientos-nohuska.html','guias/lifting-o-extensiones-pestanas.html'].includes(file)){
@@ -32,10 +32,17 @@ for(const file of files){
  if(!visibleChanges.has(file))assert.equal(body(h),expectedBody,file+': entire visible body unchanged except exact confirmed facial FAQ');
  if(!['smile.html','tratamientos/lifting-pestanas-granollers.html'].includes(file))assert.equal(h.match(/<title>(.*?)<\/title>/)[1],old.match(/<title>(.*?)<\/title>/)[1],file+': established title unchanged');
 }
-for(const file of ['assets/rediseno/css/site.css','assets/rediseno/css/indexed.css','assets/rediseno/js/site.js','assets/nohuska-recorrido.js','assets/nohuska-conversiones.js','robots.txt'])assert.equal(read(file),before(file),file+': no design, tracking or indexing change');
+for(const file of ['assets/rediseno/css/site.css','assets/rediseno/css/indexed.css','assets/rediseno/js/site.js','assets/nohuska-recorrido.js','robots.txt'])assert.equal(read(file),before(file),file+': no design or indexing change');
+// All existing consent, attribution and contact code remains in order. Only additions allowed.
+const tracking='assets/nohuska-conversiones.js',lines=read(tracking).split('\n');
+let line=-1;
+for(const original of before(tracking).split('\n')){
+ line=lines.indexOf(original,line+1);
+ assert(line!==-1,'Existing tracking line removed or changed: '+original);
+}
 let expectedSitemap=before('sitemap.xml');
 for(const slug of ['micropigmentacion-cejas-granollers','limpieza-facial-coreana-granollers'])expectedSitemap=expectedSitemap.replace('https://nohuska.com/tratamientos/'+slug+'.html</loc><lastmod>2026-12-08','https://nohuska.com/tratamientos/'+slug+'.html</loc><lastmod>2026-12-09');
-assert.equal(read('sitemap.xml'),expectedSitemap,'Only the two completed service-catalogue edits change lastmod');
+assert.equal(read('sitemap.xml'),require('./search_profile.cjs').sitemap(expectedSitemap),'Only dated catalogue, review and search edits change lastmod');
 for(const slug of ['micropigmentacion-cejas-granollers','extensiones-pestanas-granollers','nohuska-natural-brow-granollers','lifting-pestanas-granollers','limpieza-facial-coreana-granollers']){
  const h=read('tratamientos/'+slug+'.html'),meta=[...h.matchAll(/<meta content="([^"]*)" (?:name="(?:description|twitter:description)"|property="og:description")/g)].map(m=>m[1]);
  assert.equal(meta.length,3);assert.equal(new Set(meta).size,1);assert(meta[0].length>=100&&meta[0].length<=160);

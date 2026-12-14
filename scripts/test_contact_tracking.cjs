@@ -67,7 +67,10 @@ function createPage(options = {}) {
     cookie: "",
     createElement(tag) { return new Element(tag); },
     getElementById(id) { return elements.find(element => element.id === id && !element.removed) || null; },
+    querySelector() { return { name: "heading" }; },
     querySelectorAll(selector) {
+      if (selector.includes("main .amount")) return [{textContent:"277 €",querySelector:()=>null}];
+      if (selector.includes(".results-gallery")) return [{name:"result"}];
       if (selector === "[data-cookie-open]") return [inlineSettings];
       if (selector.includes('a[href^="https://wa.me/')) return [wa];
       if (selector.includes('a[href^="tel:')) return [phone];
@@ -77,6 +80,7 @@ function createPage(options = {}) {
     }
   };
   const window = {
+    IntersectionObserver: options.observer,
     location,
     localStorage: storage({ nohuska_analytics_consent: options.consent, "nohuska-consent": options.prototypeConsent }, options.blockLocal),
     sessionStorage: storage(options.session, options.blockSession)
@@ -96,6 +100,29 @@ function createPage(options = {}) {
     scripts: () => document.head.children.filter(element => element.tagName === "script")
   };
 }
+
+let observer;
+class TestObserver {
+  constructor(callback) { observer = this; this.elements = new Set(); this.callback = callback; }
+  observe(el) { this.elements.add(el); }
+  unobserve(el) { this.elements.delete(el); }
+  disconnect() { this.elements.clear(); }
+  show(ratio) { this.callback(Array.from(this.elements,target=>({target,isIntersecting:true,intersectionRatio:ratio})),this); }
+}
+const catalogue = createPage({ observer:TestObserver, inline:true });
+assert.equal(observer,undefined);
+catalogue.choose("denied");
+assert.equal(observer,undefined);
+catalogue.reopen(); catalogue.choose("granted");
+observer.show(0.1);
+assert.equal(catalogue.events().length,0);
+observer.show(1); observer.show(1);
+catalogue.wa.dataset.contactIntent="valuation"; catalogue.wa.click();
+catalogue.wa.dataset.contactIntent="appointment"; catalogue.wa.click();
+assert.deepEqual(Array.from(catalogue.events(), e=>e[1]),["view_treatment","view_prices","view_results","click_whatsapp","click_whatsapp","booking_start"]);
+catalogue.reopen(); catalogue.choose("denied");
+observer.show(1); catalogue.wa.click();
+assert.equal(catalogue.events().length,6);
 
 const granted = createPage({
   consent: "granted",

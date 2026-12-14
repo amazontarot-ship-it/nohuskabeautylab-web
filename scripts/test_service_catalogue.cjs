@@ -27,7 +27,7 @@ let serviceCount=0,offerCount=0;
 for(const file of files){
  const html=read(file),blocks=[...html.matchAll(block)];
  assert.equal(blocks.length,expected[file]?1:0,file+': exact schema scope');
- assert.equal(html.replace(block,''),before(file),file+': all visible content, metadata, FAQ, media and contact code unchanged');
+ assert.equal(html.replace(block,''),require('./search_profile.cjs').format(file,before(file)),file+': only approved metadata, review counter and service catalogue; preserve media and contact');
  if(!expected[file])continue;
  assert(html.indexOf(blocks[0][0])<html.indexOf('</head>'),'Schema stays in head');
  const data=JSON.parse(blocks[0][1]);assert.equal(data['@context'],'https://schema.org');
@@ -58,5 +58,5 @@ for(const m of llms.matchAll(/\]\((https:\/\/nohuska\.com\/tratamientos\/limpiez
 for(const id of ['ritual','dermapen','dermaplaning','rutina','programas'])assert(llms.includes('https://nohuska.com/'+skin+'#'+id));
 let sitemap=before('sitemap.xml');
 for(const file of [pmu,skin])sitemap=sitemap.replace('https://nohuska.com/'+file+'</loc><lastmod>2026-12-08','https://nohuska.com/'+file+'</loc><lastmod>2026-12-09');
-assert.equal(read('sitemap.xml'),sitemap,'No URLs or unrelated dates change');
+assert.equal(read('sitemap.xml'),require('./search_profile.cjs').sitemap(sitemap),'No URLs or unrelated dates change');
 console.log('PASS: 7 services, 12 confirmed offers and existing anchor destinations; 57 HTML pages otherwise byte-for-byte unchanged after normalizing line endings.');

@@ -1,0 +1,159 @@
+'use strict';
+// Fuente de las fichas de búsqueda; genera HTML estático, sin peticiones del navegador.
+const home='https://nohuska.com/', business=home+'#business', website=home+'#website', founder=home+'#valentina';
+const reviews={count:55,score:'5,0',checked:'14 de diciembre de 2026'};
+const source='6f1a81d3e9feb648ecaa034bf9e9a7b2a2bc4005';
+const cards={
+ 'contacto':[null,'Reserva tu valoración gratuita con Nohuska Beauty Lab por WhatsApp o teléfono. Avinguda Sant Esteve, 40, Granollers. Solo con cita previa.'],
+ 'the-soul-of-nohuska':[null,'Descubre quién inspira el nombre de Nohuska Beauty Lab y el compromiso de Valentina con la protección animal y la belleza vegana.'],
+ 'index':['Nohuska Beauty Lab · Granollers | Cejas y micropigmentación',null],
+ 'micropigmentacion-cejas-granollers':['Microblading y nanoblading de cejas en Granollers | Nohuska','Micropigmentación de cejas en Granollers: microblading 257 € y nanoblading manual 277 €. Casos reales pelo a pelo. Valoración gratuita y repaso aparte.'],
+ 'cejas-valles-oriental':['Microblading, nanoblading y diseño de cejas en el Vallès Oriental','En Granollers, Nohuska te ayuda a elegir entre diseño, laminado y micropigmentación de cejas. Microblading 257 € y nanoblading 277 €, sin repaso.'],
+ 'micropigmentacion-cejas-barcelona':['Nanoblading y microblading cerca de Barcelona | Nohuska','¿Vienes desde Barcelona? En el estudio de Granollers, nanoblading manual 277 € y microblading 257 €, sin repaso. Consulta tu caso antes de desplazarte.'],
+ 'cejas-granollers':['Diseño, depilación y laminado de cejas en Granollers | Nohuska','Diseño de cejas con depilación 15 €, tinte híbrido con visagismo 35 € y laminado con o sin tinte en Granollers. Descubre qué encaja con tus cejas.'],
+ 'limpieza-facial-coreana-granollers':['Limpieza e higiene facial coreana en Granollers | Nohuska','Higiene facial vegana en Granollers. K-Beauty Luxury Facial 50 €, Silk Skin Ritual con dermaplaning 65 € y Dermapen facial 85 €. Valoración de la piel gratuita.'],
+ 'micropigmentacion-capilar-granollers':['Micropigmentación capilar en Granollers | Nohuska','Entradas, coronilla o efecto densidad para mujer y hombre. Casos reales de micropigmentación capilar en Granollers. Desde 450 € y valoración gratuita.'],
+ 'micropigmentacion-capilar-barcelona':['Micropigmentación capilar cerca de Barcelona | Nohuska','Si vienes de Barcelona, consulta tu caso antes del viaje. Micropigmentación capilar en Granollers, desde 450 €. Valoración según zona y densidad.'],
+ 'freckles-barcelona':['Pecas semipermanentes cerca de Barcelona | Signature Freckles','Pecas semipermanentes de aspecto natural, diseñadas a mano en Granollers. Desde 190 € según la zona. Consulta tu diseño si vienes de Barcelona.'],
+ 'micropigmentacion-labios-barcelona':['Micropigmentación de labios cerca de Barcelona | Nohuska','Compara acabados y consulta el tono antes de venir desde Barcelona al estudio de Granollers. Lip Blush, Candy Lips, Powder Lips y neutralización.'],
+ 'tinte-hibrido-cejas-granollers':['Tinte híbrido de cejas en Granollers | Nohuska','Tinte híbrido de cejas con visagismo por 35 € en Granollers. Color temporal sin laminado. Consulta el tono y la intensidad con Nohuska antes de tu cita.'],
+ 'nohuska-men-granollers':[null,'Cejas y micropigmentación masculina, alisado de bigote e higiene facial en Granollers, provincia de Barcelona. Descubre los servicios de Nohuska Men.'],
+ 'extensiones-pestanas-granollers':[null,'Extensiones de pestañas en Granollers con diseño personalizado. Pelo a pelo o volumen 55 €, Click Lash 35 € y relleno 35 €. Pide tu valoración gratuita.'],
+ 'nohuska-natural-brow-granollers':[null,'Laminado de cejas en Granollers con visagismo, diseño y depilación. Sin tinte 45 € o Natural Brow™ con tinte 55 €. Elige el acabado con Nohuska.'],
+ 'lifting-pestanas-granollers':[null,'Lifting coreano de pestañas en Granollers: sin tinte 45 € o con tinte vegano 55 €. Una hora de cita y efecto orientativo de 5–6 semanas. Valoración gratuita.'],
+ 'resultados':[null,'Casos propios de nanoblading, Natural Brow™, lifting, labios, pecas y micropigmentación capilar en Granollers. Compara los resultados de Nohuska.']
+};
+const slug=file=>file.split('/').pop().replace(/\.html$/,'');
+const info=file=>file.startsWith('pecas/')?[]:cards[slug(file)]||[];
+const ref=id=>({'@id':id});
+const type=(t,id)=>({'@type':t,'@id':id});
+const imageDir=home+'assets/rediseno/img/';
+function preview(file,original,hero){
+ const key=slug(file);
+ if(file==='index.html'||['formacion','smile','the-soul-of-nohuska','valentina'].includes(key))return hero;
+ if(key==='contacto'||key==='mapa-del-sitio'||key==='guia-tratamientos-nohuska')return imageDir+'estudio-diciembre-2026.jpeg';
+ if(/freckles|pecas/.test(file))return home+'assets/caso-micropigmentacion-pecas-nohuska-20261021.jpg';
+ if(/micropigmentacion-capilar/.test(file))return imageDir+'capilar-mujer-antes-despues-1.jpg';
+ if(/pestanas-|lifting-o-extensiones|korean-gaze/.test(key)&&!key.startsWith('extensiones-'))return imageDir+'pestanas-lifting-poster.jpg';
+ if(key==='facial-contouring-granollers')return imageDir+'estudio-diciembre-2026.jpeg';
+ return original||hero;
+}
+
+const pmu=home+'tratamientos/micropigmentacion-cejas-granollers.html';
+const isPage=n=>/^(?:WebPage|CollectionPage|ContactPage|AboutPage)$/.test(n['@type']);
+function enrich(nodes,url,title,description,image){
+ const key=slug(url),page=nodes.find(isPage);
+ const services=nodes.filter(n=>n['@type']==='Service'),article=nodes.find(n=>n['@type']==='Article');
+ const crumbs=nodes.find(n=>n['@type']==='BreadcrumbList');
+ const atHome=url===home;
+ const businessNode=nodes.find(n=>n['@id']===business);
+ if(businessNode?.founder?.name==='Valentina')businessNode.founder['@id']=founder;
+ if(atHome){
+   businessNode.contactPoint={...type('ContactPoint',home+'#contact'),telephone:businessNode.telephone,contactType:'Reservas y valoraciones',url:home+'contacto.html'};
+   businessNode.hasOfferCatalog['@id']=home+'#catalogue';
+   nodes.push({...type('WebSite',website),name:businessNode.name,url:home,inLanguage:'es',publisher:ref(business)});
+ }
+ if(crumbs)crumbs['@id']??=url+'#breadcrumbs';
+ if(article){
+   article['@id']??=url+'#article';
+   if(article.author?.name==='Valentina')article.author['@id']=founder;
+ }
+ for(const s of services){
+   s['@id']??=url+'#service';
+   if(s.availableChannel?.serviceLocation?.name==='Nohuska Beauty Lab')s.availableChannel.serviceLocation['@id']=business;
+   if(s['@id']===pmu+'#nanoblading'){
+     s.description='Nanoblading manual de cejas con trazos finos pelo a pelo para un efecto hiperrealista. Sesión inicial de unas 2 horas; repaso no incluido.';
+   }
+   if(s['@id']===pmu+'#nanoblading'||s['@id']===pmu+'#microblading'){
+     s.areaServed=services.find(t=>t.url===pmu).areaServed;
+     s.offers['@id']=s['@id']+'-oferta';
+     const followUp=pmu+'#oferta-repaso';
+     s.offers.addOn=s['@id']===pmu+'#nanoblading'?{
+       ...type('Offer',followUp),name:'Repaso de cejas de Nohuska a las 6-8 semanas',
+       price:'50.00',priceCurrency:'EUR',url:pmu+'#repaso-nohuska',seller:ref(business)
+     }:ref(followUp);
+   }
+   if(key==='micropigmentacion-cejas-barcelona'){
+     for(const offer of s.offers){
+       const technique=offer.name.startsWith('Nano')?'nanoblading':'microblading';
+       offer.url=pmu+'#'+technique;
+       offer.itemOffered=ref(offer.url);
+     }
+   }
+   if(key==='cejas-valles-oriental')s.serviceType=[...new Set([...s.serviceType,'Microblading manual','Nanoblading manual'])];
+ }
+ const web=page||{...type('WebPage',url+'#webpage'),url};
+ web['@id']??=url+'#webpage';
+ web.name=title;
+ web.description=description;
+ web.inLanguage='es';
+ web.isPartOf??=ref(website);
+ web.publisher??=ref(business);
+ if(crumbs)web.breadcrumb=ref(crumbs['@id']);
+ if(!web.primaryImageOfPage&&image)web.primaryImageOfPage={...type('ImageObject',url+'#primaryimage'),contentUrl:image};
+ if(key==='valentina')web.mainEntity={...type('Person',founder),name:'Valentina',url:url+'#valentina',worksFor:ref(business),jobTitle:'Fundadora de Nohuska Beauty Lab'};
+ if(key==='cejas-valles-oriental'||key==='micropigmentacion-cejas-barcelona')web.relatedLink=pmu;
+ if(url===pmu)web.relatedLink=[home+'resultados.html',home+'contacto.html'];
+ if(!web.mainEntity){
+   const primary=article||services.find(s=>s.url===url)||(services.length===1?services[0]:null);
+   web.mainEntity=primary?ref(primary['@id']):services.length?services.map(s=>ref(s['@id'])):ref(business);
+   if(!primary&&['mapa-del-sitio','guia-tratamientos-nohuska'].includes(key))web.mainEntity=ref(home+'#catalogue');
+ }
+ if(services.length>1&&!Array.isArray(web.mainEntity))web.mentions=services.filter(s=>s['@id']!==web.mainEntity['@id']).map(s=>ref(s['@id']));
+ if(!page)nodes.push(web);
+ if(url===pmu||key==='limpieza-facial-coreana-granollers'){
+   const extra=url===pmu?['powder-brows','tecnica-mixta','correccion']:['dermapen','dermaplaning','rutina','programas'];
+   web.mentions=[...(web.mentions||[]),...extra.map(id=>ref(url+'#'+id))];
+ }
+ return nodes;
+}
+
+function updateCount(h){
+ return h.replace('class="hero-rating" href=', 'class="hero-rating" style="min-inline-size:min(100%,17.78711rem)" href=')
+   .replace('5,0 · 50 reseñas en Google',reviews.score+' · '+reviews.count+' reseñas en Google')
+   .replace('50 reseñas públicas (consultado el 8 de diciembre de 2026)',reviews.count+' reseñas públicas (consultado el '+reviews.checked+')');
+}
+const attr=(t,n)=>t?.match(new RegExp('\\s'+n+'="([^"]*)"','i'))?.[1];
+const meta=(h,k)=>attr((h.match(/<meta [^>]+>/gi)||[]).find(t=>t.includes('"'+k+'"')),'content');
+function format(file,h){
+ if(!h.includes('application/ld+json')||/\/(henna-lips|ritual-nohuska-masaje)-/.test(file))return h;
+ const url=home+(file==='index.html'?'':file);
+ const [newTitle,newDesc]=info(file),title=newTitle||h.match(/<title>(.*?)<\/title>/)[1],desc=newDesc||meta(h,'description');
+ const hero=h.match(/<img [^>]+>/i)?.[0],src=attr(hero,'src');
+ const heroURL=src&&new URL(src,url).href;
+ const image=preview(file,meta(h,'og:image'),heroURL);
+ h=updateCount(h).replace(/<title>.*?<\/title>/,'<title>'+title+'</title>');
+ const fields={'description':desc,'og:title':title,'og:description':desc,'og:url':url,'og:site_name':'Nohuska Beauty Lab','og:locale':'es_ES','og:type':meta(h,'og:type')||'website','twitter:title':title,'twitter:description':desc,'twitter:card':'summary_large_image'};
+ if(image){fields['og:image']=image;fields['twitter:image']=image;}
+ h=h.replace(/<meta [^>]+>/gi,t=>{
+   const k=attr(t,'name')||attr(t,'property');
+   if(!Object.hasOwn(fields,k))return t;
+   const content=fields[k];delete fields[k];
+   return t.replace(/content="[^"]*"/,'content="'+content+'"');
+ });
+ const extra=Object.entries(fields).map(([k,v])=>'<meta '+(k.startsWith('og:')?'property':'name')+'="'+k+'" content="'+v+'">');
+ if(['index.html','tratamientos/micropigmentacion-cejas-granollers.html','tratamientos/micropigmentacion-cejas-barcelona.html','tratamientos/limpieza-facial-coreana-granollers.html'].includes(file)&&heroURL&&!h.includes('as="image"')){
+   h=h.replace(/<link [^>]*as="font"[^>]*>/,m=>m+'\n<link rel="preload" as="image" href="'+src+'" fetchpriority="high">');
+ }
+ if(extra.length)h=h.replace('</head>',extra.join('\n')+'\n</head>');
+ // Los bloques de catálogo ya tienen identificadores y tarifas contrastados.
+ return h.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/g,(m,open,raw,close)=>{
+   const j=JSON.parse(raw);
+   if(j['@graph']){
+     enrich(j['@graph'],url,title,desc,image);
+   }else if(file==='index.html'){
+     const {'@context':context,...entity}=j;
+     return open+JSON.stringify({'@context':context,'@graph':enrich([entity],url,title,desc,image)})+close;
+   }else if(isPage(j)){
+     enrich([j],url,title,desc,image);
+   }else return m;
+   return open+JSON.stringify(j)+close;
+ });
+}
+function sitemap(xml){
+ return xml.replace(/<url><loc>https:\/\/nohuska\.com\/([^<]*)<\/loc>(?:<lastmod>[^<]+<\/lastmod>)?<\/url>/g,(m,path)=>{
+   const file=path||'index.html';
+   return info(file).length||['index.html','valentina.html'].includes(file)?'<url><loc>'+home+path+'</loc><lastmod>2026-12-14</lastmod></url>':m;
+ });
+}
+module.exports={format,sitemap,updateCount,info,reviews,source};
