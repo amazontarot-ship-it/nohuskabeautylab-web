@@ -26,6 +26,8 @@ const cards={
  [valles]:[null,"Micropigmentación en Granollers para el Vallès Oriental. Descubre el efecto densidad capilar, las pecas hiperrealistas, las cejas y los labios de Nohuska."]
 };
 
+// El plan de entradas y el efecto densidad tienen alcances y precios distintos.
+const scalpPricing='El plan de entradas cuesta 450 € en total por tres sesiones. La densidad capilar femenina sin rapar parte de 750 €. En la valoración gratuita, Valentina te explica qué opción encaja con tu caso, cuántas sesiones prevé y el presupuesto total.';
 const questions={
  [scalp]:{
   '¿Tengo que raparme el cabello?':'No siempre. Si se te ve el cuero cabelludo en la raya o la coronilla, Valentina puede valorar un '+link(woman,'efecto de densidad femenina sin rapar')+', también con pelo largo. Para cabello muy corto estudiamos el '+link(scalp+'#capilar-masculino','efecto rapado')+'.',
@@ -34,19 +36,22 @@ const questions={
   '¿Dónde puedo realizarme micropigmentación capilar en Granollers?':link(founder,'Valentina')+', especialista en micropigmentación capilar femenina y masculina, te atiende en Nohuska Beauty Lab, Avinguda Sant Esteve, 40, Granollers, en el Vallès Oriental. También puedes reservar en nuestro '+link(city,'estudio de Barcelona ciudad')+'.'
  },
  [woman]:{
+  '¿Cuántas sesiones y qué precio tiene?':'La densidad capilar femenina parte de 750 €. El número de sesiones depende de la zona y del cabello que conservas. Valentina te explica el plan y el importe total en la valoración gratuita. Consulta la '+link(plan,'guía de precios y sesiones')+'.',
   '¿Sirve si tengo poca densidad?':'Si tienes el pelo fino y la raya se ve muy ancha, el efecto densidad puede reducir el contraste del cuero cabelludo con tu cabello. Puedes comparar un '+link(gallery+13,'caso de raya y zona frontal')+' con otro de '+link(gallery+14,'entradas femeninas')+'. No aumenta la cantidad de pelo.',
   '¿Puede hacerse con el pelo largo?':'Sí, se puede valorar sin rapar. Valentina observa tu raya habitual y cómo se ve la coronilla al cambiar de peinado. El objetivo es que el diseño se integre con el cabello que conservas, también cuando lo recoges.',
   '¿Dónde se realiza?':'En los estudios de Nohuska de '+link(scalp+'#capilar-femenino','Granollers')+' y '+link(city,'Barcelona ciudad')+'. Valentina, especialista en micropigmentación capilar femenina, revisa tu caso antes de confirmar el tratamiento.'
  },
  [plan]:{
+  '¿Cuánto cuesta la micropigmentación capilar?':scalpPricing,
   '¿Dónde se realiza?':'Puedes elegir entre nuestros estudios de Granollers y '+link(city,'Barcelona ciudad')+' para la valoración y las sesiones de micropigmentación capilar. Indica tu ciudad a Valentina al reservar.',
   '¿Funciona para poca densidad de cabello en mujer?':'Si conservas cabello en la zona, puede valorarse un '+link(woman,'efecto de densidad sin rapar')+'. Disimula visualmente el contraste de la raya o la coronilla, sin generar pelo nuevo.'
  },
  [city]:{
+  '¿Cuánto cuesta?':scalpPricing,
   '¿Nohuska está en Barcelona ciudad?':'Sí. Nohuska Beauty Lab tiene estudio en Barcelona ciudad y en '+link(scalp,'Granollers')+'. Valentina realiza la micropigmentación capilar en ambos. Para una cita en Barcelona, solicita la dirección por WhatsApp.',
   '¿Cómo llego desde Barcelona?':'Si eliges Barcelona, la valoración y el tratamiento se realizan en el estudio de Barcelona ciudad. Valentina te indicará por privado cómo llegar.',
-  '¿Puedo hacerla con el pelo largo?':'Si notas la raya ancha, entradas o clareos en la coronilla, puede valorarse la '+link(woman,'micropigmentación capilar femenina sin rapar')+'. El pigmento reduce visualmente el contraste de la piel con el pelo existente. Puedes ver un '+link(gallery+13,'caso de densidad femenina')+'.',
-  '¿Quién realiza la valoración?':link(founder,'Valentina')+', especialista en micropigmentación capilar de Nohuska. Estudia cómo llevas el pelo, el tono de la raíz y el patrón de las entradas para proponerte un diseño y explicarte sus límites.',
+  '¿Puedo hacerla con el pelo largo?':'Sí. En el estudio de Barcelona, Valentina valora la '+link(woman,'micropigmentación capilar femenina sin rapar')+' con tu peinado habitual. Si llevas la raya al lado o sueles recogerte el pelo, se estudia cómo queda a la vista cada zona. Mira este '+link(gallery+13,'caso de densidad femenina')+'.',
+  '¿Quién realiza la valoración?':link(founder,'Valentina')+', fundadora de Nohuska Beauty Lab y especialista en micropigmentación capilar. Ella valora tu caso y realiza el tratamiento en Barcelona ciudad o Granollers. Antes de empezar, revisa contigo el diseño, el tono y la transición con tu cabello.',
   '¿Puedo enviar fotos antes de desplazarme?':'Sí. Una foto de la zona con luz natural, sin filtros ni fibras capilares, ayuda a orientar la consulta. Indica si prefieres coordinar la cita en Barcelona o acudir al estudio en Granollers.'
  },
  [freckles]:{
@@ -81,7 +86,7 @@ const questions={
  },
  [bcn]:{
   '¿El estudio está en Barcelona ciudad?':'Sí. En el estudio de Barcelona ciudad, Valentina realiza '+link(sun,'pecas hiperrealistas')+' y '+link(city,'micropigmentación capilar')+'. Puedes reservar ambos tratamientos también en nuestro estudio de Granollers.',
-  '¿También hacéis micropigmentación capilar?':'Sí. Para mantener el pelo largo puedes consultar la '+link(woman,'guía de densidad femenina')+'. Para pelo muy corto, mira el '+link(gallery+16,'efecto rapado')+'. Consulta la zona y las fechas con Valentina.'
+  '¿También hacéis micropigmentación capilar?':'Sí. Valentina realiza '+link(city+'#densidad-femenina','micropigmentación capilar femenina en Barcelona')+' y en Granollers. Si quieres conservar el pelo largo, consulta la '+link(woman,'guía de densidad sin rapar')+'. Para pelo muy corto, mira el '+link(gallery+16,'efecto rapado')+'.'
  },
  [valles]:{
   '¿Atendéis a toda la comarca?':'Sí. El estudio está en Granollers. Si vienes de Canovelles, Les Franqueses del Vallès, Cardedeu o La Garriga, puedes empezar por una consulta sobre '+link(scalp,'micropigmentación capilar')+' o '+link(region,'pecas semipermanentes')+' antes de desplazarte.'
@@ -129,17 +134,24 @@ const places={
   ['Todas las citas se realizan en el estudio de Granollers.','Para capilar y pecas, también atendemos en Barcelona ciudad con cita concertada.']
  ],
  [city]:[
+  ['>Reservar valoración</a>','>Densidad femenina</a>'],
+  ['<h2>Respuesta rápida</h2>','<h2 id="densidad-femenina">Densidad capilar femenina en Barcelona</h2>'],
+  ['<strong>Nohuska Beauty Lab</strong> valora casos de micropigmentación capilar femenina y masculina (también llamada tricopigmentación o SMP) para raya, entradas, zonas con poca densidad o línea capilar.',
+   '¿Notas la raya más ancha o ves más piel en las sienes al recogerte el pelo? En <strong>Nohuska Beauty Lab</strong>, Valentina estudia cómo queda tu cabello suelto y recogido. La micropigmentación capilar (SMP o tricopigmentación) trabaja entre los cabellos que conservas, sin rapar.'],
+  [' El estudio está en Avinguda Sant Esteve, 40, Granollers, y la primera orientación puede hacerse por WhatsApp con fotografías.',
+   ' Compara dos trabajos de Valentina: '+link(gallery+13,'zona frontal')+' y '+link(gallery+14,'entradas femeninas')+'.'],
+  ['Desde 450 €. Para entradas, el precio es de 450 € en total e incluye las 3 sesiones del plan, no 450 € por sesión. Las demás zonas y objetivos se presupuestan tras una valoración gratuita. Para entender de qué depende, consulta la guía de',
+   scalpPricing+' Consulta la guía de'],
   ['Micropigmentación capilar para Barcelona','Micropigmentación capilar en Barcelona'],
   ['Estudio en Granollers · provincia de Barcelona','Nohuska · Barcelona con cita previa'],
   ['Si te preocupa una raya cada vez más visible, las entradas o una zona con menos densidad, puedes enviarnos fotos desde Barcelona y recibir una primera orientación antes de desplazarte. Valoramos densidad entre el cabello existente o efecto rapado con el pelo muy corto. Todas las citas se hacen en Nohuska Beauty Lab, Granollers.',
    'En nuestro estudio de Barcelona ciudad, Valentina realiza micropigmentación capilar femenina y masculina. Si se te marca la raya, valoramos el efecto densidad sin rapar. Si llevas el pelo muy corto, diseñamos contigo la línea frontal para un efecto rapado.'],
   ['no tenemos sede en Barcelona ciudad. Todas las valoraciones presenciales y los procedimientos se realizan en Granollers, con cita previa.',
    'nuestro estudio de Barcelona ciudad atiende con cita previa. Pídenos la dirección por WhatsApp. También puedes reservar en '+link(scalp,'Granollers')+'.'],
-  ['El estudio está en Avinguda Sant Esteve, 40, Granollers, y la primera orientación puede hacerse por WhatsApp con fotografías.','Puedes empezar con una valoración gratuita por WhatsApp y continuar en el estudio de Barcelona.'],
   ['Primera orientación por fotos y tratamiento presencial en Granollers.','Consulta disponibilidad en Barcelona ciudad o en Granollers.'],
   ['Cómo llegar desde Barcelona','Resultados reales de micropigmentación capilar'],
   ['Consulta la R2 Nord hasta Granollers Centre y comprueba los <a href="https://rodalies.gencat.cat/ca/alteracions_del_servei" rel="noopener" target="_blank">avisos oficiales de Rodalies</a>. La R8 no pasa por Barcelona ciudad; si eliges la R3 hacia Granollers-Canovelles, verifica el servicio vigente. En coche, planifica la ruta por la C-17 o la AP-7 según tu punto de salida.',
-   'En el '+link(gallery+13,'antes y después de densidad femenina')+', fíjate en el contraste entre el cuero cabelludo y la raíz a ambos lados de la raya. En las '+link(gallery+14,'entradas')+', observa cómo se integra el contorno con el pelo que queda. Compara ese acabado con un '+link(gallery+16,'caso de efecto rapado')+'.'],
+   'En el '+link(gallery+13,'antes y después de densidad femenina')+', el antes está arriba. Observa los espacios entre los mechones de la zona frontal. En el caso de '+link(gallery+14,'entradas femeninas')+', el después está arriba: fíjate en la transición hacia la sien. Si llevas el pelo muy corto, compara el '+link(gallery+16,'efecto rapado')+'.'],
   ['Preguntas sobre micropigmentación capilar para Barcelona','Preguntas sobre micropigmentación capilar en Barcelona']
  ],
  [sun]:[
@@ -187,9 +199,23 @@ const places={
   ['La orientación inicial puede hacerse a distancia, pero el diseño y el tratamiento son presenciales en Avinguda Sant Esteve, 40, Granollers.','La orientación inicial puede hacerse a distancia. El diseño y la sesión son presenciales en Granollers o, con cita concertada, en Barcelona.'],
   ['Valoración gratuita y tratamiento presencial en Granollers.','Valoración gratuita en Granollers o Barcelona según disponibilidad.']
  ],
+ [woman]:[
+  ['Cuándo puede tener sentido valorar el efecto densidad.','¿Qué cambia al llevar el pelo suelto o recogido?'],
+  ['La consulta suele aparecer cuando el cuero cabelludo se percibe más visible entre el cabello existente. El pigmento se distribuye para acompañar el patrón real, no para dibujar una masa uniforme ni ocultar cualquier caso sin diagnóstico previo.',
+   'Con la raya al centro, quizá notas una franja clara entre las raíces. Al recogerte el pelo, en cambio, pueden quedar más visibles las entradas. Valentina revisa ambas posiciones contigo para decidir dónde suavizar el contraste y dónde conservar espacios entre los puntos.'],
+  ['Este vídeo muestra parte de un procedimiento real realizado en Nohuska. Enseña la precisión del trabajo, pero no promete un resultado idéntico: cada piel, patrón y zona requieren una planificación distinta. <a href="/resultados.html#capilar">Consulta el caso capilar propio y su contexto en Results Lab</a>.',
+   'El vídeo muestra un trabajo de Valentina en un hombre. Para ver densidad femenina con pelo largo, compara la '+link(gallery+13,'zona frontal (antes arriba)')+' y las '+link(gallery+14,'entradas (después arriba)')+'. Son dos casos distintos. El resultado depende del cabello y la piel de cada persona.'],
+  ['Valoración gratuita, límites claros y propuesta personalizada en Granollers.','Valoración gratuita en Barcelona ciudad o Granollers.'],
+  ['<a href="/'+valles+'">Micropigmentación en Vallès Oriental</a>',link(city+'#densidad-femenina','Densidad femenina en Barcelona')]
+ ],
  [plan]:[
+  ['Guía de decisión · Granollers','Guía capilar · Barcelona y Granollers'],
+  ['Guía actualizada el <time datetime="2026-11-30">30 de noviembre de 2026</time>','Guía actualizada el <time datetime="2026-12-14">14 de diciembre de 2026</time>'],
+  ['<a class="btn btn--ink" href="/'+scalp+'">Ver servicio y valoración en Granollers</a>',
+   '<a class="btn btn--ink" href="/'+city+'#densidad-femenina">Ver densidad femenina en Barcelona</a>'],
+  ['<a href="/resultados.html#capilar"><strong>caso capilar de Nohuska</strong></a>','<a href="/'+gallery+'13"><strong>caso de densidad femenina</strong></a>'],
   ['Micropigmentación capilar femenina cerca de Barcelona','Micropigmentación capilar femenina en Barcelona'],
-  ['La valoración y el procedimiento se realizan en Granollers. Antes de desplazarte desde Barcelona, Girona u otra localidad,','Atendemos en Granollers y, con cita coordinada, en Barcelona ciudad. Antes de desplazarte,']
+  ['La valoración y el procedimiento se realizan en Granollers. Antes de desplazarte desde Barcelona, Girona u otra localidad,','La densidad capilar femenina sin rapar parte de 750 €, con un plan personalizado. Puedes solicitar una valoración en Barcelona ciudad o Granollers. Antes de desplazarte,']
  ],
  [looks]:[
   ['Valoración gratuita y diseño personalizado en Granollers.','Valoración gratuita en Barcelona ciudad o Granollers.'],
@@ -215,6 +241,7 @@ function message(file,intent,label,original){
    return 'Hola, Valentina. Me encantan las pecas naturales y me gustaría solicitar una valoración personalizada'+where+' para saber qué diseño quedaría mejor en mi rostro.';
  }
  if(file===city){
+   if(label==='Densidad femenina')return 'Hola, Valentina. Quiero solicitar una valoración de micropigmentación capilar femenina en Barcelona ciudad. Me interesa el efecto densidad sin rapar. ¿Qué disponibilidad tienes?';
    if(booking)return 'Hola, Valentina. Me gustaría reservar una cita para micropigmentación capilar en Barcelona ciudad. ¿Qué fechas tienes disponibles?';
    if(label.includes('masculina'))return 'Hola, Valentina. Me gustaría recibir información sobre micropigmentación capilar masculina en Barcelona y solicitar una valoración de efecto densidad o rapado.';
    if(label.includes('rapado'))return 'Hola, Valentina. Quiero valorar la micropigmentación capilar con efecto rapado en Barcelona ciudad. ¿Qué disponibilidad tienes?';
@@ -254,7 +281,12 @@ function contacts(file,h){
 const headings={
  [sun]:{'¿Dónde hacerme pecas semipermanentes cerca de Barcelona?':'¿Dónde hacerme pecas semipermanentes en Barcelona?'},
  [makeup]:{'¿Dónde puedo hacerme freckles cerca de Barcelona?':'¿Dónde puedo hacerme freckles en Barcelona?'},
- [city]:{'¿Cómo llego desde Barcelona?':'¿Cómo organizo las sesiones en Barcelona?'},
+ [city]:{
+  '¿Cómo llego desde Barcelona?':'¿Cómo organizo las sesiones en Barcelona?',
+  '¿Puedo hacerla con el pelo largo?':'¿Puedo ganar densidad visual sin raparme el pelo?',
+  '¿Cuánto cuesta?':'¿Cuánto cuesta la micropigmentación capilar en Barcelona?',
+  '¿Quién realiza la valoración?':'¿Quién realiza la micropigmentación capilar en Nohuska?'
+ },
  [bcn]:{'¿Cómo llego desde Barcelona?':'¿Cómo llego si elijo el estudio de Granollers?'}
 };
 function copy(file,h){
@@ -281,6 +313,14 @@ function copy(file,h){
  if([sun,city,bcn].includes(file))h=h.replace('<div class="footer-grid">','<div class="footer-grid" data-nosnippet>');
  // Punto de corte silábico para titulares largos junto al vídeo, sin cambiar el tamaño de letra.
  h=h.replace(/<h1>[^<]+<\/h1>/,title=>title.replace(/micropigmen(?=tación|tadas)/i,part=>part+'&shy;'));
+ if([woman,plan,city].includes(file)){
+   // En pantallas estrechas la palabra completa no cabe en algunos subtítulos.
+   h=h.replace(/<h2\b[^>]*>[^<]+<\/h2>/g,tag=>tag.replace(/micropigmen(?=tación)/i,part=>part+'&shy;'));
+ }
+ if(file===city){
+   h=h.replace(/<a class="btn btn--line" (?=[^>]+>Densidad femenina<\/a>)/,
+     '<a class="btn btn--line" id="valoracion-densidad-femenina" aria-label="Densidad femenina: solicitar valoración por WhatsApp en Barcelona" data-cta-position="barcelona-capilar-femenina" ');
+ }
  if(scalpPages.includes(file)||frecklePages.includes(file)||file===bcn)h=contacts(file,h);
  if(frecklePages.includes(file)){
    // Las tarifas siguen visibles. Limitar su uso como fragmento de búsqueda.
@@ -307,6 +347,7 @@ const professional={'@type':'Person',...artist,name:'Valentina',url:base+founder
 const topics=[scalp,freckles].map(f=>ref(base+f+'#service'));
 const females=scalp+'#capilar-femenino', males=scalp+'#capilar-masculino', scars=scalp+'#cicatrices-injerto';
 const barcelona={'@type':'City',name:'Barcelona'};
+const densityBCN=city+'#densidad-femenina', densityRef=ref(base+densityBCN);
 const area=[{'@type':'City',name:'Granollers'},{'@type':'AdministrativeArea',name:'Vallès Oriental'},barcelona];
 // No inventar una segunda ficha de negocio ni publicar una dirección privada.
 const studioBCN={'@type':'Place','@id':base+bcn+'#estudio-barcelona',name:'Nohuska Beauty Lab · Estudio de Barcelona',containedInPlace:barcelona};
@@ -392,7 +433,7 @@ function enrich(url,nodes,web,html){
        areaServed:area,availableChannel:[channel(city,studioBCN),channel(sun,studioBCN),channel(scalp,business),channel(freckles,business)],
        isRelatedTo:[...bcnTopics,...topics]});
      web.mainEntity=ref(service['@id']);
-     mention(...bcnTopics,studioBCN);
+     mention(...bcnTopics,studioBCN,densityRef);
    }
    return;
  }
@@ -406,8 +447,14 @@ function enrich(url,nodes,web,html){
  if(bc&&places[file])for(const entry of bc.itemListElement){
    for(const [from,to] of places[file])if(entry.name===from)entry.name=to;
  }
+ if(bc&&[city,woman,plan].includes(file)){
+   // Reflejar la ruta visible; Granollers no es una página superior de Barcelona.
+   const label=html.match(/<li aria-current="page">([^<]+)<\/li>/)[1];
+   bc.itemListElement=[bc.itemListElement[0],{'@type':'ListItem',position:2,name:label,item:url}];
+ }
  if(article){
-   article.about=file===woman?ref(base+females):activeTopic;
+   article.about=file===woman?[ref(base+females),densityRef]:file===plan?[activeTopic,bcnTopics[0]]:activeTopic;
+   if(file===woman||file===plan)relate(densityBCN);
    article.image=photo;article.dateModified=web.dateModified;
    article.description=web.description;
    if(file===makeup)article.headline='Cómo pintarse pecas de aspecto natural';
@@ -443,7 +490,19 @@ function enrich(url,nodes,web,html){
  if(hair){
    main.name='Micropigmentación capilar en '+(file===city?'Barcelona':'Granollers');
    main.alternateName=[...(main.alternateName||[]),ca('Micropigmentació capil·lar'),'Scalp micropigmentation'];
-   main.isRelatedTo=[females,males,scars].map(x=>ref(base+x));
+   if(file===city){
+     main.isRelatedTo=[densityRef,activeTopic];
+     nodes.push({
+       '@type':'Service',...densityRef,url:base+densityBCN,
+       name:'Micropigmentación capilar femenina en Barcelona',
+       serviceType:'Densidad capilar femenina sin rapar',
+       description:'Valentina valora la raya, las entradas y la zona frontal con el pelo suelto y recogido. El efecto densidad reduce visualmente el contraste entre el cuero cabelludo y la raíz.',
+       areaServed:barcelona,provider:[business,artist],
+       availableChannel:{'@type':'ServiceChannel',serviceLocation:studioBCN,serviceUrl:url+'#valoracion-densidad-femenina'},
+       image:[images[1].contentUrl,images[2].contentUrl],subjectOf:[ref(base+woman+'#article'),ref(images[1]['@id']),ref(images[2]['@id'])],
+       isRelatedTo:ref(main['@id'])
+     });
+   }else main.isRelatedTo=[females,males,scars].map(x=>ref(base+x));
    if(file===scalp){
      main.hasOfferCatalog=catalogue(html);
      for(const [target,name,description,image] of [
@@ -451,7 +510,7 @@ function enrich(url,nodes,web,html){
        [males,'Micropigmentación capilar masculina','Efecto rapado con diseño de línea frontal o densidad entre el cabello existente, según valoración.',images[4]],
        [scars,'Camuflaje de cicatrices e injerto capilar','Valoración estética individual de cicatrices capilares y densidad después de un injerto.',images[3]]
      ])nodes.push({'@type':'Service','@id':base+target,url:base+target,name,description,provider:[business,artist],areaServed:area,image:image.contentUrl,isRelatedTo:activeTopic});
-   }else mention(activeTopic);
+   }else mention(artist,densityRef);
  }else{
    if(file===sun)main.name='Micropigmentación de pecas en Barcelona';
    main.alternateName=[...new Set([].concat(main.alternateName||[],'Signature Freckles','Pecas semipermanentes efecto Sun-Kissed','Freckle tattoo','Sun-kissed freckles',ca('Micropigmentació de pigues'),ca('Pigues semipermanents')))];
