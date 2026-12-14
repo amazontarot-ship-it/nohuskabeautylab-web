@@ -15,6 +15,14 @@ const confirmedFacialFaq={
 };
 for(const file of files){
  const h=read(file),old=require('./search_profile.cjs').format(file,before(file));
+ if(file==='index.html'||file==='tratamientos/micropigmentacion-cejas-granollers.html'){
+  const videos=matches(h,/<video\b[^>]*>/g);
+  assert.equal(videos.length,file==='index.html'?5:3);
+  assert(videos.every(v=>v.includes('loading="lazy"')&&v.includes('preload="none"')&&v.includes('poster="')&&/\scontrols\b/.test(v)),file+': defer posters and retain native video controls');
+  const hero=h.match(/<img\b[^>]*>/)[0];
+  assert(hero.includes('fetchpriority="high"')&&!hero.includes('loading="lazy"'),file+': primary image stays eager');
+  if(file!=='index.html')assert(hero.includes('width="1536" height="1024"'));
+ }
  const faq=confirmedFacialFaq[file];
  let expectedBody=faq?body(old).replace(faq[0],faq[1]).replace('Tina y Valentina hacen la valoración.','Valentina realiza la valoración.'):body(old);
  if(['tratamientos/lifting-pestanas-granollers.html','tratamientos/pestanas-granollers.html','tratamientos/guia-tratamientos-nohuska.html','guias/lifting-o-extensiones-pestanas.html'].includes(file)){

@@ -118,6 +118,14 @@ const meta=(h,k)=>attr((h.match(/<meta [^>]+>/gi)||[]).find(t=>t.includes('"'+k+
 function format(file,h){
  if(!h.includes('application/ld+json')||/\/(henna-lips|ritual-nohuska-masaje)-/.test(file))return h;
  const url=home+(file==='index.html'?'':file);
+ // Solo historias fuera de pantalla: preload="none" por sí solo no aplaza los pósteres.
+ if(url===home||url===pmu){
+   h=h.replace(/<video (?=[^>]*preload="none")(?![^>]*loading=)/g,'<video loading="lazy" ')
+      .replace(/<img [^>]*marina-rostro-(?:antes|despues)-v3\.jpg[^>]*>/g,
+        tag=>tag.includes('fetchpriority=')?tag:tag.replace('loading="lazy"','loading="lazy" fetchpriority="low"'));
+ }
+ if(url===pmu)h=h.replace('fetchpriority="high" src="/assets/rediseno/img/marina-antes-despues.jpg"',
+   'fetchpriority="high" width="1536" height="1024" src="/assets/rediseno/img/marina-antes-despues.jpg"');
  const [newTitle,newDesc]=info(file),title=newTitle||h.match(/<title>(.*?)<\/title>/)[1],desc=newDesc||meta(h,'description');
  const hero=h.match(/<img [^>]+>/i)?.[0],src=attr(hero,'src');
  const heroURL=src&&new URL(src,url).href;
