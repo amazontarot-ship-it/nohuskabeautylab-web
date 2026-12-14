@@ -13,7 +13,16 @@ const walk=(v,fn)=>{if(Array.isArray(v))v.forEach(x=>walk(x,fn));else if(v&&type
 const plain=s=>s.replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/&nbsp;/g,' ').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/\s+/g,' ').replace(/\s+([.,;:!?])/g,'$1').trim();
 // The approved Dec 9 snapshot already contains the corrected prices and Smile offers.
 const files=['','tratamientos','guias','pecas'].flatMap(d=>fs.readdirSync(path.join(root,d)).filter(n=>n.endsWith('.html')).map(n=>path.posix.join(d,n)));
+const shapePrices=new Map([
+ ['cejas-granollers.html#diseno-cejas','15.00'],['cejas-granollers.html#depilacion-cejas','10.00'],
+ ['nohuska-men-granollers.html#diseno-premium','25.00'],['nohuska-men-granollers.html#diseno-masculino','15.00']
+].map(([key,p])=>['https://nohuska.com/tratamientos/'+key,p]));
 const prices=values=>{const list=[];walk(values,n=>{
+ if(n['@type']==='Offer'&&shapePrices.has(n.url)){
+   assert.deepEqual([n['@id'],n.itemOffered['@id'],n.seller['@id'],n.price,n.priceCurrency],
+     [n.url+'-oferta',n.url,'https://nohuska.com/#business',shapePrices.get(n.url),'EUR']);
+   return;
+ }
  if(n['@id']==='https://nohuska.com/tratamientos/micropigmentacion-cejas-granollers.html#oferta-repaso'){
    if(n['@type'])assert.deepEqual([n['@type'],n.price,n.priceCurrency,new URL(n.url).hash],['Offer','50.00','EUR','#repaso-nohuska']);
  }else if(n.price||n.minPrice)list.push([n.name,n.price,n.minPrice,n.priceCurrency]);
@@ -93,6 +102,18 @@ assert(page.includes('<style media="(max-width:820px)">.page-hero figure.photo{a
 const colorOnly=graphs(read('tratamientos/tinte-hibrido-cejas-granollers.html')).find(n=>n['@type']==='Service');
 assert.equal(colorOnly.offers.price,'35.00');
 assert(colorOnly.description.includes('sin laminado'));
+for(const [url,price] of shapePrices){
+ const {pathname,hash}=new URL(url),html=read(pathname.slice(1));
+ const services=graphs(html).filter(n=>n['@id']===url);
+ assert.equal(services.length,1);
+ const [s]=services;
+ assert.deepEqual([s['@type'],s.offers.price,s.offers.url,s.availableChannel.serviceUrl],['Service',price,url,url]);
+ assert.deepEqual(s.areaServed.map(z=>z.name),['Granollers','Vallès Oriental']);
+ const target=html.match(new RegExp('data-consultation-value="([^"]+)" id="'+hash.slice(1)+'"'))[1];
+ const option=html.match(new RegExp('<option [^>]+id="'+target+'"[^>]*>'))[0];
+ assert(option.includes(Number(price)+' €')&&option.includes('disponibilidad'));
+ assert.equal(option.includes('visagismo'),/premium|diseno-cejas/.test(hash));
+}
 assert(browPage.includes('data-consultation-value="opcion-nanoblading" id="resultado-nanoblading"'));
 assert.equal(business.identifier.value,'ChIJW9xVvX7HpBIRuFPY__9tyXU');
 assert(business.sameAs.some(u=>u.includes('maps.apple.com/place?place-id=IDBEF4062C5D5DD17')));

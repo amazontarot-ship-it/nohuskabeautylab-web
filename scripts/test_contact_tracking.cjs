@@ -234,6 +234,28 @@ for (const slug of ["nohuska-natural-brow", "cejas"]) {
     ["click_whatsapp","con_tinte_hibrido"],["booking_start","con_tinte_hibrido"]
   ]);
 }
+for (const [slug, id, modality] of [
+  ["cejas","opcion-diseno-cejas","diseno_femenino"],
+  ["cejas","opcion-visagismo-cejas","diseno_femenino"],
+  ["cejas","opcion-depilacion-cejas","mantenimiento_femenino"],
+  ["cejas","","mantenimiento_femenino"],
+  ["nohuska-men","opcion-men-diseno","mantenimiento_masculino"],
+  ["nohuska-men","opcion-men-premium","diseno_masculino_premium"]
+]) {
+  const test = createPage({browSelector:true,inline:true,url:"https://nohuska.com/tratamientos/"+slug+"-granollers.html"});
+  const select = test.document.getElementById("consultation-choice");
+  select.value = test.wa.dataset.service = "cejas";
+  select.options = [{id,dataset:id ? {} : {browMaintenance:""}}];
+  select.selectedIndex = 0;
+  test.wa.dataset.contactIntent = "appointment";
+  const act = () => { select.listeners.change.forEach(fn=>fn()); test.wa.click(); test.phone.click(); };
+  test.run(); act(); test.choose("denied"); act();
+  assert.equal(test.events().length,0);
+  test.reopen(); test.choose("granted"); act();
+  test.reopen(); test.choose("denied"); act();
+  assert.deepEqual(Array.from(test.events(),e=>[e[1],e[2].modality]),
+    ["select_service","click_whatsapp","booking_start","click_call"].map(event=>[event,modality]));
+}
 const naturalBrow = createPage({ consent: "granted", url: "https://nohuska.com/tratamientos/nohuska-natural-brow-granollers.html" });
 naturalBrow.wa.click();
 assert.equal(naturalBrow.events()[0][2].service, "nohuska-brow", "Keep historical Natural Brow code");

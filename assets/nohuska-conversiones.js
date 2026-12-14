@@ -365,10 +365,19 @@
   }
 
   // Solo elecciones explícitas del selector: no enviar el texto libre del acabado.
-  var browChoice = /^\/tratamientos\/(cejas|nohuska-natural-brow)-granollers\.html$/.test(path)
+  var browChoice = /^\/tratamientos\/(cejas|nohuska-men|nohuska-natural-brow)-granollers\.html$/.test(path)
     ? document.getElementById("consultation-choice") : null;
   function browModality() {
     if (!browChoice) return "";
+    if (browChoice.value === "cejas") {
+      // El selector comparte un código de servicio para diseño y mantenimiento.
+      var selected = browChoice.options[browChoice.selectedIndex];
+      if (selected.id === "opcion-men-premium") return "diseno_masculino_premium";
+      if (selected.id === "opcion-men-diseno") return "mantenimiento_masculino";
+      if (selected.id === "opcion-diseno-cejas" || selected.id === "opcion-visagismo-cejas") return "diseno_femenino";
+      if (selected.id === "opcion-depilacion-cejas" || selected.dataset.browMaintenance !== undefined) return "mantenimiento_femenino";
+    }
+    if (path === "/tratamientos/nohuska-men-granollers.html") return "";
     if (browChoice.value === "nohuska-brow") return "con_tinte_hibrido";
     if (browChoice.value === "laminado-cejas") return "sin_tinte";
     return "";

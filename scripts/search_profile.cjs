@@ -12,14 +12,14 @@ const cards={
  'powder-brows-granollers':['Powder Brows en Granollers · Sombreado de cejas | Nohuska','Powder Brows en Granollers: sombreado de cejas con un degradado suave y personalizado. Sesión de 287 € y repaso aparte de 50 €. Valoración gratuita.'],
  'cejas-valles-oriental':['Microblading, nanoblading y diseño de cejas en el Vallès Oriental','En Granollers, Nohuska te ayuda a elegir entre diseño, laminado y micropigmentación de cejas. Microblading 257 € y nanoblading 277 €, sin repaso.'],
  'micropigmentacion-cejas-barcelona':['Nanoblading y microblading cerca de Barcelona | Nohuska','¿Vienes desde Barcelona? En el estudio de Granollers, nanoblading manual 277 € y microblading 257 €, sin repaso. Consulta tu caso antes de desplazarte.'],
- 'cejas-granollers':['Diseño, depilación y laminado de cejas en Granollers | Nohuska','Diseño de cejas con depilación 15 €, tinte híbrido con visagismo 35 € y laminado con o sin tinte en Granollers. Descubre qué encaja con tus cejas.'],
+ 'cejas-granollers':['Diseño de cejas en Granollers | Depilación y laminado · Nohuska','Depilación de cejas en Granollers: mantenimiento 10 € o diseño femenino con visagismo 15 €. En Nohuska Men, mantenimiento 15 € y diseño Premium 25 €.'],
  'limpieza-facial-coreana-granollers':['Limpieza e higiene facial coreana en Granollers | Nohuska','Higiene facial vegana en Granollers. K-Beauty Luxury Facial 50 €, Silk Skin Ritual con dermaplaning 65 € y Dermapen facial 85 €. Valoración de la piel gratuita.'],
  'micropigmentacion-capilar-granollers':['Micropigmentación capilar en Granollers | Nohuska','Entradas, coronilla o efecto densidad para mujer y hombre. Casos reales de micropigmentación capilar en Granollers. Desde 450 € y valoración gratuita.'],
  'micropigmentacion-capilar-barcelona':['Micropigmentación capilar cerca de Barcelona | Nohuska','Si vienes de Barcelona, consulta tu caso antes del viaje. Micropigmentación capilar en Granollers, desde 450 €. Valoración según zona y densidad.'],
  'freckles-barcelona':['Pecas semipermanentes cerca de Barcelona | Signature Freckles','Pecas semipermanentes de aspecto natural, diseñadas a mano en Granollers. Desde 190 € según la zona. Consulta tu diseño si vienes de Barcelona.'],
  'micropigmentacion-labios-barcelona':['Micropigmentación de labios cerca de Barcelona | Nohuska','Compara acabados y consulta el tono antes de venir desde Barcelona al estudio de Granollers. Lip Blush, Candy Lips, Powder Lips y neutralización.'],
  'tinte-hibrido-cejas-granollers':['Tinte híbrido de cejas en Granollers | Nohuska','Tinte híbrido de cejas con visagismo por 35 € en Granollers. Color temporal sin laminado. Consulta el tono y la intensidad con Nohuska antes de tu cita.'],
- 'nohuska-men-granollers':[null,'Cejas y micropigmentación masculina, alisado de bigote e higiene facial en Granollers, provincia de Barcelona. Descubre los servicios de Nohuska Men.'],
+ 'nohuska-men-granollers':[null,'Cejas masculinas en Granollers: mantenimiento con depilación 15 € o diseño Premium con visagismo y depilación 25 €. Micropigmentación, bigote y cuidado facial.'],
  'extensiones-pestanas-granollers':[null,'Extensiones de pestañas en Granollers con diseño personalizado. Pelo a pelo o volumen 55 €, Click Lash 35 € y relleno 35 €. Pide tu valoración gratuita.'],
  'nohuska-natural-brow-granollers':['Laminado de cejas en Granollers | Natural Brow™ · Nohuska','Laminado de cejas en Granollers con visagismo, diseño personalizado y depilación. Sin tinte 45 € o Natural Brow™ con tinte híbrido 55 €. Una hora aprox.'],
  'lifting-pestanas-granollers':[null,'Lifting coreano de pestañas en Granollers: sin tinte 45 € o con tinte vegano 55 €. Una hora de cita y efecto orientativo de 5–6 semanas. Valoración gratuita.'],
@@ -51,6 +51,22 @@ const lamAnswer='El laminado sin tinte cuesta 45 €. Por 10 € más, Natural B
 const browCatalog={...type('OfferCatalog',pmu+'#catalogo'),name:'Micropigmentación de cejas en Granollers: microblading, nanoblading, Hair Stroke, Powder Brows y técnica mixta',url:pmu};
 const browOffers=['microblading','nanoblading','powder-brows','tecnica-mixta','correccion'];
 const nano=pmu+'#nanoblading';
+const brows=home+'tratamientos/cejas-granollers.html',men=home+'tratamientos/nohuska-men-granollers.html';
+const design=brows+'#diseno-cejas',clean=brows+'#depilacion-cejas';
+// El ancla histórica «diseno-masculino» selecciona mantenimiento, no Premium.
+const premium=men+'#diseno-premium',tidy=men+'#diseno-masculino';
+const shapeCatalog={...type('OfferCatalog',brows+'#catalogo-diseno'),name:'Diseño y depilación de cejas',url:brows};
+function answer(h,previous,html){
+ return h.replace('<p>'+previous+'</p>','<p>'+html+'</p>').replace(previous,html.replace(/<[^>]+>/g,''));
+}
+function shapeService(url,name,ca,description,price){
+ const service={...type('Service',url),url,name,description,alternateName:{'@language':'ca','@value':ca},
+   provider:ref(business),areaServed:[{'@type':'City',name:'Granollers'},{'@type':'AdministrativeArea',name:'Vallès Oriental'}],
+   availableChannel:{'@type':'ServiceChannel',serviceUrl:url,serviceLocation:ref(business)},
+   offers:{'@type':'Offer',price:price.toFixed(2),priceCurrency:'EUR',url}};
+ identifyOffer(service);
+ return service;
+}
 function nanoPhoto(file,caption){
  const src=imageDir+file;
  return {...type('ImageObject',src),contentUrl:src,caption,about:ref(nano)};
@@ -72,6 +88,7 @@ function enrich(nodes,url,title,description,image){
    businessNode.hasOfferCatalog['@id']=home+'#catalogue';
    Object.assign(businessNode.hasOfferCatalog.itemListElement.find(c=>c.url===pmu),browCatalog);
    Object.assign(businessNode.hasOfferCatalog.itemListElement.find(c=>c.url===lam),lamCatalog);
+   Object.assign(businessNode.hasOfferCatalog.itemListElement.find(c=>c.url===brows),shapeCatalog);
    nodes.push({...type('WebSite',website),name:businessNode.name,url:home,inLanguage:'es',publisher:ref(business)});
  }
  if(key==='resultados'){
@@ -169,6 +186,22 @@ function enrich(nodes,url,title,description,image){
  if(!web.primaryImageOfPage&&image)web.primaryImageOfPage={...type('ImageObject',url+'#primaryimage'),contentUrl:image};
  if(key==='valentina')web.mainEntity={...type('Person',founder),name:'Valentina',url:url+'#valentina',worksFor:ref(business),jobTitle:'Fundadora de Nohuska Beauty Lab'};
  if(key==='cejas-valles-oriental')web.relatedLink.push(pmu);
+ if(url===brows||url===men||key==='cejas-valles-oriental'){
+   web.dateModified='2026-12-14';
+   web.mentions=[...(web.mentions||[]),...[design,clean,premium,tidy].map(ref)];
+ }
+ if(url===brows){
+   services[0].hasOfferCatalog={...shapeCatalog,itemListElement:[design,clean].map(id=>ref(id+'-oferta'))};
+   web.relatedLink.push(premium,tidy);
+   nodes.push(shapeService(design,'Diseño de cejas femenino con visagismo y depilación','Disseny de celles amb visagisme i depilació','Estudiamos las proporciones del rostro y dibujamos una nueva forma antes de depilar.',15),
+     shapeService(clean,'Mantenimiento y depilación de cejas femenino','Depilació i manteniment de celles','Retiramos el vello que sobra respetando la forma que ya llevas, sin rediseñarla.',10));
+ }
+ if(url===men){
+   const entry=web.mainEntity.itemListElement.find(e=>e.url===brows+'#cejas-masculinas');
+   Object.assign(entry,{url:premium,item:ref(premium),name:'Diseño de cejas masculino Premium'});
+   nodes.push(shapeService(premium,'Diseño de cejas masculino Premium con visagismo','Disseny de celles per a homes amb visagisme','Visagismo, diseño personalizado y depilación de cejas para hombre con acabado natural.',25),
+     shapeService(tidy,'Mantenimiento y depilación de cejas para hombre','Depilació de celles per a homes','Limpieza del contorno sin cambiar la forma natural de la ceja masculina.',15));
+ }
  if(key==='micropigmentacion-cejas-barcelona')web.relatedLink=pmu;
  if(url===pmu)web.relatedLink=[home+'resultados.html',home+'contacto.html'];
  if(!web.mainEntity){
@@ -212,12 +245,31 @@ function format(file,h){
       .replaceAll('El precio del servicio completo Natural Brow es de 55 € e incluye visagismo, diseño, laminado, depilación y tinte híbrido de cejas. El tinte no se suma como un suplemento.',lamAnswer)
       .replace('fetchpriority="high" src="/assets/rediseno/img/laminado-natural-brow-mirada-20261103.jpg"','fetchpriority="high" width="1200" height="1600" src="/assets/rediseno/img/laminado-natural-brow-mirada-20261103.jpg"');
  }
- if(slug(file)==='cejas-granollers'){
+ if(url===brows){
+   h=answer(h,'Depende de tu pelo natural, tu tipo de piel y el resultado que deseas conseguir. Nohuska ofrece una valoración gratuita para ayudarte a elegir la técnica más adecuada.',
+     'Para mantener la forma, depilación (10 €). Para cambiarla, diseño con visagismo y depilación (15 €). Nohuska Men: <a href="'+tidy.slice(home.length-1)+'">mantenimiento</a> 15 € o <a href="'+premium.slice(home.length-1)+'">diseño Premium</a> 25 €.');
+   const reserve='Hola, me gustaría reservar un diseño personalizado de cejas con visagismo y depilación de 15 €. ¿Qué disponibilidad tenéis?';
+   h=h.replace('Hola Nohuska, quiero solicitar cita para diseño personalizado de cejas con depilación. ¿Qué disponibilidad tenéis?',reserve)
+      .replace('Hola Nohuska, quiero información sobre diseño de cejas con visagismo y solicitar una cita.',reserve)
+      .replace('Hola Nohuska, quiero solicitar cita para mantenimiento y depilación de cejas.','Hola, me gustaría reservar un mantenimiento de cejas de 10 €. ¿Qué disponibilidad tenéis?')
+      .replace(/solicitar cita para mantenimiento y depilación de cejas con (hilo|cera|pinzas)\."/g,'solicitar cita para mantenimiento y depilación de cejas de 10 € con $1. ¿Qué disponibilidad tenéis?" data-brow-maintenance=""');
    h=h.replace('nohuska-natural-brow-granollers.html">Natural Brow™</a><span class="sig">','nohuska-natural-brow-granollers.html#natural-brow-con-tinte">Natural Brow™</a><span class="sig">');
  }
  // El resumen de búsqueda debe describir la ficha, no el catálogo común del pie.
  if(url===pmu||['micropigmentacion-granollers','powder-brows-granollers'].includes(slug(file))){
    h=h.replace('<div class="footer-grid">','<div class="footer-grid" data-nosnippet>');
+ }
+ if(url===men){
+   h=h.replace('diseño de cejas masculino Premium con visagismo y depilación por 25 €','diseño de cejas masculino Premium con acabado natural, visagismo y depilación por 25 €');
+ }
+ if(slug(file)==='cejas-valles-oriental'){
+   h=answer(h,'Si te desplazas desde otro municipio del Vallès Oriental, consulta disponibilidad antes de organizar la visita. Todos los tratamientos se realizan en el estudio de Granollers.',
+     'Sí. Si vienes del Vallès Oriental, pide cita en Granollers para <a href="/tratamientos/cejas-granollers.html#diseno-cejas">diseño de cejas femenino</a> o <a href="/tratamientos/nohuska-men-granollers.html#diseno-premium">masculino Premium</a>. Ambos incluyen visagismo y depilación.');
+ }
+ if(url===brows||url===men||slug(file)==='cejas-valles-oriental'){
+   h=h.replace(/fetchpriority="high" src="\/assets\/rediseno\/img\/(marina|men)-antes-despues.jpg"/,
+     'fetchpriority="high" width="1536" height="1024" src="/assets/rediseno/img/$1-antes-despues.jpg"')
+     .replace('</head>','<style media="(max-width:820px)">main .page-hero figure.photo img{width:min(100%,93svh);aspect-ratio:auto 3/2}</style></head>');
  }
  // Solo historias fuera de pantalla: preload="none" por sí solo no aplaza los pósteres.
  if(url===home||url===pmu){
