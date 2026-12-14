@@ -57,6 +57,20 @@ for(const slug of ['micropigmentacion-cejas-granollers','extensiones-pestanas-gr
  assert(!/mejor(?:es)? de|más barato|número uno|top 1/i.test(meta[0]),'No unsupported superiority claim');
 }
 const pmu=read('tratamientos/micropigmentacion-cejas-granollers.html');
+for(const [slug,topic] of [
+ ['micropigmentacion-cejas-granollers','Microblading en Granollers'],
+ ['micropigmentacion-granollers','Micropigmentación en Granollers'],
+ ['powder-brows-granollers','Powder Brows en Granollers']
+]){
+ const html=read('tratamientos/'+slug+'.html');
+ const title=html.match(/<title>(.*?)<\/title>/)[1];
+ assert(title.startsWith(topic)&&html.includes('content="'+title+'" property="og:title"'));
+ assert.equal(matches(html,/data-nosnippet/g).length,1);
+ assert(html.includes('<footer class="footer"><div class="container">\n<div class="footer-grid" data-nosnippet>'));
+ assert(read('llms.txt').includes('/tratamientos/'+slug+'.html)'));
+}
+assert(pmu.includes('"image":"https://nohuska.com/assets/rediseno/img/educacion-microblading.jpg"'));
+assert(read('tratamientos/micropigmentacion-granollers.html').includes('content="https://nohuska.com/assets/rediseno/img/caso-micropigmentacion-pecas-nohuska-20261021.jpg" property="og:image"'));
 const lifting=read('tratamientos/lifting-pestanas-granollers.html'),liftingTitle='Lifting de pestañas en Granollers · Coreano | Nohuska';
 assert.equal(lifting.match(/<title>(.*?)<\/title>/)[1],liftingTitle);
 for(const name of ['og:title','twitter:title'])assert(lifting.includes('content="'+liftingTitle+'" '+(name.startsWith('og:')?'property':'name')+'="'+name+'"'));

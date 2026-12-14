@@ -7,7 +7,9 @@ const cards={
  'contacto':[null,'Reserva tu valoración gratuita con Nohuska Beauty Lab por WhatsApp o teléfono. Avinguda Sant Esteve, 40, Granollers. Solo con cita previa.'],
  'the-soul-of-nohuska':[null,'Descubre quién inspira el nombre de Nohuska Beauty Lab y el compromiso de Valentina con la protección animal y la belleza vegana.'],
  'index':['Nohuska Beauty Lab · Granollers | Cejas y micropigmentación',null],
- 'micropigmentacion-cejas-granollers':['Microblading y nanoblading de cejas en Granollers | Nohuska','Micropigmentación de cejas en Granollers: microblading 257 € y nanoblading manual 277 €. Casos reales pelo a pelo. Valoración gratuita y repaso aparte.'],
+ 'micropigmentacion-cejas-granollers':['Microblading en Granollers · Nanoblading de cejas | Nohuska','Micropigmentación de cejas pelo a pelo en Granollers. Microblading manual 257 € y nanoblading 277 €. Repaso aparte. Pide tu valoración gratuita.'],
+ 'micropigmentacion-granollers':['Micropigmentación en Granollers | Nohuska Beauty Lab','Micropigmentación en Granollers: cejas, labios, pecas y capilar. Consulta precios, descubre resultados reales y pide una valoración gratuita con Valentina.'],
+ 'powder-brows-granollers':['Powder Brows en Granollers · Sombreado de cejas | Nohuska','Powder Brows en Granollers: sombreado de cejas con un degradado suave y personalizado. Sesión de 287 € y repaso aparte de 50 €. Valoración gratuita.'],
  'cejas-valles-oriental':['Microblading, nanoblading y diseño de cejas en el Vallès Oriental','En Granollers, Nohuska te ayuda a elegir entre diseño, laminado y micropigmentación de cejas. Microblading 257 € y nanoblading 277 €, sin repaso.'],
  'micropigmentacion-cejas-barcelona':['Nanoblading y microblading cerca de Barcelona | Nohuska','¿Vienes desde Barcelona? En el estudio de Granollers, nanoblading manual 277 € y microblading 257 €, sin repaso. Consulta tu caso antes de desplazarte.'],
  'cejas-granollers':['Diseño, depilación y laminado de cejas en Granollers | Nohuska','Diseño de cejas con depilación 15 €, tinte híbrido con visagismo 35 € y laminado con o sin tinte en Granollers. Descubre qué encaja con tus cejas.'],
@@ -36,6 +38,7 @@ function preview(file,original,hero){
  if(/micropigmentacion-capilar/.test(file))return imageDir+'capilar-mujer-antes-despues-1.jpg';
  if(/pestanas-|lifting-o-extensiones|korean-gaze/.test(key)&&!key.startsWith('extensiones-'))return imageDir+'pestanas-lifting-poster.jpg';
  if(key==='facial-contouring-granollers')return imageDir+'estudio-diciembre-2026.jpeg';
+ if(key==='micropigmentacion-granollers')return imageDir+'caso-micropigmentacion-pecas-nohuska-20261021.jpg';
  return original||hero;
 }
 
@@ -64,6 +67,16 @@ function enrich(nodes,url,title,description,image){
    if(s['@id']===pmu+'#nanoblading'){
      s.description='Nanoblading manual de cejas con trazos finos pelo a pelo para un efecto hiperrealista. Sesión inicial de unas 2 horas; repaso no incluido.';
    }
+   if(s['@id']===pmu+'#microblading'){
+     s.description='Microblading de cejas en Granollers con trazos manuales pelo a pelo. Diseño personalizado mediante visagismo y colorimetría. El repaso se reserva aparte.';
+     s.image=imageDir+'educacion-microblading.jpg';
+   }
+   if(key==='micropigmentacion-granollers'){
+     s.name='Micropigmentación en Granollers';
+     s.description=description;
+     s.isRelatedTo=['cejas','labios','pecas','capilar'].map(zone=>ref(home+'tratamientos/micropigmentacion-'+zone+'-granollers.html#service'));
+   }
+   if(key==='powder-brows-granollers')s.isRelatedTo=ref(pmu+'#powder-brows');
    if(s['@id']===pmu+'#nanoblading'||s['@id']===pmu+'#microblading'){
      s.areaServed=services.find(t=>t.url===pmu).areaServed;
      s.offers['@id']=s['@id']+'-oferta';
@@ -118,6 +131,10 @@ const meta=(h,k)=>attr((h.match(/<meta [^>]+>/gi)||[]).find(t=>t.includes('"'+k+
 function format(file,h){
  if(!h.includes('application/ld+json')||/\/(henna-lips|ritual-nohuska-masaje)-/.test(file))return h;
  const url=home+(file==='index.html'?'':file);
+ // El resumen de búsqueda debe describir la ficha, no el catálogo común del pie.
+ if(url===pmu||['micropigmentacion-granollers','powder-brows-granollers'].includes(slug(file))){
+   h=h.replace('<div class="footer-grid">','<div class="footer-grid" data-nosnippet>');
+ }
  // Solo historias fuera de pantalla: preload="none" por sí solo no aplaza los pósteres.
  if(url===home||url===pmu){
    h=h.replace(/<video (?=[^>]*preload="none")(?![^>]*loading=)/g,'<video loading="lazy" ')
