@@ -20,10 +20,33 @@ const expected={
  'nohuska-men-granollers':[
   ['Mantenimiento de cejas masculino','15 €'],['Diseño de cejas masculino Premium','25 €'],['Laminado de cejas masculino','45 €'],['Laminado con tinte híbrido','55 €'],['Laminado o alisado de bigote','49 €'],['K-Beauty Luxury Facial','50 €'],['Microblading','257 €'],['Nanoblading Firma','277 €'],['Powder Brows','287 €'],['Técnica mixta','327 €'],['Corrección de trabajos antiguos','Desde 350 €'],['Repaso a las 6–8 semanas','50 €'],['Retoque anual','177 €'],['Men Essential','72 €'],['Men Signature','90 €'],['Men Total','137 €'],['Men Diamond','177 €']]
 };
+// Check the links independently of the generator, including links on pages
+// whose general WhatsApp destination changes with the selected technique.
+const rateIds=new Set();
+function checkRates(card,prices,men=false){
+ const rates=[...card.matchAll(/<a href="(https:\/\/wa\.me\/[^"]+)" data-fixed-consultation="" data-rate-id="([^"]+)" data-service="([^"]+)" data-contact-intent="([^"]+)"/g)];
+ assert.equal(rates.length,prices.length);
+ rates.forEach(([,href,id,service,intent],index)=>{
+   const price=prices[index],u=new URL(href),text=u.searchParams.get('text');
+   assert.equal(u.pathname,'/34624011715');
+   assert(!rateIds.has(id)&&id===service&&/^[a-z0-9-]+$/.test(id),id);
+   rateIds.add(id);
+   assert(text.includes('Granollers')&&!/undefined|null/.test(text),id);
+   assert.equal(text.includes('Barcelona ciudad'),id==='signature-freckles'||/^(capilar-|valoracion-capilar|cicatrices-|densificacion-injerto)/.test(id),id);
+   if(men)assert(text.includes('Nohuska Men'),id);
+   if(id==='signature-freckles')assert(!text.includes('€'));
+   else if(price!=='Tras valoración')assert(text.includes('('+price+')'),id);
+   if(/^(Desde |Tras valoración|Gratis)/.test(price)||/^dermapen-|skin-journey$|^men-diamond$|^capilar-/.test(id)){
+     assert.equal(intent,'valuation',id);
+     assert.match(text,/valoración/i);
+   }else assert.equal(intent,'appointment',id);
+ });
+}
 let count=0;
 for(const [file,rows] of Object.entries(expected)){
  const html=read('tratamientos/'+file+'.html');
  const carta=html.match(/<section\b[^>]*id="carta"[^>]*>([\s\S]*?)<\/section>/)?.[1];assert(carta,file);
+ checkRates(carta,rows.map(r=>r[1]),file==='nohuska-men-granollers');
  const actual=[...carta.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].filter(m=>m[1].includes('class="amount"')).map(m=>[
   plain(m[1].match(/class="name">([\s\S]*?)<\/span>\s*<span class="amount"/)[1]),
   plain(m[1].match(/class="amount">([\s\S]*?)<\/span>/)[1])]);
@@ -31,6 +54,8 @@ for(const [file,rows] of Object.entries(expected)){
 }
 const smile=read('smile.html'),smilePrices=['55 €','80 €','105 €','125 €','65 €','85 €','95 €','Desde 125 €','Tras valoración'];
 assert.deepEqual([...smile.matchAll(/class="pack-price">([^<]+)<\/span>/g)].map(m=>m[1]),smilePrices);count+=smilePrices.length;
+checkRates(smile,smilePrices);
+assert.equal(rateIds.size,88);
 const general=read('tratamientos/micropigmentacion-cejas-granollers.html'),men=read('tratamientos/nohuska-men-granollers.html');
 for(const [id,label] of [['microblading','Microblading manual · 257 €'],['nanoblading','Nanoblading manual · 277 €'],['powder-brows','Powder Brows · 287 €'],['tecnica-mixta','Técnica mixta · 327 €'],['correccion','Corrección de un trabajo antiguo · Desde 350 €'],['repaso-nohuska','Repaso de Nohuska a las 6-8 semanas · 50 €']])assert.equal(general.match(new RegExp('<option\\b(?=[^>]*id="opcion-'+id+'")[^>]*>([^<]+)</option>'))?.[1],label);
 assert(men.includes('Diseño de cejas masculino Premium · 25 €'));assert(men.includes('Laminado o alisado de bigote · 49 €'));

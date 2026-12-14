@@ -518,6 +518,7 @@
   // Quien entra por la tarifa de tinte o del pack no debe pedir extensiones.
   if (path === "/tratamientos/pestanas-granollers.html") {
     var contacts = Array.from(document.querySelectorAll('a[href^="https://wa.me/34624011715"], a[href^="tel:"]'))
+      .filter(function (link) { return !link.dataset.rateId; })
       .map(function (link) { return { link: link, href: link.href, code: link.dataset.service }; });
     function updateLashContact() {
       var tint = window.location.hash === "#tinte-pestanas";

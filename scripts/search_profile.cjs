@@ -228,6 +228,7 @@ function enrich(nodes,url,title,description,image,html){
  lashProfile.enrich(url,nodes,web,reviews);
  skinProfile.enrich(url,nodes,web);
  signatureProfile.enrich(url,nodes,web,html);
+ require('./choice_profile.cjs').enrich(nodes,web,url);
  if(!page)nodes.push(web);
  if(url===pmu||key==='limpieza-facial-coreana-granollers'){
    const extra=url===pmu?['powder-brows','tecnica-mixta','correccion']:['dermapen','dermaplaning','rutina','programas'];
@@ -246,6 +247,19 @@ function updateCount(h){
 }
 const attr=(t,n)=>t?.match(new RegExp('\\s'+n+'="([^"]*)"','i'))?.[1];
 const meta=(h,k)=>attr((h.match(/<meta [^>]+>/gi)||[]).find(t=>t.includes('"'+k+'"')),'content');
+// Same 1084 × 1451 photograph. Deliver the original JPEG directly instead of
+// the larger lossless WebP generated from a PNG copy. Keep the social image.
+function originalPhoto(file, html) {
+  if (file !== 'index.html') return html;
+  const previous = 'assets/rediseno/img/valentina-mascarilla-diciembre.webp';
+  const original = 'assets/rediseno/img/valentina-trabajando.jpg';
+  return html
+    .replace('<link rel="preload" as="image" href="'+previous+'"',
+             '<link rel="preload" as="image" href="'+original+'"')
+    .replace('<figure class="hero-media"><img src="'+previous+'"',
+             '<figure class="hero-media"><img src="'+original+'" width="1084" height="1451"');
+}
+
 function format(file,h){
  if(!h.includes('application/ld+json')||/\/(henna-lips|ritual-nohuska-masaje)-/.test(file))return h;
  const url=home+(file==='index.html'?'':file);
@@ -293,6 +307,7 @@ function format(file,h){
    'fetchpriority="high" width="1536" height="1024" src="/assets/rediseno/img/marina-antes-despues.jpg"');
  h=skinProfile.copy(url,h);
  h=signatureProfile.copy(file,h);
+ h=require('./choice_profile.cjs').copy(file,h);
  const [newTitle,newDesc]=info(file),title=newTitle||h.match(/<title>(.*?)<\/title>/)[1],desc=newDesc||meta(h,'description');
  const hero=h.match(/<img [^>]+>/i)?.[0],src=attr(hero,'src');
  const heroURL=src&&new URL(src,url).href;
@@ -310,13 +325,17 @@ function format(file,h){
  if((url===lam||['tratamientos/micropigmentacion-pecas-granollers.html','index.html','tratamientos/micropigmentacion-cejas-granollers.html','tratamientos/micropigmentacion-cejas-barcelona.html','tratamientos/limpieza-facial-coreana-granollers.html'].includes(file))&&heroURL&&!h.includes('as="image"')){
    h=h.replace(/<link [^>]*as="font"[^>]*>/,m=>m+'\n<link rel="preload" as="image" href="'+src+'" fetchpriority="high">');
  }
+ h=originalPhoto(file,h);
  if(extra.length)h=h.replace('</head>',extra.join('\n')+'\n</head>');
  // Los bloques de catálogo ya tienen identificadores y tarifas contrastados.
- return h.replace(/(<script type="application\/ld\+json"(?: id="catalogue-services")?>)([\s\S]*?)(<\/script>)/g,(m,open,raw,close)=>{
+ h=h.replace(/(<script type="application\/ld\+json"(?: id="catalogue-services")?>)([\s\S]*?)(<\/script>)/g,(m,open,raw,close)=>{
    const j=JSON.parse(raw);
    if(open.includes('catalogue-services')){
      if(url===pmu)j['@graph'].forEach(identifyOffer);
-     else if(slug(file)==='limpieza-facial-coreana-granollers')skinProfile.catalogue(j['@graph']);
+     else if(slug(file)==='limpieza-facial-coreana-granollers'){
+       skinProfile.catalogue(j['@graph']);
+       require('./choice_profile.cjs').relateServices(slug(file),j['@graph']);
+     }
      else return m;
      return open+'\n'+JSON.stringify(j,null,2)+'\n'+close;
    }
@@ -333,6 +352,7 @@ function format(file,h){
    }else return m;
    return open+JSON.stringify(j)+close;
  });
+ return require('./rate_contacts.cjs').format(file,h);
 }
 function sitemap(xml){
  return xml.replace(/<url><loc>https:\/\/nohuska\.com\/([^<]*)<\/loc>(?:<lastmod>[^<]+<\/lastmod>)?<\/url>/g,(m,path)=>{

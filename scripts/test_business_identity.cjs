@@ -84,7 +84,7 @@ for(const file of files){
    }
  }
  if(file==='tratamientos/micropigmentacion-capilar-granollers.html'){
-   const card=source=>[...source.split('id="carta"').pop().matchAll(/<span class="name">([^<]+)<\/span>\s*<span class="amount">(Desde )?([\d.]+) €<\/span>/g)]
+   const card=source=>[...source.split('id="carta"').pop().replace(/<a [^>]+data-rate-id="[^"]+"[^>]*>([^<]+)<\/a>/g,'$1').matchAll(/<span class="name">([^<]+)<\/span>\s*<span class="amount">(Desde )?([\d.]+) €<\/span>/g)]
      .map(([,name,from,amount])=>[name,!!from,Number(amount.replaceAll('.','')).toFixed(2)]);
    const original=card(approved);
    assert.equal(original.length,10);
