@@ -207,7 +207,9 @@ function format(file,h){
  const url=home+(file==='index.html'?'':file);
  if(url===lam){
    // Misma respuesta en el acordeón y en FAQPage.
-   h=h.replaceAll('El precio del servicio completo Natural Brow es de 55 € e incluye visagismo, diseño, laminado, depilación y tinte híbrido de cejas. El tinte no se suma como un suplemento.',lamAnswer)
+   // En móvil el CSS de la imagen usa ancho y alto automáticos: reservar el marco 3:4 antes de la descarga.
+   h=h.replace('</head>','<style media="(max-width:820px)">.page-hero figure.photo{aspect-ratio:3/4;max-height:62svh}</style></head>')
+      .replaceAll('El precio del servicio completo Natural Brow es de 55 € e incluye visagismo, diseño, laminado, depilación y tinte híbrido de cejas. El tinte no se suma como un suplemento.',lamAnswer)
       .replace('fetchpriority="high" src="/assets/rediseno/img/laminado-natural-brow-mirada-20261103.jpg"','fetchpriority="high" width="1200" height="1600" src="/assets/rediseno/img/laminado-natural-brow-mirada-20261103.jpg"');
  }
  if(slug(file)==='cejas-granollers'){

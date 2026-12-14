@@ -89,6 +89,7 @@ for(const [id,anchor,price,examples] of [
  for(const pos of examples)assert.equal(gallery.itemListElement.find(e=>e.position===pos).item.about['@id'],service['@id']);
 }
 assert(page.includes('Por 10 € más, Natural Brow™ añade tinte híbrido (55 €)'));
+assert(page.includes('<style media="(max-width:820px)">.page-hero figure.photo{aspect-ratio:3/4;max-height:62svh}</style>'));
 const colorOnly=graphs(read('tratamientos/tinte-hibrido-cejas-granollers.html')).find(n=>n['@type']==='Service');
 assert.equal(colorOnly.offers.price,'35.00');
 assert(colorOnly.description.includes('sin laminado'));
