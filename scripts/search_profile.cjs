@@ -325,6 +325,9 @@ function format(file,h){
    }else if(file==='index.html'){
      const {'@context':context,...entity}=j;
      return open+JSON.stringify({'@context':context,'@graph':enrich([entity],url,title,desc,image,h)})+close;
+   }else if(j['@type']==='FAQPage'&&file==='valentina.html'){
+     // Estudio publica las preguntas fuera del grafo de AboutPage.
+     signatureProfile.syncFaq(file,j);
    }else if(isPage(j)){
      enrich([j],url,title,desc,image,h);
    }else return m;

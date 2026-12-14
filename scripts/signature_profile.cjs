@@ -1,11 +1,12 @@
 'use strict';
-// Dos servicios con citas coordinadas en Barcelona. Un solo estudio, en Granollers.
+// Dos estudios para capilar y pecas. Solo Granollers tiene dirección pública.
 const base='https://nohuska.com/', root='tratamientos/';
 const scalp=root+'micropigmentacion-capilar-granollers.html', city=root+'micropigmentacion-capilar-barcelona.html';
 const woman='guias/micropigmentacion-capilar-mujer-densidad-entradas.html', plan='guias/micropigmentacion-capilar-precio-duracion-sesiones.html';
 const freckles=root+'micropigmentacion-pecas-granollers.html', sun=root+'freckles-barcelona.html', region=root+'freckles-valles-oriental.html', visit=root+'freckles-espana.html';
 const looks='pecas/index.html', makeup='pecas/como-tener-pecas-naturales.html', care='guias/micropigmentacion-pecas-curacion-cuidados.html';
 const bcn=root+'micropigmentacion-barcelona.html', valles=root+'micropigmentacion-valles-oriental.html', facial=root+'micropigmentacion-granollers.html', men=root+'nohuska-men-granollers.html';
+const browsBCN=root+'micropigmentacion-cejas-barcelona.html', lipsBCN=root+'micropigmentacion-labios-barcelona.html', lashesBCN=root+'pestanas-barcelona.html';
 const scalpPages=[scalp,city,woman,plan], frecklePages=[freckles,sun,region,visit,looks,makeup,care];
 const founder='valentina.html#valentina', gallery='resultados.html#resultado-';
 const link=(f,label)=>'<a href="/'+f+'">'+label+'</a>';
@@ -15,12 +16,12 @@ const cards={
  [care]:[null,"¿Cambia el tono de las pecas después de la sesión? Descubre cómo evoluciona el diseño de Signature Freckles y consulta tus dudas con Valentina."],
  [makeup]:["Cómo pintarse pecas naturales y lograr un efecto Sun-Kissed","Aprende a dibujar pecas con maquillaje en la nariz y las mejillas. Compara el efecto temporal con las pecas semipermanentes de Valentina."],
  [looks]:["Pecas y freckles | Del maquillaje al efecto Sun-Kissed","¿Te gustan las pecas? Descubre cómo probarlas con maquillaje y cuándo valorar un diseño de pecas hiperrealistas con Valentina en Granollers o Barcelona."],
- [sun]:["Micropigmentación de pecas en Barcelona | Signature Freckles","Pecas semipermanentes efecto Sun-Kissed en Barcelona ciudad con cita previa. Valentina diseña tus freckles una a una. Consulta disponibilidad en Nohuska."],
- [visit]:[null,"Pecas hiperrealistas con Valentina en Granollers o, previa coordinación, en Barcelona. Envía tus referencias y organiza tu visita a Nohuska."],
+ [sun]:["Micropigmentación de pecas en Barcelona | Nohuska","Pecas hiperrealistas en el estudio de Nohuska en Barcelona ciudad. Descubre Signature Freckles, el diseño a mano de Valentina, y pide tu valoración gratuita."],
+ [visit]:[null,"Pecas hiperrealistas con Valentina en los estudios de Nohuska en Barcelona ciudad y Granollers. Envía tus referencias y organiza tu visita."],
  [region]:["Pecas semipermanentes en el Vallès Oriental | Nohuska","Signature Freckles en Granollers para el Vallès Oriental. Pecas a mano en nariz y mejillas con un diseño adaptado a tu piel. Consulta a Valentina."],
- [bcn]:["Micropigmentación en Barcelona y Granollers | Nohuska","Consulta con Valentina la disponibilidad en Barcelona ciudad para micropigmentación capilar y pecas. Cejas y labios en nuestro estudio de Granollers."],
- [city]:["Micropigmentación capilar en Barcelona | Nohuska","Valentina, especialista en micropigmentación capilar en Barcelona con cita previa. Efecto densidad femenina sin rapar, entradas y efecto rapado. Consulta tu caso."],
- [scalp]:["Micropigmentación capilar en Granollers | Nohuska","Micropigmentación capilar en Granollers con Valentina. Densidad femenina, efecto rapado y diseño de línea frontal. Ver casos y solicitar valoración gratuita."],
+ [bcn]:["Micropigmentación en Barcelona y Granollers | Nohuska","En nuestros estudios de Barcelona ciudad y Granollers, Valentina realiza micropigmentación capilar y de pecas. Cejas y labios en Granollers."],
+ [city]:["Micropigmentación capilar en Barcelona | Nohuska","Micropigmentación capilar en nuestro estudio de Barcelona ciudad. Compara casos reales de densidad femenina sin rapar y efecto rapado. Valoración con Valentina."],
+ [scalp]:["Micropigmentación capilar en Granollers | Nohuska","Valentina, especialista en micropigmentación capilar en Granollers. Mira el antes y después de densidad femenina, entradas y efecto rapado. Valoración gratuita."],
  [freckles]:["Micropigmentación de pecas en Granollers | Nohuska","Valentina, especialista en pecas hiperrealistas en Granollers. Descubre Signature Freckles, pecas semipermanentes efecto Sun-Kissed, y pide tu valoración."],
  [valles]:[null,"Micropigmentación en Granollers para el Vallès Oriental. Descubre el efecto densidad capilar, las pecas hiperrealistas, las cejas y los labios de Nohuska."]
 };
@@ -30,19 +31,20 @@ const questions={
   '¿Tengo que raparme el cabello?':'No siempre. Si se te ve el cuero cabelludo en la raya o la coronilla, Valentina puede valorar un '+link(woman,'efecto de densidad femenina sin rapar')+', también con pelo largo. Para cabello muy corto estudiamos el '+link(scalp+'#capilar-masculino','efecto rapado')+'.',
   '¿La micropigmentación capilar parece natural?':'La clave está en el espacio entre los puntos y en cómo se integran con el pelo que conservas. Compara dos trabajos de Nohuska: '+link(gallery+13,'densidad en la raya')+' y '+link(gallery+16,'efecto rapado')+'. El resultado depende de cada caso.',
   '¿Puedo elegir la forma de mi línea capilar?':'Sí. Valentina dibuja contigo la línea frontal antes de pigmentar. En las entradas se respeta la dirección del cabello y se gradúa la densidad para evitar un borde recto. Puedes consultar también los '+link(men+'#capilar','servicios de Nohuska Men')+'.',
-  '¿Dónde puedo realizarme micropigmentación capilar en Granollers?':link(founder,'Valentina')+', especialista en micropigmentación capilar femenina y masculina, te atiende en Nohuska Beauty Lab, Avinguda Sant Esteve, 40, Granollers, en el Vallès Oriental. Si prefieres '+link(city,'una cita en Barcelona ciudad')+', consulta la disponibilidad antes de reservar.'
+  '¿Dónde puedo realizarme micropigmentación capilar en Granollers?':link(founder,'Valentina')+', especialista en micropigmentación capilar femenina y masculina, te atiende en Nohuska Beauty Lab, Avinguda Sant Esteve, 40, Granollers, en el Vallès Oriental. También puedes reservar en nuestro '+link(city,'estudio de Barcelona ciudad')+'.'
  },
  [woman]:{
   '¿Sirve si tengo poca densidad?':'Si tienes el pelo fino y la raya se ve muy ancha, el efecto densidad puede reducir el contraste del cuero cabelludo con tu cabello. Puedes comparar un '+link(gallery+13,'caso de raya y zona frontal')+' con otro de '+link(gallery+14,'entradas femeninas')+'. No aumenta la cantidad de pelo.',
   '¿Puede hacerse con el pelo largo?':'Sí, se puede valorar sin rapar. Valentina observa tu raya habitual y cómo se ve la coronilla al cambiar de peinado. El objetivo es que el diseño se integre con el cabello que conservas, también cuando lo recoges.',
-  '¿Dónde se realiza?':'En el '+link(scalp+'#capilar-femenino','estudio de Granollers')+' o con cita coordinada en '+link(city,'Barcelona ciudad')+'. Valentina, especialista de Nohuska en micropigmentación capilar femenina, revisa tu caso antes de confirmar el tratamiento.'
+  '¿Dónde se realiza?':'En los estudios de Nohuska de '+link(scalp+'#capilar-femenino','Granollers')+' y '+link(city,'Barcelona ciudad')+'. Valentina, especialista en micropigmentación capilar femenina, revisa tu caso antes de confirmar el tratamiento.'
  },
  [plan]:{
-  '¿Dónde se realiza?':'El estudio de Nohuska está en Avinguda Sant Esteve, 40, Granollers. Para '+link(city,'micropigmentación capilar en Barcelona')+', coordina con Valentina la disponibilidad para la valoración y las sesiones antes de reservar.',
+  '¿Dónde se realiza?':'Puedes elegir entre nuestros estudios de Granollers y '+link(city,'Barcelona ciudad')+' para la valoración y las sesiones de micropigmentación capilar. Indica tu ciudad a Valentina al reservar.',
   '¿Funciona para poca densidad de cabello en mujer?':'Si conservas cabello en la zona, puede valorarse un '+link(woman,'efecto de densidad sin rapar')+'. Disimula visualmente el contraste de la raya o la coronilla, sin generar pelo nuevo.'
  },
  [city]:{
-  '¿Nohuska está en Barcelona ciudad?':'Valentina se desplaza a Barcelona ciudad para micropigmentación capilar con cita previa y según disponibilidad. Confirma la fecha y el lugar directamente con ella. El '+link(scalp,'estudio de Nohuska')+' está en Granollers.',
+  '¿Nohuska está en Barcelona ciudad?':'Sí. Nohuska Beauty Lab tiene estudio en Barcelona ciudad y en '+link(scalp,'Granollers')+'. Valentina realiza la micropigmentación capilar en ambos. Para una cita en Barcelona, solicita la dirección por WhatsApp.',
+  '¿Cómo llego desde Barcelona?':'Si eliges Barcelona, la valoración y el tratamiento se realizan en el estudio de Barcelona ciudad. Valentina te indicará por privado cómo llegar.',
   '¿Puedo hacerla con el pelo largo?':'Si notas la raya ancha, entradas o clareos en la coronilla, puede valorarse la '+link(woman,'micropigmentación capilar femenina sin rapar')+'. El pigmento reduce visualmente el contraste de la piel con el pelo existente. Puedes ver un '+link(gallery+13,'caso de densidad femenina')+'.',
   '¿Quién realiza la valoración?':link(founder,'Valentina')+', especialista en micropigmentación capilar de Nohuska. Estudia cómo llevas el pelo, el tono de la raíz y el patrón de las entradas para proponerte un diseño y explicarte sus límites.',
   '¿Puedo enviar fotos antes de desplazarme?':'Sí. Una foto de la zona con luz natural, sin filtros ni fibras capilares, ayuda a orientar la consulta. Indica si prefieres coordinar la cita en Barcelona o acudir al estudio en Granollers.'
@@ -50,35 +52,35 @@ const questions={
  [freckles]:{
   '¿Puedo elegir cuántas pecas quiero?':'Sí. Para un efecto Sun-Kissed, Valentina prueba contigo una distribución irregular sobre la nariz y las mejillas. Combina tamaños, tonos y espacios ajustados a tus rasgos. Puedes ver un '+link(gallery+10,'diseño real de Signature Freckles')+'.',
   '¿Cuánto duran las pecas semipermanentes?':'No se borran al desmaquillarte. La intensidad evoluciona con el tiempo y depende de tu piel, del sol y de los cuidados. Si aún dudas, prueba primero '+link(makeup,'cómo pintarte pecas con maquillaje')+' o consulta '+link(care,'cómo cambia el tono al cicatrizar')+'.',
-  '¿Dónde realizáis las freckles?':link(founder,'Valentina')+', especialista en micropigmentación de pecas hiperrealistas, te atiende en Nohuska Beauty Lab, Avinguda Sant Esteve, 40, Granollers. También puedes solicitar '+link(sun,'pecas semipermanentes en Barcelona ciudad')+' con cita previa según disponibilidad.'
+  '¿Dónde realizáis las freckles?':link(founder,'Valentina')+', especialista en pecas hiperrealistas, te atiende en nuestro estudio de Granollers, Avinguda Sant Esteve, 40. También realiza '+link(sun,'micropigmentación de pecas en el estudio de Barcelona ciudad')+' con cita previa.'
  },
  [sun]:{
-  '¿Dónde hacerme pecas semipermanentes cerca de Barcelona?':'En Barcelona ciudad, Valentina realiza micropigmentación de pecas hiperrealistas con cita previa según disponibilidad. Si prefieres acudir al estudio, puedes reservar '+link(freckles,'Signature Freckles en Granollers')+'.',
-  '¿Nohuska está en Barcelona ciudad?':'El estudio está en Granollers. Para pecas, Valentina se desplaza a Barcelona ciudad en fechas concertadas. Escríbele para confirmar disponibilidad y lugar antes de organizar tu visita.',
+  '¿Dónde hacerme pecas semipermanentes cerca de Barcelona?':'En el estudio de Nohuska Beauty Lab en Barcelona ciudad, Valentina diseña Signature Freckles con técnica manual Handpoke. También puedes reservar '+link(freckles,'pecas en Granollers')+'.',
+  '¿Nohuska está en Barcelona ciudad?':'Sí. Nohuska Beauty Lab tiene estudio en Barcelona ciudad y en Granollers. Si reservas en Barcelona, el diseño y la micropigmentación de pecas se realizan allí. Te facilitamos la dirección por privado.',
   '¿Las freckles se diseñan antes?':'Sí. Para un efecto Sun-Kissed, '+link(founder,'Valentina')+' dibuja primero las pecas sobre la nariz o las mejillas. Ajustáis juntas la intensidad y el espacio entre ellas antes de trabajar a mano, punto a punto. Mira un '+link(gallery+10,'diseño de Nohuska')+'.',
   '¿Puedo enviar referencias antes de reservar?':'Sí. Si ya te pintas pecas, puedes enseñar cómo te gusta llevarlas. Indica si las prefieres solo sobre el puente de la nariz o también en los pómulos. La consulta por WhatsApp no confirma la cita.'
  },
  [makeup]:{
   '¿Cómo hacer que las pecas falsas se vean naturales?':'Para pintarte pecas, prueba con un lápiz de maquillaje para el rostro. Da toques de distinta intensidad sobre el puente de la nariz y difumina algunos con la yema del dedo. Deja huecos en las mejillas y comprueba el efecto con luz natural. Si te gusta y quieres conservarlo al desmaquillarte, valora las '+link(freckles,'pecas semipermanentes efecto Sun-Kissed')+'.',
-  '¿Dónde puedo hacerme freckles cerca de Barcelona?':'Valentina ofrece '+link(sun,'micropigmentación de pecas en Barcelona ciudad')+' previa coordinación y en su estudio de Granollers. Puedes enviarle el maquillaje que te gusta como referencia para una valoración personalizada.'
+  '¿Dónde puedo hacerme freckles cerca de Barcelona?':'Valentina realiza '+link(sun,'micropigmentación de pecas en el estudio de Barcelona ciudad')+' y en el de Granollers. Puedes enviarle el maquillaje que te gusta como referencia para una valoración personalizada.'
  },
  [looks]:{
   '¿Cómo puedo tener pecas sin maquillarlas cada día?':'Si ya sabes '+link(makeup,'cómo pintarte pecas')+' y te gusta ese efecto, puedes valorar las '+link(freckles,'pecas semipermanentes de Nohuska')+'. Valentina trabaja punto a punto, sin plantillas, para crear un efecto de piel besada por el sol.',
   '¿Puedo probar primero con pocas pecas?':'Sí. Empieza por unos puntos suaves en el puente de la nariz. Antes de pigmentar puedes ver cómo cambia el dibujo al extenderlo hacia las mejillas. Aquí tienes un '+link(gallery+10,'ejemplo de Signature Freckles')+'.',
-  '¿Nohuska está en Barcelona ciudad?':'El estudio está en Avinguda Sant Esteve, 40, Granollers. Valentina también atiende citas de '+link(sun,'pecas en Barcelona ciudad')+' según disponibilidad y previa coordinación.'
+  '¿Nohuska está en Barcelona ciudad?':'Sí. Puedes reservar tus '+link(sun,'pecas en el estudio de Barcelona ciudad')+' o en Granollers. Te damos la dirección de Barcelona por privado al organizar tu visita.'
  },
  [visit]:{
-  '¿Dónde realiza Nohuska las freckles?':'En el estudio de '+link(freckles,'Granollers')+' y, en fechas concertadas, en '+link(sun,'Barcelona ciudad')+'. Confirma disponibilidad, diseño y plan de seguimiento con Valentina antes de viajar.'
+  '¿Dónde realiza Nohuska las freckles?':'En nuestros estudios de '+link(sun,'Barcelona ciudad')+' y '+link(freckles,'Granollers')+'. Confirma disponibilidad, diseño y plan de seguimiento con Valentina antes de viajar.'
  },
  [region]:{
   '¿Dónde se hacen?':'En el estudio de Nohuska Beauty Lab, Avinguda Sant Esteve, 40, Granollers. Para venir desde el Vallès Oriental puedes consultar el '+link(freckles,'diseño de pecas hiperrealistas')+' con Valentina antes de reservar.',
   '¿Puedo empezar con pocas pecas?':'Sí. Prueba primero unos puntos de maquillaje en la nariz y observa el efecto con luz natural. Valentina adapta el '+link(gallery+10,'diseño Sun-Kissed')+' a tus rasgos y a la intensidad que te guste.'
  },
  [care]:{
-  '¿Dónde se realizan?':'Valentina realiza '+link(freckles,'Signature Freckles en Granollers')+' y atiende en '+link(sun,'Barcelona ciudad')+' con cita concertada. Pregunta por la evolución del color y el seguimiento antes de reservar.'
+  '¿Dónde se realizan?':'Valentina realiza Signature Freckles en nuestros estudios de '+link(freckles,'Granollers')+' y '+link(sun,'Barcelona ciudad')+' con cita previa. Pregunta por la evolución del color y el seguimiento antes de reservar.'
  },
  [bcn]:{
-  '¿El estudio está en Barcelona ciudad?':'La sede de Nohuska es Avinguda Sant Esteve, 40, Granollers. Para '+link(sun,'pecas hiperrealistas')+' y '+link(city,'micropigmentación capilar')+', Valentina también se desplaza a Barcelona ciudad con cita previa según disponibilidad.',
+  '¿El estudio está en Barcelona ciudad?':'Sí. En el estudio de Barcelona ciudad, Valentina realiza '+link(sun,'pecas hiperrealistas')+' y '+link(city,'micropigmentación capilar')+'. Puedes reservar ambos tratamientos también en nuestro estudio de Granollers.',
   '¿También hacéis micropigmentación capilar?':'Sí. Para mantener el pelo largo puedes consultar la '+link(woman,'guía de densidad femenina')+'. Para pelo muy corto, mira el '+link(gallery+16,'efecto rapado')+'. Consulta la zona y las fechas con Valentina.'
  },
  [valles]:{
@@ -87,7 +89,17 @@ const questions={
  [facial]:{
   '¿Las pecas semipermanentes parecen naturales?':'En '+link(freckles,'Signature Freckles')+', Valentina adapta a tu rostro el tamaño, el tono y la separación de cada peca. Puedes ver un '+link(gallery+10,'diseño de pecas efecto Sun-Kissed')+' antes de solicitar tu valoración.'
  },
+ [browsBCN]:{
+  '¿Nohuska está en Barcelona ciudad?':'Sí. Para cejas te atendemos en Granollers, en Avinguda Sant Esteve, 40. En el '+link(bcn,'estudio de Barcelona ciudad')+' realizamos micropigmentación capilar y de pecas.'
+ },
+ [lipsBCN]:{
+  '¿Nohuska está en Barcelona ciudad?':'Sí. Las citas de labios son en Granollers. El '+link(bcn,'estudio de Barcelona ciudad')+' ofrece micropigmentación capilar y de pecas.'
+ },
+ [lashesBCN]:{
+  '¿Atendéis en Barcelona ciudad?':'Las citas de pestañas son en Granollers. En el '+link(bcn,'estudio de Barcelona ciudad')+' atendemos con cita previa para micropigmentación capilar y de pecas.'
+ },
  ['valentina.html']:{
+  '¿Dónde está Nohuska Beauty Lab?':'Tenemos estudio en Granollers (Avinguda Sant Esteve, 40) y en '+link(bcn,'Barcelona ciudad')+'. En Barcelona atendemos con cita previa para '+link(city,'micropigmentación capilar')+' y '+link(sun,'pecas hiperrealistas')+'. Te damos la dirección por privado.',
   '¿Quién realiza los tratamientos?':'Valentina, fundadora de Nohuska Beauty Lab, especializada en micropigmentación, belleza natural y técnicas hiperrealistas, con formación sanitaria en Higiene Bucodental. Entre sus especialidades están la '+link(scalp,'micropigmentación capilar')+', la '+link(woman,'densidad femenina')+' y las '+link(freckles,'pecas hiperrealistas')+'.'
  }
 };
@@ -101,6 +113,18 @@ const followUp={
 };
 
 const places={
+ [browsBCN]:[
+  ['Todas las citas se realizan en Nohuska Beauty Lab, Granollers.','Las citas de cejas se realizan en Nohuska Beauty Lab, Granollers.'],
+  ['el estudio no está en Barcelona ciudad. Se encuentra en Granollers, con conexión directa de Rodalies desde Barcelona.','para cejas, nuestro estudio de Granollers está en Avinguda Sant Esteve, 40.']
+ ],
+ [lipsBCN]:[
+  ['Todas las citas se hacen en Nohuska Beauty Lab, Granollers.','Las citas de labios son en Nohuska Beauty Lab, Granollers.'],
+  ['el estudio no está en Barcelona ciudad. Se encuentra en Avinguda Sant Esteve, 40, 08402 Granollers, provincia de Barcelona.','para labios, nuestro estudio de Granollers está en Avinguda Sant Esteve, 40.']
+ ],
+ [scalp]:[
+  ['En Nohuska, cada diseño se adapta al patrón capilar, la tonalidad del cabello y las características individuales de la piel.',
+   'En nuestro estudio de Granollers, Valentina adapta el diseño a tu piel, al tono de la raíz y a cómo te peinas. Compara dos casos reales: '+link(gallery+13,'densidad femenina en la raya')+' y '+link(gallery+16,'efecto rapado')+'.']
+ ],
  [valles]:[
   ['Todas las citas se realizan en el estudio de Granollers.','Para capilar y pecas, también atendemos en Barcelona ciudad con cita concertada.']
  ],
@@ -108,32 +132,53 @@ const places={
   ['Micropigmentación capilar para Barcelona','Micropigmentación capilar en Barcelona'],
   ['Estudio en Granollers · provincia de Barcelona','Nohuska · Barcelona con cita previa'],
   ['Si te preocupa una raya cada vez más visible, las entradas o una zona con menos densidad, puedes enviarnos fotos desde Barcelona y recibir una primera orientación antes de desplazarte. Valoramos densidad entre el cabello existente o efecto rapado con el pelo muy corto. Todas las citas se hacen en Nohuska Beauty Lab, Granollers.',
-   'Valentina, especialista de Nohuska en micropigmentación capilar, atiende en Barcelona ciudad con cita previa. Si notas la raya más ancha o clareos en la coronilla, consulta el efecto densidad sin rapar. Para pelo muy corto, valoramos el efecto rapado y el diseño de la línea frontal.'],
+   'En nuestro estudio de Barcelona ciudad, Valentina realiza micropigmentación capilar femenina y masculina. Si se te marca la raya, valoramos el efecto densidad sin rapar. Si llevas el pelo muy corto, diseñamos contigo la línea frontal para un efecto rapado.'],
   ['no tenemos sede en Barcelona ciudad. Todas las valoraciones presenciales y los procedimientos se realizan en Granollers, con cita previa.',
-   'el estudio está en Granollers. Valentina se desplaza a Barcelona ciudad según disponibilidad. Consulta fecha y lugar por WhatsApp.'],
+   'nuestro estudio de Barcelona ciudad atiende con cita previa. Pídenos la dirección por WhatsApp. También puedes reservar en '+link(scalp,'Granollers')+'.'],
+  ['El estudio está en Avinguda Sant Esteve, 40, Granollers, y la primera orientación puede hacerse por WhatsApp con fotografías.','Puedes empezar con una valoración gratuita por WhatsApp y continuar en el estudio de Barcelona.'],
   ['Primera orientación por fotos y tratamiento presencial en Granollers.','Consulta disponibilidad en Barcelona ciudad o en Granollers.'],
-  ['Cómo llegar desde Barcelona','Cómo llegar al estudio de Granollers']
+  ['Cómo llegar desde Barcelona','Resultados reales de micropigmentación capilar'],
+  ['Consulta la R2 Nord hasta Granollers Centre y comprueba los <a href="https://rodalies.gencat.cat/ca/alteracions_del_servei" rel="noopener" target="_blank">avisos oficiales de Rodalies</a>. La R8 no pasa por Barcelona ciudad; si eliges la R3 hacia Granollers-Canovelles, verifica el servicio vigente. En coche, planifica la ruta por la C-17 o la AP-7 según tu punto de salida.',
+   'En el '+link(gallery+13,'antes y después de densidad femenina')+', fíjate en el contraste entre el cuero cabelludo y la raíz a ambos lados de la raya. En las '+link(gallery+14,'entradas')+', observa cómo se integra el contorno con el pelo que queda. Compara ese acabado con un '+link(gallery+16,'caso de efecto rapado')+'.'],
+  ['Preguntas sobre micropigmentación capilar para Barcelona','Preguntas sobre micropigmentación capilar en Barcelona']
  ],
  [sun]:[
-  ['Freckles para Barcelona: micropigmentación de pecas naturales','Pecas hiperrealistas en Barcelona'],
+  ['Freckles para Barcelona: micropigmentación de pecas naturales','Micropigmentación de pecas en Barcelona'],
   ['Signature Freckles · provincia de Barcelona','Signature Freckles · Nohuska'],
   ['Diseñamos pecas semipermanentes con una distribución irregular y personalizada. Atendemos a clientas de Barcelona en nuestro estudio de Granollers, donde se realizan todas las citas.',
-   'Micropigmentación de pecas efecto Sun-Kissed con Valentina. Un diseño a mano para la nariz y las mejillas, en Barcelona ciudad con cita previa según disponibilidad.'],
+   'En nuestro estudio de Barcelona ciudad, Valentina diseña pecas hiperrealistas a mano. Con Signature Freckles, eliges la intensidad del efecto Sun-Kissed en la nariz y las mejillas antes de empezar.'],
+  ['La naturalidad depende de combinar tamaños, distancias e intensidades diferentes. También se tiene en cuenta el color que mostrará el pigmento una vez curado, no solo el tono del primer día.',
+   'En este '+link(gallery+10,'resultado real de Signature Freckles')+' puedes ver cómo cambia el efecto al variar la distancia entre las pecas. Valentina combina puntos de distinta intensidad con técnica manual Handpoke y elige el tono según tu piel.'],
   ['Antes de desplazarte desde Barcelona puedes','Para preparar tu cita en Barcelona puedes'],
   ['Todas las citas se realizan en Granollers, no en Barcelona ciudad.','Consulta fechas en Barcelona ciudad o en Granollers.'],
-  ['No estamos en Barcelona ciudad; todas las citas se realizan en Granollers.','Valentina se desplaza a Barcelona ciudad con cita previa.'],
+  ['<strong>Ubicación real:</strong> Avinguda Sant Esteve, 40, 08402 Granollers. No estamos en Barcelona ciudad; todas las citas se realizan en Granollers.',
+   '<strong>Estudio de Barcelona ciudad:</strong> el diseño y la sesión de pecas se hacen aquí, con cita previa. Solicita la dirección por WhatsApp.'],
   ['Todas las citas se realizan en <strong>Avinguda Sant Esteve, 40, Granollers</strong>; no tenemos sede en Barcelona ciudad ni en Girona.',
-   'Nuestro estudio está en <strong>Avinguda Sant Esteve, 40, Granollers</strong>. Las citas en Barcelona ciudad se coordinan directamente con Valentina.']
+   'Elige el estudio de Barcelona ciudad o el de Granollers. Valentina te confirmará la fecha y la ubicación por privado.'],
+  ['Cómo organizar las citas desde Barcelona o Girona','Cómo preparar tu cita de pecas en Barcelona'],
+  ['Consulta antes de desplazarte','Tu cita con Valentina'],
+  ['La fotografía propia de esta página permite ver un diseño, pero no demuestra por sí sola cuánto durará ni cómo evolucionará en tu piel.','El tono se asienta de forma distinta en cada piel.'],
+  ['href="/resultados.html#pecas"','href="/resultados.html#resultado-10"'],
+  ['href="/'+freckles+'"><strong>proceso, la curación y los cuidados','href="/'+care+'"><strong>proceso, la curación y los cuidados'],
+  ['href="/'+freckles+'">Proceso, curación y cuidados','href="/'+care+'">Proceso, curación y cuidados']
  ],
  [bcn]:[
   ['Micropigmentación cerca de Barcelona','Micropigmentación en Barcelona y Granollers'],
   ['Si buscas un resultado natural y estás en Barcelona o su área metropolitana, te atendemos en nuestro estudio especializado de Granollers. Antes del desplazamiento, puedes solicitar una valoración gratuita para elegir zona, técnica y presupuesto.',
-   'Valentina atiende en Barcelona ciudad para micropigmentación capilar y pecas, previa coordinación. Para cejas y labios te recibimos en el estudio de Granollers. Consulta tu caso y confirma disponibilidad antes de reservar.'],
+   'Nohuska Beauty Lab tiene estudio en Barcelona ciudad y en Granollers. En ambos, Valentina realiza micropigmentación capilar y de pecas. Las citas de cejas y labios son en Granollers.'],
+  ['<span class="label">Avinguda Sant Esteve, Granollers</span>','<span class="label" id="estudio-barcelona">Nohuska · Dos estudios</span>'],
+  ['Elige la zona y compara el presupuesto antes de viajar','Elige la zona y consulta las tarifas'],
+  ['Antes de venir desde Barcelona','Tu cita en Barcelona o Granollers'],
+  ['href="/'+freckles+'">Freckles y pecas →','href="/'+sun+'">Pecas en Barcelona →'],
+  ['Micropigmentación capilar para Barcelona →','Micropigmentación capilar en Barcelona →'],
   ['cómo organizar la cita presencial en Granollers','dónde y cuándo organizar la cita presencial'],
   ['Tarifas de referencia de Nohuska · atención presencial en Granollers','Tarifas de referencia de Nohuska · atención con cita previa']
  ],
  [visit]:[
-  ['el tratamiento se realiza únicamente en Granollers, Barcelona.','atendemos en Granollers y con cita coordinada en Barcelona ciudad.'],
+  ['el tratamiento se realiza únicamente en Granollers, Barcelona.','atendemos en nuestros estudios de Granollers y Barcelona ciudad.'],
+  ['<strong>Transparencia de ubicación:</strong> Nohuska no dispone de centros repartidos por España. El estudio está únicamente en Avinguda Sant Esteve, 40, Granollers. Esta página ayuda a quienes buscan una especialista y están dispuestas a desplazarse.',
+   '<strong>¿Dónde reservar?</strong> En nuestros estudios de '+link(sun,'Barcelona ciudad')+' y '+link(freckles,'Granollers')+'. Te indicaremos por privado cómo llegar al estudio de Barcelona.'],
+  ['Atendemos consultas de Barcelona y su provincia, Girona, Tarragona y Lleida, pero no afirmamos tener sedes en esas zonas.','Si vienes de Girona, Tarragona o Lleida, elige el estudio que mejor te quede para la cita.'],
   ['La valoración definitiva, el diseño y el procedimiento se realizan presencialmente en Nohuska Beauty Lab, en Granollers.','La valoración definitiva, el diseño y el procedimiento son presenciales en Granollers o, previa coordinación, en Barcelona.'],
   ['La valoración definitiva, el dibujo y el procedimiento se realizan en Granollers.','Valentina revisa contigo la distribución de las pecas antes de pigmentar.'],
   ['Consulta previa a distancia y tratamiento presencial en Granollers.','Consulta previa y citas en Granollers o Barcelona.']
@@ -147,6 +192,7 @@ const places={
   ['La valoración y el procedimiento se realizan en Granollers. Antes de desplazarte desde Barcelona, Girona u otra localidad,','Atendemos en Granollers y, con cita coordinada, en Barcelona ciudad. Antes de desplazarte,']
  ],
  [looks]:[
+  ['Valoración gratuita y diseño personalizado en Granollers.','Valoración gratuita en Barcelona ciudad o Granollers.'],
   ['Si quieres probar las pecas un día, empieza con maquillaje. Si buscas un efecto semipermanente, aquí puedes ver un diseño real de Nohuska y pedir una valoración gratuita en Granollers.','Prueba primero con maquillaje. Si te gusta ese efecto Sun-Kissed, descubre las pecas semipermanentes de Valentina y consulta tu diseño en Granollers o Barcelona.']
  ],
  [makeup]:[
@@ -204,6 +250,13 @@ function contacts(file,h){
  });
 }
 
+// Títulos iguales en el acordeón y en los datos estructurados.
+const headings={
+ [sun]:{'¿Dónde hacerme pecas semipermanentes cerca de Barcelona?':'¿Dónde hacerme pecas semipermanentes en Barcelona?'},
+ [makeup]:{'¿Dónde puedo hacerme freckles cerca de Barcelona?':'¿Dónde puedo hacerme freckles en Barcelona?'},
+ [city]:{'¿Cómo llego desde Barcelona?':'¿Cómo organizo las sesiones en Barcelona?'},
+ [bcn]:{'¿Cómo llego desde Barcelona?':'¿Cómo llego si elijo el estudio de Granollers?'}
+};
 function copy(file,h){
  if(!cards[file]&&!questions[file])return h;
  // Mantener sincronizados los textos desplegables y FAQPage, con enlaces solo en el HTML.
@@ -217,9 +270,15 @@ function copy(file,h){
  }
  h=h.replace(/<summary>([^<]+)<\/summary><p>.*?<\/p>/g,(m,q)=>{
    const a=questions[file]?.[q];
-   return a?'<summary>'+q+'</summary><p>'+a+'</p>':m;
+   const title=headings[file]?.[q]||q;
+   return a?'<summary>'+title+'</summary><p>'+a+'</p>':m.replace('<summary>'+q+'</summary>','<summary>'+title+'</summary>');
  });
  for(const [from,to] of places[file]||[])h=h.replaceAll(from,to);
+ h=h.replaceAll('Freckles para Barcelona →','Freckles en Barcelona →')
+    .replaceAll('Freckles cerca de Barcelona →','Freckles en Barcelona →')
+    .replaceAll('Micropigmentación para Barcelona →','Micropigmentación en Barcelona →')
+    .replaceAll('Pecas · Consulta desde Barcelona','Pecas en Barcelona');
+ if([sun,city,bcn].includes(file))h=h.replace('<div class="footer-grid">','<div class="footer-grid" data-nosnippet>');
  // Punto de corte silábico para titulares largos junto al vídeo, sin cambiar el tamaño de letra.
  h=h.replace(/<h1>[^<]+<\/h1>/,title=>title.replace(/micropigmen(?=tación|tadas)/i,part=>part+'&shy;'));
  if(scalpPages.includes(file)||frecklePages.includes(file)||file===bcn)h=contacts(file,h);
@@ -247,7 +306,12 @@ const professional={'@type':'Person',...artist,name:'Valentina',url:base+founder
  knowsAbout:['Micropigmentación capilar','Densidad capilar femenina','Efecto rapado','Micropigmentación de cejas','Micropigmentación de labios','Micropigmentación de pecas hiperrealistas','Signature Freckles con técnica manual Handpoke']};
 const topics=[scalp,freckles].map(f=>ref(base+f+'#service'));
 const females=scalp+'#capilar-femenino', males=scalp+'#capilar-masculino', scars=scalp+'#cicatrices-injerto';
-const area=[{'@type':'City',name:'Granollers'},{'@type':'AdministrativeArea',name:'Vallès Oriental'},{'@type':'City',name:'Barcelona'}];
+const barcelona={'@type':'City',name:'Barcelona'};
+const area=[{'@type':'City',name:'Granollers'},{'@type':'AdministrativeArea',name:'Vallès Oriental'},barcelona];
+// No inventar una segunda ficha de negocio ni publicar una dirección privada.
+const studioBCN={'@type':'Place','@id':base+bcn+'#estudio-barcelona',name:'Nohuska Beauty Lab · Estudio de Barcelona',containedInPlace:barcelona};
+const bcnTopics=[city,sun].map(f=>ref(base+f+'#service'));
+const channel=(f,place)=>({'@type':'ServiceChannel',serviceUrl:base+f+'#valoracion',serviceLocation:place});
 const images=[
  [10,freckles+'#service','caso-micropigmentacion-pecas-nohuska-20261021.jpg','Signature Freckles · Pecas hiperrealistas a mano'],
  [13,females,'capilar-mujer-antes-despues-2.jpg','Antes y después de densidad femenina en la raya y zona frontal'],
@@ -274,6 +338,19 @@ function catalogue(html){
 }
 
 const ca=text=>({'@language':'ca','@value':text});
+function syncFaq(file,faq){
+ if(faq){
+   for(const q of faq.mainEntity){
+     const markup=questions[file]?.[q.name];
+     if(markup)q.acceptedAnswer.text=markup.replace(/<[^>]+>/g,'');
+     q.name=headings[file]?.[q.name]||q.name;
+   }
+   if(followUp[file]){
+     const [,name,answer]=followUp[file];
+     faq.mainEntity.push({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text:answer.replace(/<[^>]+>/g,'')}});
+   }
+ }
+}
 function enrich(url,nodes,web,html){
  const file=url.slice(base.length)||'index.html';
  const hair=scalpPages.includes(file), spots=frecklePages.includes(file);
@@ -282,18 +359,10 @@ function enrich(url,nodes,web,html){
    web.relatedLink=[...new Set([].concat(web.relatedLink||[],urls.map(f=>base+f)))].filter(x=>x!==url);
  };
  const mention=(...things)=>{web.mentions=[].concat(web.mentions||[],things)};
- if(!hair&&!spots&&![bcn,valles,facial,men,'index.html','valentina.html','resultados.html'].includes(file))return;
- const faq=find('FAQPage');
- if(faq){
-   for(const q of faq.mainEntity){
-     const markup=questions[file]?.[q.name];
-     if(markup)q.acceptedAnswer.text=markup.replace(/<[^>]+>/g,'');
-   }
-   if(followUp[file]){
-     const [,name,answer]=followUp[file];
-     faq.mainEntity.push({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text:answer.replace(/<[^>]+>/g,'')}});
-   }
- }
+ const relatedBCN=[browsBCN,lipsBCN,lashesBCN].includes(file);
+ if(!hair&&!spots&&!relatedBCN&&![bcn,valles,facial,men,'index.html','valentina.html','resultados.html'].includes(file))return;
+ syncFaq(file,find('FAQPage'));
+ if(relatedBCN){relate(bcn);return;}
  if(file==='index.html'){
    const salon=nodes.find(x=>x['@id']===business['@id']);
    salon.founder={...salon.founder,...professional};
@@ -304,7 +373,7 @@ function enrich(url,nodes,web,html){
  }
  if(file==='valentina.html'){
    web.mainEntity={...web.mainEntity,...professional};
-   mention(...topics);relate(scalp,woman,freckles);return;
+   mention(...topics,...bcnTopics,studioBCN);relate(scalp,woman,freckles,city,sun);return;
  }
  if(file==='resultados.html'){
    for(const e of find('ItemList').itemListElement){
@@ -317,7 +386,14 @@ function enrich(url,nodes,web,html){
  if(file===facial){relate(freckles,gallery+10);return;}
  if(file===bcn||file===valles){
    mention(...topics);relate(...(file===bcn?[city,sun]:[scalp,region]));
-   if(file===bcn)Object.assign(find('Service'),{name:'Micropigmentación en Barcelona y Granollers',description:web.description});
+   if(file===bcn){
+     const service=find('Service');
+     Object.assign(service,{name:'Micropigmentación en Barcelona y Granollers',description:web.description,
+       areaServed:area,availableChannel:[channel(city,studioBCN),channel(sun,studioBCN),channel(scalp,business),channel(freckles,business)],
+       isRelatedTo:[...bcnTopics,...topics]});
+     web.mainEntity=ref(service['@id']);
+     mention(...bcnTopics,studioBCN);
+   }
    return;
  }
  const person=find('Person');
@@ -340,15 +416,29 @@ function enrich(url,nodes,web,html){
  if(hair)relate(scalp,city,woman,plan,gallery+13,gallery+16);
  else relate(freckles,sun,makeup,care,gallery+10);
  relate(founder);
- if(file===looks||article||!main){mention(activeTopic,artist);return;}
+ if(file===looks&&main){
+   main.availableChannel=[channel(sun,studioBCN),channel(freckles,business)];
+   main.isRelatedTo=[activeTopic,bcnTopics[1]];
+ }
+ if(file===looks||article||!main){mention(activeTopic,bcnTopics[hair?0:1],artist);return;}
  web.mainEntity=ref(main['@id']);
  main.description=web.description;
  main.image=photo.contentUrl;
  main.provider=[business,artist];
- main.availableChannel={'@type':'ServiceChannel',serviceUrl:url+'#valoracion',serviceLocation:business};
+ const inBarcelona=file===city||file===sun;
+ main.availableChannel=channel(file,inBarcelona?studioBCN:business);
+ if(inBarcelona){
+   web.spatialCoverage=barcelona;
+   relate(bcn);
+   main.subjectOf=hair?[images[1],images[2],images[4]]:[images[0]];
+   if(hair)relate(gallery+14);
+   else if(bc)bc.itemListElement.at(-1).name='Micropigmentación de pecas en Barcelona';
+ }
+ if(file===scalp||file===freckles)mention(bcnTopics[hair?0:1]);
+ if(file===visit)main.availableChannel=[channel(sun,studioBCN),channel(freckles,business)];
  if([scalp,city,sun,freckles,visit].includes(file)){
    const existing=[].concat(main.areaServed||[]).filter(a=>a.name&&a.name!=='Barcelona');
-   main.areaServed=[...new Map([...existing,...area].map(a=>[a.name,a])).values()];
+   main.areaServed=inBarcelona?[barcelona]:[...new Map([...existing,...area].map(a=>[a.name,a])).values()];
  }
  if(hair){
    main.name='Micropigmentación capilar en '+(file===city?'Barcelona':'Granollers');
@@ -368,4 +458,4 @@ function enrich(url,nodes,web,html){
    if(file!==freckles)main.isRelatedTo=activeTopic;
  }
 }
-module.exports={cards,copy,enrich};
+module.exports={cards,copy,enrich,syncFaq};

@@ -33,6 +33,7 @@ for(const file of files){
  assert.deepEqual(nodes,graphs(before),file+': exact business, pages, images, offers and FAQ');
  const approved=execFileSync('git',['show',profile.source+':'+file],{cwd:root,encoding:'utf8'});
  const expected=prices(graphs(approved));
+ assert(!/el estudio no está en Barcelona ciudad|no tenemos sede en Barcelona|el estudio está únicamente en|Valentina se desplaza a Barcelona|No\. Todas las citas se realizan en/i.test(html),file+': inconsistent studio location');
  if(/(?:micropigmentacion-capilar|freckles-|micropigmentacion-pecas|^pecas\/)/.test(file)){
    const city=file.endsWith('-barcelona.html'), freckles=!file.includes('capilar');
    assert(nodes.some(s=>s['@type']==='Person'&&s['@id']==='https://nohuska.com/#valentina'&&s.worksFor['@id']==='https://nohuska.com/#business'));
@@ -40,6 +41,18 @@ for(const file of files){
      const service=nodes.find(s=>s['@type']==='Service');
      assert(service.areaServed.some(x=>x['@type']==='City'&&x.name==='Barcelona'));
      assert(!/todas las citas se realizan|todas las citas se hacen/i.test(plain(html)),file);
+     const place=service.availableChannel.serviceLocation;
+     assert.equal(place['@id'],'https://nohuska.com/tratamientos/micropigmentacion-barcelona.html#estudio-barcelona');
+     assert.deepEqual(place.containedInPlace,{'@type':'City',name:'Barcelona'});
+     assert(!place.address&&!place.geo&&!place.hasMap,'Barcelona: city only');
+     assert.equal(service.availableChannel.serviceUrl,service.url+'#valoracion');
+     assert.deepEqual(service.areaServed,[place.containedInPlace]);
+     const main=html.split('<main').pop().split('</main>')[0];
+     assert.match(plain(main),/estudio de Barcelona ciudad/);
+     assert(!/Avinguda Sant Esteve|Rodalies/.test(main));
+     const locations=nodes.find(x=>x['@type']==='FAQPage').mainEntity.find(x=>x.name==='¿Nohuska está en Barcelona ciudad?');
+     assert.match(locations.acceptedAnswer.text,/^Sí\. Nohuska Beauty Lab tiene estudio en Barcelona ciudad y en Granollers/);
+     for(const image of service.subjectOf)assert(main.includes('href="'+image.url.slice('https://nohuska.com'.length)+'"'),image.url);
    }
    if(freckles){
      for(const m of html.matchAll(/<title>.*?<\/title>|<meta [^>]+>/g))assert(!/€|EUR\b/.test(m[0]),file);
@@ -113,11 +126,15 @@ for(const file of files){
   for(const id of m[0].matchAll(/0x[0-9a-f]+:0x[0-9a-f]+/gi))assert.equal(id[0],'0x12a4c77ebd55dc5b:0x75c96dffffd853b8');
   const id=m[0].match(/(?:query_place_id|destination_place_id|placeid)=([^&]+)/i);if(id)assert.equal(id[1],'ChIJW9xVvX7HpBIRuFPY__9tyXU');
  }
- if(html.includes('indexed.css')){
+ if(html.includes('indexed.css')||file==='valentina.html'){
   const visible=[...html.matchAll(/<details\b[^>]*>\s*<summary[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)].map(m=>[plain(m[1]),plain(m[2])]);
   for(const q of nodes.find(n=>n['@type']==='FAQPage')?.mainEntity||[])assert(visible.some(([name,answer])=>name===q.name&&answer===q.acceptedAnswer.text),file+': visible/structured FAQ '+q.name);
  }
 }
+const info=read('llms.txt');
+assert(info.includes('tiene estudio en Barcelona ciudad y en Granollers'));
+assert(!/se desplaza a Barcelona|no en Barcelona ciudad/i.test(info));
+assert(read('tratamientos/micropigmentacion-barcelona.html').includes('id="estudio-barcelona"'));
 const home=read('index.html'),business=graphs(home)[0];
 const pmu='https://nohuska.com/tratamientos/micropigmentacion-cejas-granollers.html';
 const browPage=read(new URL(pmu).pathname.slice(1)),services=graphs(browPage).filter(n=>n['@type']==='Service');
