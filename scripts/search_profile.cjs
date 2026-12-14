@@ -7,7 +7,7 @@ const cards={
  'contacto':[null,'Reserva tu valoración gratuita con Nohuska Beauty Lab por WhatsApp o teléfono. Avinguda Sant Esteve, 40, Granollers. Solo con cita previa.'],
  'the-soul-of-nohuska':[null,'Descubre quién inspira el nombre de Nohuska Beauty Lab y el compromiso de Valentina con la protección animal y la belleza vegana.'],
  'index':['Nohuska Beauty Lab · Granollers | Cejas y micropigmentación',null],
- 'micropigmentacion-cejas-granollers':['Microblading en Granollers · Nanoblading de cejas | Nohuska','Micropigmentación de cejas pelo a pelo en Granollers. Microblading manual 257 € y nanoblading 277 €. Repaso aparte. Pide tu valoración gratuita.'],
+ 'micropigmentacion-cejas-granollers':['Microblading en Granollers · Nanoblading de cejas | Nohuska','Micropigmentación de cejas en Granollers. Nanoblading pelo a pelo 277 € y microblading 257 €, sin repaso. Ver casos reales y pedir valoración gratuita.'],
  'micropigmentacion-granollers':['Micropigmentación en Granollers | Nohuska Beauty Lab','Micropigmentación en Granollers: cejas, labios, pecas y capilar. Consulta precios, descubre resultados reales y pide una valoración gratuita con Valentina.'],
  'powder-brows-granollers':['Powder Brows en Granollers · Sombreado de cejas | Nohuska','Powder Brows en Granollers: sombreado de cejas con un degradado suave y personalizado. Sesión de 287 € y repaso aparte de 50 €. Valoración gratuita.'],
  'cejas-valles-oriental':['Microblading, nanoblading y diseño de cejas en el Vallès Oriental','En Granollers, Nohuska te ayuda a elegir entre diseño, laminado y micropigmentación de cejas. Microblading 257 € y nanoblading 277 €, sin repaso.'],
@@ -43,6 +43,17 @@ function preview(file,original,hero){
 }
 
 const pmu=home+'tratamientos/micropigmentacion-cejas-granollers.html';
+const browCatalog={...type('OfferCatalog',pmu+'#catalogo'),name:'Micropigmentación de cejas en Granollers: microblading, nanoblading, Hair Stroke, Powder Brows y técnica mixta',url:pmu};
+const browOffers=['microblading','nanoblading','powder-brows','tecnica-mixta','correccion'];
+const nano=pmu+'#nanoblading';
+function nanoPhoto(file,caption){
+ const src=imageDir+file;
+ return {...type('ImageObject',src),contentUrl:src,caption,about:ref(nano)};
+}
+const marina=[
+ nanoPhoto('marina-rostro-antes-v3.jpg','Marina antes del nanoblading de cejas'),
+ nanoPhoto('marina-rostro-despues-v3.jpg','Marina después del nanoblading de cejas')
+];
 const isPage=n=>/^(?:WebPage|CollectionPage|ContactPage|AboutPage)$/.test(n['@type']);
 function enrich(nodes,url,title,description,image){
  const key=slug(url),page=nodes.find(isPage);
@@ -54,7 +65,12 @@ function enrich(nodes,url,title,description,image){
  if(atHome){
    businessNode.contactPoint={...type('ContactPoint',home+'#contact'),telephone:businessNode.telephone,contactType:'Reservas y valoraciones',url:home+'contacto.html'};
    businessNode.hasOfferCatalog['@id']=home+'#catalogue';
+   Object.assign(businessNode.hasOfferCatalog.itemListElement.find(c=>c.url===pmu),browCatalog);
    nodes.push({...type('WebSite',website),name:businessNode.name,url:home,inLanguage:'es',publisher:ref(business)});
+ }
+ if(key==='resultados'){
+   const entry=nodes.find(n=>n['@type']==='ItemList').itemListElement.find(e=>e.name==='Nanoblading'&&e.url===url+'#resultado-1');
+   entry.item={...type('CreativeWork',entry.url),name:'Nanoblading de cejas de Marina: antes y después',about:ref(nano),image:marina};
  }
  if(crumbs)crumbs['@id']??=url+'#breadcrumbs';
  if(article){
@@ -64,8 +80,13 @@ function enrich(nodes,url,title,description,image){
  for(const s of services){
    s['@id']??=url+'#service';
    if(s.availableChannel?.serviceLocation?.name==='Nohuska Beauty Lab')s.availableChannel.serviceLocation['@id']=business;
-   if(s['@id']===pmu+'#nanoblading'){
-     s.description='Nanoblading manual de cejas con trazos finos pelo a pelo para un efecto hiperrealista. Sesión inicial de unas 2 horas; repaso no incluido.';
+   if(s['@id']===pmu+'#service'){
+     // Un solo catálogo: las tarifas y los mínimos se definen en la oferta de cada técnica.
+     s.hasOfferCatalog={...browCatalog,itemListElement:browOffers.map(id=>ref(pmu+'#'+id+'-oferta'))};
+   }
+   if(s['@id']===nano){
+     s.description='Nanoblading de cejas en Granollers. Trazos manuales finos pelo a pelo para un efecto hiperrealista. Sesión inicial de unas 2 horas; repaso no incluido.';
+     s.subjectOf=[...marina,nanoPhoto('resultado-rostro-antes-despues.jpg','Marisa antes y después del nanoblading de cejas')];
    }
    if(s['@id']===pmu+'#microblading'){
      s.description='Microblading de cejas en Granollers con trazos manuales pelo a pelo. Diseño personalizado mediante visagismo y colorimetría. El repaso se reserva aparte.';
@@ -79,7 +100,7 @@ function enrich(nodes,url,title,description,image){
    if(key==='powder-brows-granollers')s.isRelatedTo=ref(pmu+'#powder-brows');
    if(s['@id']===pmu+'#nanoblading'||s['@id']===pmu+'#microblading'){
      s.areaServed=services.find(t=>t.url===pmu).areaServed;
-     s.offers['@id']=s['@id']+'-oferta';
+     identifyOffer(s);
      const followUp=pmu+'#oferta-repaso';
      s.offers.addOn=s['@id']===pmu+'#nanoblading'?{
        ...type('Offer',followUp),name:'Repaso de cejas de Nohuska a las 6-8 semanas',
@@ -103,6 +124,11 @@ function enrich(nodes,url,title,description,image){
  web.isPartOf??=ref(website);
  web.publisher??=ref(business);
  if(crumbs)web.breadcrumb=ref(crumbs['@id']);
+ if(atHome||key==='cejas-granollers'){
+   web.mentions=[ref(pmu+'#service'),ref(nano)];
+   web.relatedLink=nano;
+ }
+ if(key==='resultados')web.relatedLink=pmu+'#resultado-nanoblading';
  if(!web.primaryImageOfPage&&image)web.primaryImageOfPage={...type('ImageObject',url+'#primaryimage'),contentUrl:image};
  if(key==='valentina')web.mainEntity={...type('Person',founder),name:'Valentina',url:url+'#valentina',worksFor:ref(business),jobTitle:'Fundadora de Nohuska Beauty Lab'};
  if(key==='cejas-valles-oriental'||key==='micropigmentacion-cejas-barcelona')web.relatedLink=pmu;
@@ -121,6 +147,9 @@ function enrich(nodes,url,title,description,image){
  return nodes;
 }
 
+function identifyOffer(service){
+ Object.assign(service.offers,{'@id':service['@id']+'-oferta',itemOffered:ref(service['@id']),seller:ref(business)});
+}
 function updateCount(h){
  return h.replace('class="hero-rating" href=', 'class="hero-rating" style="min-inline-size:min(100%,17.78711rem)" href=')
    .replace('5,0 · 50 reseñas en Google',reviews.score+' · '+reviews.count+' reseñas en Google')
@@ -162,8 +191,13 @@ function format(file,h){
  }
  if(extra.length)h=h.replace('</head>',extra.join('\n')+'\n</head>');
  // Los bloques de catálogo ya tienen identificadores y tarifas contrastados.
- return h.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/g,(m,open,raw,close)=>{
+ return h.replace(/(<script type="application\/ld\+json"(?: id="catalogue-services")?>)([\s\S]*?)(<\/script>)/g,(m,open,raw,close)=>{
    const j=JSON.parse(raw);
+   if(open.includes('catalogue-services')){
+     if(url!==pmu)return m;
+     j['@graph'].forEach(identifyOffer);
+     return open+'\n'+JSON.stringify(j,null,2)+'\n'+close;
+   }
    if(j['@graph']){
      enrich(j['@graph'],url,title,desc,image);
    }else if(file==='index.html'){

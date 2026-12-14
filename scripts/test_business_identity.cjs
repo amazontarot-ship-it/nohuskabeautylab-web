@@ -43,6 +43,31 @@ for(const file of files){
  }
 }
 const home=read('index.html'),business=graphs(home)[0];
+const pmu='https://nohuska.com/tratamientos/micropigmentacion-cejas-granollers.html';
+const browPage=read(new URL(pmu).pathname.slice(1)),services=graphs(browPage).filter(n=>n['@type']==='Service');
+const catalog=services.find(s=>s.url===pmu).hasOfferCatalog;
+assert.equal(business.hasOfferCatalog.itemListElement.find(c=>c.url===pmu)['@id'],catalog['@id']);
+const priced=services.filter(s=>s.offers);
+assert.deepEqual(catalog.itemListElement.map(o=>o['@id']).sort(),priced.map(s=>s.offers['@id']).sort());
+for(const s of priced){
+ assert.equal(s.offers.itemOffered['@id'],s['@id']);
+ assert.equal(s.offers.seller['@id'],business['@id']);
+ assert.equal(s.offers.url,s.url);
+}
+const results=read('resultados.html'),gallery=graphs(results).find(n=>n['@type']==='ItemList');
+const comparison=gallery.itemListElement.find(e=>e.url.endsWith('#resultado-1')).item;
+const nano=services.find(s=>s.url===pmu+'#nanoblading');
+assert.equal(comparison.about['@id'],nano['@id']);
+assert.deepEqual(comparison.image,nano.subjectOf.slice(0,2));
+assert.deepEqual(comparison.image.map(im=>new URL(im.contentUrl).pathname.split('/').pop()),['marina-rostro-antes-v3.jpg','marina-rostro-despues-v3.jpg']);
+for(const photo of nano.subjectOf){
+ const src=new URL(photo.contentUrl).pathname;
+ assert.equal(photo.about['@id'],nano['@id']);
+ assert(browPage.includes('src="'+src+'"')&&fs.existsSync(path.join(root,src)));
+ if(comparison.image.some(im=>im.contentUrl===photo.contentUrl))assert(results.includes('src="'+src.slice(1)+'"'));
+}
+assert(read('llms.txt').includes(pmu+'#resultado-nanoblading)'));
+assert(browPage.includes('data-consultation-value="opcion-nanoblading" id="resultado-nanoblading"'));
 assert.equal(business.identifier.value,'ChIJW9xVvX7HpBIRuFPY__9tyXU');
 assert(business.sameAs.some(u=>u.includes('maps.apple.com/place?place-id=IDBEF4062C5D5DD17')));
 assert(read('opina.html').includes('https://g.page/r/CbhT2P__bcl1EBM/review'));
