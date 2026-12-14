@@ -1,4 +1,5 @@
 'use strict';
+const skinProfile=require('./skin_profile.cjs');
 const lashProfile=require('./lash_profile.cjs');
 // Fuente de las fichas de búsqueda; genera HTML estático, sin peticiones del navegador.
 const home='https://nohuska.com/', business=home+'#business', website=home+'#website', founder=home+'#valentina';
@@ -14,13 +15,16 @@ const cards={
  'cejas-valles-oriental':['Microblading, nanoblading y diseño de cejas en el Vallès Oriental','En Granollers, Nohuska te ayuda a elegir entre diseño, laminado y micropigmentación de cejas. Microblading 257 € y nanoblading 277 €, sin repaso.'],
  'micropigmentacion-cejas-barcelona':['Nanoblading y microblading cerca de Barcelona | Nohuska','¿Vienes desde Barcelona? En el estudio de Granollers, nanoblading manual 277 € y microblading 257 €, sin repaso. Consulta tu caso antes de desplazarte.'],
  'cejas-granollers':['Diseño de cejas en Granollers | Depilación y laminado · Nohuska','Depilación de cejas en Granollers: mantenimiento 10 € o diseño femenino con visagismo 15 €. En Nohuska Men, mantenimiento 15 € y diseño Premium 25 €.'],
- 'limpieza-facial-coreana-granollers':['Limpieza e higiene facial coreana en Granollers | Nohuska','Higiene facial vegana en Granollers. K-Beauty Luxury Facial 50 €, Silk Skin Ritual con dermaplaning 65 € y Dermapen facial 85 €. Valoración de la piel gratuita.'],
+ 'limpieza-facial-coreana-granollers':['Limpieza facial en Granollers | Higiene coreana · Nohuska','K-Beauty Luxury Facial: higiene facial vegana con masaje facial, capilar y cervical. 50 € · 60 min aprox. Valoración de la piel gratuita en Granollers.'],
+ 'limpieza-facial-valles-oriental':['Limpieza facial en el Vallès Oriental | Nohuska Granollers','Higiene facial coreana para mujeres y hombres en Granollers: K-Beauty con masaje, 50 € en unos 60 min. Con Dermaplaning, 65 €. Consulta antes de venir.'],
+ 'limpieza-facial-coreana-que-es':[null,'¿Qué incluye la limpieza facial coreana? Conoce el ritual vegano de Nohuska, cuándo se valora la extracción y cómo elegir entre K-Beauty y Silk Skin Ritual.'],
+ 'centro-estetica-granollers':[null,'Estudio de belleza de Valentina en Granollers: diseño de cejas, micropigmentación, lifting, K-Beauty y Nohuska Men. Tratamientos y valoración gratuita.'],
  'micropigmentacion-capilar-granollers':['Micropigmentación capilar en Granollers | Nohuska','Entradas, coronilla o efecto densidad para mujer y hombre. Casos reales de micropigmentación capilar en Granollers. Desde 450 € y valoración gratuita.'],
  'micropigmentacion-capilar-barcelona':['Micropigmentación capilar cerca de Barcelona | Nohuska','Si vienes de Barcelona, consulta tu caso antes del viaje. Micropigmentación capilar en Granollers, desde 450 €. Valoración según zona y densidad.'],
  'freckles-barcelona':['Pecas semipermanentes cerca de Barcelona | Signature Freckles','Pecas semipermanentes de aspecto natural, diseñadas a mano en Granollers. Desde 190 € según la zona. Consulta tu diseño si vienes de Barcelona.'],
  'micropigmentacion-labios-barcelona':['Micropigmentación de labios cerca de Barcelona | Nohuska','Compara acabados y consulta el tono antes de venir desde Barcelona al estudio de Granollers. Lip Blush, Candy Lips, Powder Lips y neutralización.'],
  'tinte-hibrido-cejas-granollers':['Tinte híbrido de cejas en Granollers | Nohuska','Tinte híbrido de cejas con visagismo por 35 € en Granollers. Color temporal sin laminado. Consulta el tono y la intensidad con Nohuska antes de tu cita.'],
- 'nohuska-men-granollers':[null,'Cejas masculinas en Granollers: mantenimiento con depilación 15 € o diseño Premium con visagismo y depilación 25 €. Micropigmentación, bigote y cuidado facial.'],
+ 'nohuska-men-granollers':['Estética masculina en Granollers | Cejas y limpieza facial · Nohuska Men','Cejas para hombre: mantenimiento 15 €, diseño Premium 25 €. Limpieza facial masculina K-Beauty 50 € · 60 min aprox. Ritual Men Essential con diseño 72 €.'],
  'extensiones-pestanas-granollers':[null,'Extensiones de pestañas en Granollers con diseño personalizado. Pelo a pelo o volumen 55 €, Click Lash 35 € y relleno 35 €. Pide tu valoración gratuita.'],
  'nohuska-natural-brow-granollers':['Laminado de cejas en Granollers | Natural Brow™ · Nohuska','Laminado de cejas en Granollers con visagismo, diseño personalizado y depilación. Sin tinte 45 € o Natural Brow™ con tinte híbrido 55 €. Una hora aprox.'],
  'lifting-pestanas-granollers':[null,'Lifting de pestañas en Granollers con hidratación y curva a medida. Protocolo coreano: 45 € sin tinte o 55 € con tinte vegano. 1 hora aprox. Valoración gratis.'],
@@ -223,6 +227,7 @@ function enrich(nodes,url,title,description,image){
    web.relatedLink=[home+'resultados.html#natural-brow',home+'tratamientos/cejas-valles-oriental.html'];
  }
  lashProfile.enrich(url,nodes,web);
+ skinProfile.enrich(url,nodes,web);
  if(!page)nodes.push(web);
  if(url===pmu||key==='limpieza-facial-coreana-granollers'){
    const extra=url===pmu?['powder-brows','tecnica-mixta','correccion']:['dermapen','dermaplaning','rutina','programas'];
@@ -286,6 +291,7 @@ function format(file,h){
  }
  if(url===pmu)h=h.replace('fetchpriority="high" src="/assets/rediseno/img/marina-antes-despues.jpg"',
    'fetchpriority="high" width="1536" height="1024" src="/assets/rediseno/img/marina-antes-despues.jpg"');
+ h=skinProfile.copy(url,h);
  const [newTitle,newDesc]=info(file),title=newTitle||h.match(/<title>(.*?)<\/title>/)[1],desc=newDesc||meta(h,'description');
  const hero=h.match(/<img [^>]+>/i)?.[0],src=attr(hero,'src');
  const heroURL=src&&new URL(src,url).href;
@@ -308,8 +314,9 @@ function format(file,h){
  return h.replace(/(<script type="application\/ld\+json"(?: id="catalogue-services")?>)([\s\S]*?)(<\/script>)/g,(m,open,raw,close)=>{
    const j=JSON.parse(raw);
    if(open.includes('catalogue-services')){
-     if(url!==pmu)return m;
-     j['@graph'].forEach(identifyOffer);
+     if(url===pmu)j['@graph'].forEach(identifyOffer);
+     else if(slug(file)==='limpieza-facial-coreana-granollers')skinProfile.catalogue(j['@graph']);
+     else return m;
      return open+'\n'+JSON.stringify(j,null,2)+'\n'+close;
    }
    if(j['@graph']){
@@ -326,7 +333,7 @@ function format(file,h){
 function sitemap(xml){
  return xml.replace(/<url><loc>https:\/\/nohuska\.com\/([^<]*)<\/loc>(?:<lastmod>[^<]+<\/lastmod>)?<\/url>/g,(m,path)=>{
    const file=path||'index.html';
-   return info(file).length||['index.html','valentina.html'].includes(file)?'<url><loc>'+home+path+'</loc><lastmod>2026-12-14</lastmod></url>':m;
+   return info(file).length||['index.html','valentina.html','navidad-2026.html','tratamientos/guia-tratamientos-nohuska.html'].includes(file)?'<url><loc>'+home+path+'</loc><lastmod>2026-12-14</lastmod></url>':m;
  });
 }
 module.exports={format,sitemap,updateCount,info,reviews,source};

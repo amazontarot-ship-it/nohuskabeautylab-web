@@ -32,7 +32,25 @@ for(const file of files){
  const html=read(file),before=baseline(file),nodes=graphs(html);
  assert.deepEqual(nodes,graphs(before),file+': exact business, pages, images, offers and FAQ');
  const approved=execFileSync('git',['show',profile.source+':'+file],{cwd:root,encoding:'utf8'});
- assert.deepEqual(prices(nodes),prices(graphs(approved)),file+': confirmed tariffs including minimum prices');
+ const expected=prices(graphs(approved));
+ if(file==='tratamientos/limpieza-facial-coreana-granollers.html'){
+   const k=expected.find(row=>row[0]===undefined&&row[1]==='50.00');
+   assert(k,'K-Beauty price preserved');k[0]='K-Beauty Luxury Facial';
+   expected.push(['Valoración personalizada de la piel','0.00',undefined,'EUR']);
+ }
+ if(file==='tratamientos/nohuska-men-granollers.html'){
+   const names=['Limpieza facial masculina en Granollers · K-Beauty Luxury Facial','Men Essential','Men Signature','Men Total','Men Diamond'];
+   const ids=['facial','men-essential','men-signature','men-total','men-diamond'];
+   names.forEach((name,i)=>{
+     expected.push([name,[50,72,90,137,177][i].toFixed(2),undefined,'EUR']);
+     const url='https://nohuska.com/'+file+'#'+ids[i],s=nodes.find(x=>x['@id']===url);
+     assert(html.includes('id="'+ids[i]+'"')&&s.name===name);
+     assert.equal(s.offers.itemOffered['@id'],url);
+     assert.equal(s.offers.seller['@id'],'https://nohuska.com/#business');
+     assert.equal(s.offers.url,url);
+   });
+ }
+ assert.deepEqual(prices(nodes),expected,file+': confirmed tariffs including minimum prices');
  assert(!/nuodermoestetica|Nuo Dermo|Plaça de la Porxada|931\s*41\s*48\s*60/i.test(html),file);
  assert(!/openingHoursSpecification/.test(html),'No invented opening schedule');
  assert(!/\bTina\b/.test(html),file+': obsolete professional attribution');

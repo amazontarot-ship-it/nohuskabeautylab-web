@@ -369,6 +369,7 @@
     ? document.getElementById("consultation-choice") : null;
   function selectedModality() {
     if (!serviceChoice) return "";
+    if (serviceChoice.value === "limpieza-facial" && path === "/tratamientos/nohuska-men-granollers.html") return "kbeauty_men";
     if (serviceChoice.value === "lifting-pestanas") {
       var id = serviceChoice.options[serviceChoice.selectedIndex].id;
       if (id === "opcion-lifting-con-tinte") return "con_tinte_vegano";
@@ -461,6 +462,47 @@
     link.dataset.source = source;
     if (!link.dataset.ctaPosition) link.dataset.ctaPosition = "telefono-" + (index + 1);
   });
+
+  // Solo las rutas explícitas de la carta cambian los enlaces generales.
+  if (path === "/tratamientos/limpieza-facial-coreana-granollers.html") {
+    var facialLinks = Array.from(document.querySelectorAll('a[href^="https://wa.me/34624011715"], a[href^="tel:"]'))
+      .filter(function (a) { return a.dataset.fixedConsultation === undefined; })
+      .map(function (a) { return { link: a, href: a.href, code: a.dataset.service }; });
+    var facialRoutes = {
+      "facial-hombre": ["kbeauty-men", "K-Beauty Luxury Facial de Nohuska Men"],
+      "dermaplaning": ["silk-skin-ritual", "Silk Skin Ritual (K-Beauty con Dermaplaning)"],
+      "dermapen": ["dermapen", "Dermapen · Advanced Skin Ritual"],
+      "rutina": ["skin-consulting", "K-Beauty Skin Consulting"],
+      "programas": ["skin-programs", "los programas de cuidado facial"],
+      "luxury-skin-journey": ["luxury-skin-journey", "Luxury Skin Journey"],
+      "diamond-skin-journey": ["diamond-skin-journey", "Diamond Skin Journey"],
+      "valoracion-piel": ["valoracion-piel", "una valoración gratuita de mi piel"]
+    };
+    function updateFacialContact() {
+      var id = window.location.hash.slice(1);
+      var route = Object.prototype.hasOwnProperty.call(facialRoutes, id) ? facialRoutes[id] : null;
+      if (/^dermapen-(facial|cuello|escote|3|5)$/.test(id)) {
+        var row = document.getElementById(id);
+        if (row) route = [id, row.textContent.trim()];
+      }
+      facialLinks.forEach(function (item) {
+        var a = item.link;
+        a.dataset.service = route ? route[0] : item.code;
+        if (!a.dataset.contactIntent) return;
+        if (!route) { a.href = item.href; return; }
+        var appointment = a.dataset.contactIntent === "appointment";
+        var text = appointment
+          ? "Hola, me gustaría solicitar cita para " + route[1] + ". ¿Qué disponibilidad tenéis?"
+          : "Hola, me interesa " + route[1] + ". ¿Podría solicitar una valoración gratuita de mi piel?";
+        if (id === "valoracion-piel" && !appointment) text = "Hola, me gustaría solicitar una valoración gratuita de mi piel para saber qué tratamiento facial me recomendáis.";
+        var url = new URL(item.href);
+        url.searchParams.set("text", text + "\n\nReferencia: " + buildReference(route[0]));
+        a.href = url.toString();
+      });
+    }
+    window.addEventListener("hashchange", updateFacialContact);
+    updateFacialContact();
+  }
 
   // Quien entra por la tarifa de tinte o del pack no debe pedir extensiones.
   if (path === "/tratamientos/pestanas-granollers.html") {

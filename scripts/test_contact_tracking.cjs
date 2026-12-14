@@ -240,11 +240,12 @@ for (const [slug, id, modality] of [
   ["cejas","opcion-depilacion-cejas","mantenimiento_femenino"],
   ["cejas","","mantenimiento_femenino"],
   ["nohuska-men","opcion-men-diseno","mantenimiento_masculino"],
-  ["nohuska-men","opcion-men-premium","diseno_masculino_premium"]
+  ["nohuska-men","opcion-men-premium","diseno_masculino_premium"],
+  ["nohuska-men","opcion-men-facial","kbeauty_men"]
 ]) {
   const test = createPage({browSelector:true,inline:true,url:"https://nohuska.com/tratamientos/"+slug+"-granollers.html"});
   const select = test.document.getElementById("consultation-choice");
-  select.value = test.wa.dataset.service = "cejas";
+  select.value = test.wa.dataset.service = id === "opcion-men-facial" ? "limpieza-facial" : "cejas";
   select.options = [{id,dataset:id ? {} : {browMaintenance:""}}];
   select.selectedIndex = 0;
   test.wa.dataset.contactIntent = "appointment";
