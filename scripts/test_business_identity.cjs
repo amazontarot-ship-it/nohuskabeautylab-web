@@ -33,6 +33,46 @@ for(const file of files){
  assert.deepEqual(nodes,graphs(before),file+': exact business, pages, images, offers and FAQ');
  const approved=execFileSync('git',['show',profile.source+':'+file],{cwd:root,encoding:'utf8'});
  const expected=prices(graphs(approved));
+ if(/(?:micropigmentacion-capilar|freckles-|micropigmentacion-pecas|^pecas\/)/.test(file)){
+   const city=file.endsWith('-barcelona.html'), freckles=!file.includes('capilar');
+   assert(nodes.some(s=>s['@type']==='Person'&&s['@id']==='https://nohuska.com/#valentina'&&s.worksFor['@id']==='https://nohuska.com/#business'));
+   if(city){
+     const service=nodes.find(s=>s['@type']==='Service');
+     assert(service.areaServed.some(x=>x['@type']==='City'&&x.name==='Barcelona'));
+     assert(!/todas las citas se realizan|todas las citas se hacen/i.test(plain(html)),file);
+   }
+   if(freckles){
+     for(const m of html.matchAll(/<title>.*?<\/title>|<meta [^>]+>/g))assert(!/€|EUR\b/.test(m[0]),file);
+     assert(html.includes('id="informacion"'));
+   }
+   for(const id of ['reservar','valoracion'])assert(html.includes('id="'+id+'"'));
+   for(const [,value] of html.matchAll(/href="(https:\/\/wa\.me\/[^"]+)"/g)){
+     const url=new URL(value),msg=url.searchParams.get('text');
+     assert.equal(url.pathname,'/34624011715');
+     assert(freckles?/pecas|freckles/i.test(msg)&&!msg.includes('€'):/capilar/i.test(msg),file);
+     if(city)assert(msg.includes('Barcelona')&&!msg.includes('Granollers'),file);
+   }
+ }
+ if(file==='tratamientos/micropigmentacion-capilar-granollers.html'){
+   const card=source=>[...source.split('id="carta"').pop().matchAll(/<span class="name">([^<]+)<\/span>\s*<span class="amount">(Desde )?([\d.]+) €<\/span>/g)]
+     .map(([,name,from,amount])=>[name,!!from,Number(amount.replaceAll('.','')).toFixed(2)]);
+   const original=card(approved);
+   assert.equal(original.length,10);
+   assert.deepEqual(card(html),original,'Visible scalp prices and qualifiers must not change');
+   const offers=nodes.find(x=>x['@id']==='https://nohuska.com/'+file+'#service').hasOfferCatalog.itemListElement;
+   assert.equal(offers.length,original.length);
+   original.forEach(([name,minimum,amount],i)=>{
+     const o=offers[i];
+     assert.equal(o.name,name);
+     assert.equal(o.seller['@id'],'https://nohuska.com/#business');
+     assert(nodes.some(s=>s['@type']==='Service'&&s['@id']===o.itemOffered['@id']));
+     if(minimum){
+       assert.equal(o.price,undefined);
+       assert.deepEqual(o.priceSpecification,{'@type':'PriceSpecification',minPrice:amount,priceCurrency:'EUR'});
+       expected.push([undefined,undefined,amount,'EUR']);
+     }else expected.push([name,amount,undefined,'EUR']);
+   });
+ }
  if(file==='tratamientos/extensiones-pestanas-granollers.html'){
    const url='https://nohuska.com/'+file;
    const removal=nodes.find(s=>s['@id']===url+'#servicio-retirada');

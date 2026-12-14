@@ -5,6 +5,7 @@ const lashProfile=require('./lash_profile.cjs');
 const home='https://nohuska.com/', business=home+'#business', website=home+'#website', founder=home+'#valentina';
 const reviews={count:55,score:'5,0',checked:'14 de diciembre de 2026'};
 const source='6f1a81d3e9feb648ecaa034bf9e9a7b2a2bc4005';
+const signatureProfile=require('./signature_profile.cjs');
 const cards={
  'contacto':[null,'Reserva tu valoración gratuita con Nohuska Beauty Lab por WhatsApp o teléfono. Avinguda Sant Esteve, 40, Granollers. Solo con cita previa.'],
  'the-soul-of-nohuska':[null,'Descubre quién inspira el nombre de Nohuska Beauty Lab y el compromiso de Valentina con la protección animal y la belleza vegana.'],
@@ -19,9 +20,6 @@ const cards={
  'limpieza-facial-valles-oriental':['Limpieza facial en el Vallès Oriental | Nohuska Granollers','Higiene facial coreana para mujeres y hombres en Granollers: K-Beauty con masaje, 50 € en unos 60 min. Con Dermaplaning, 65 €. Consulta antes de venir.'],
  'limpieza-facial-coreana-que-es':[null,'¿Qué incluye la limpieza facial coreana? Conoce el ritual vegano de Nohuska, cuándo se valora la extracción y cómo elegir entre K-Beauty y Silk Skin Ritual.'],
  'centro-estetica-granollers':[null,'Estudio de belleza de Valentina en Granollers: diseño de cejas, micropigmentación, lifting, K-Beauty y Nohuska Men. Tratamientos y valoración gratuita.'],
- 'micropigmentacion-capilar-granollers':['Micropigmentación capilar en Granollers | Nohuska','Entradas, coronilla o efecto densidad para mujer y hombre. Casos reales de micropigmentación capilar en Granollers. Desde 450 € y valoración gratuita.'],
- 'micropigmentacion-capilar-barcelona':['Micropigmentación capilar cerca de Barcelona | Nohuska','Si vienes de Barcelona, consulta tu caso antes del viaje. Micropigmentación capilar en Granollers, desde 450 €. Valoración según zona y densidad.'],
- 'freckles-barcelona':['Pecas semipermanentes cerca de Barcelona | Signature Freckles','Pecas semipermanentes de aspecto natural, diseñadas a mano en Granollers. Desde 190 € según la zona. Consulta tu diseño si vienes de Barcelona.'],
  'micropigmentacion-labios-barcelona':['Micropigmentación de labios cerca de Barcelona | Nohuska','Compara acabados y consulta el tono antes de venir desde Barcelona al estudio de Granollers. Lip Blush, Candy Lips, Powder Lips y neutralización.'],
  'tinte-hibrido-cejas-granollers':['Tinte híbrido de cejas en Granollers | Nohuska','Tinte híbrido de cejas con visagismo por 35 € en Granollers. Color temporal sin laminado. Consulta el tono y la intensidad con Nohuska antes de tu cita.'],
  'nohuska-men-granollers':['Estética masculina en Granollers | Cejas y limpieza facial · Nohuska Men','Cejas para hombre: mantenimiento 15 €, diseño Premium 25 €. Limpieza facial masculina K-Beauty 50 € · 60 min aprox. Ritual Men Essential con diseño 72 €.'],
@@ -36,7 +34,7 @@ const cards={
  'resultados':[null,'Casos propios de nanoblading, Natural Brow™, lifting, labios, pecas y micropigmentación capilar en Granollers. Compara los resultados de Nohuska.']
 };
 const slug=file=>file.split('/').pop().replace(/\.html$/,'');
-const info=file=>file.startsWith('pecas/')?[]:cards[slug(file)]||[];
+const info=file=>signatureProfile.cards[file]||cards[slug(file)]||[];
 const ref=id=>({'@id':id});
 const type=(t,id)=>({'@type':t,'@id':id});
 const imageDir=home+'assets/rediseno/img/';
@@ -86,7 +84,7 @@ const marina=[
  nanoPhoto('marina-rostro-despues-v3.jpg','Marina después del nanoblading de cejas')
 ];
 const isPage=n=>/^(?:WebPage|CollectionPage|ContactPage|AboutPage)$/.test(n['@type']);
-function enrich(nodes,url,title,description,image){
+function enrich(nodes,url,title,description,image,html){
  const key=slug(url),page=nodes.find(isPage);
  const services=nodes.filter(n=>n['@type']==='Service'),article=nodes.find(n=>n['@type']==='Article');
  const crumbs=nodes.find(n=>n['@type']==='BreadcrumbList');
@@ -229,6 +227,7 @@ function enrich(nodes,url,title,description,image){
  }
  lashProfile.enrich(url,nodes,web,reviews);
  skinProfile.enrich(url,nodes,web);
+ signatureProfile.enrich(url,nodes,web,html);
  if(!page)nodes.push(web);
  if(url===pmu||key==='limpieza-facial-coreana-granollers'){
    const extra=url===pmu?['powder-brows','tecnica-mixta','correccion']:['dermapen','dermaplaning','rutina','programas'];
@@ -293,6 +292,7 @@ function format(file,h){
  if(url===pmu)h=h.replace('fetchpriority="high" src="/assets/rediseno/img/marina-antes-despues.jpg"',
    'fetchpriority="high" width="1536" height="1024" src="/assets/rediseno/img/marina-antes-despues.jpg"');
  h=skinProfile.copy(url,h);
+ h=signatureProfile.copy(file,h);
  const [newTitle,newDesc]=info(file),title=newTitle||h.match(/<title>(.*?)<\/title>/)[1],desc=newDesc||meta(h,'description');
  const hero=h.match(/<img [^>]+>/i)?.[0],src=attr(hero,'src');
  const heroURL=src&&new URL(src,url).href;
@@ -307,7 +307,7 @@ function format(file,h){
    return t.replace(/content="[^"]*"/,'content="'+content+'"');
  });
  const extra=Object.entries(fields).map(([k,v])=>'<meta '+(k.startsWith('og:')?'property':'name')+'="'+k+'" content="'+v+'">');
- if((url===lam||['index.html','tratamientos/micropigmentacion-cejas-granollers.html','tratamientos/micropigmentacion-cejas-barcelona.html','tratamientos/limpieza-facial-coreana-granollers.html'].includes(file))&&heroURL&&!h.includes('as="image"')){
+ if((url===lam||['tratamientos/micropigmentacion-pecas-granollers.html','index.html','tratamientos/micropigmentacion-cejas-granollers.html','tratamientos/micropigmentacion-cejas-barcelona.html','tratamientos/limpieza-facial-coreana-granollers.html'].includes(file))&&heroURL&&!h.includes('as="image"')){
    h=h.replace(/<link [^>]*as="font"[^>]*>/,m=>m+'\n<link rel="preload" as="image" href="'+src+'" fetchpriority="high">');
  }
  if(extra.length)h=h.replace('</head>',extra.join('\n')+'\n</head>');
@@ -321,12 +321,12 @@ function format(file,h){
      return open+'\n'+JSON.stringify(j,null,2)+'\n'+close;
    }
    if(j['@graph']){
-     enrich(j['@graph'],url,title,desc,image);
+     enrich(j['@graph'],url,title,desc,image,h);
    }else if(file==='index.html'){
      const {'@context':context,...entity}=j;
-     return open+JSON.stringify({'@context':context,'@graph':enrich([entity],url,title,desc,image)})+close;
+     return open+JSON.stringify({'@context':context,'@graph':enrich([entity],url,title,desc,image,h)})+close;
    }else if(isPage(j)){
-     enrich([j],url,title,desc,image);
+     enrich([j],url,title,desc,image,h);
    }else return m;
    return open+JSON.stringify(j)+close;
  });
