@@ -348,6 +348,9 @@
     document.querySelectorAll("main .results-gallery img, main #resultado img, main #resultados img").forEach(function (el) {
       watch(el, "view_results");
     });
+    if (path === "/tratamientos/freckles-barcelona.html") {
+      watch(document.querySelector("main #resultados video"), "view_results");
+    }
     if (!targets.size) return;
     catalogueObserver = new window.IntersectionObserver(function (entries, observer) {
       if (observer !== catalogueObserver || analyticsConsent !== "granted" || document.hidden) return;
@@ -585,6 +588,87 @@
     link.dataset.source = source;
     if (!link.dataset.ctaPosition) link.dataset.ctaPosition = "telefono-" + (index + 1);
   });
+
+  // Solo los contactos persistentes siguen un enlace profundo. Los precios y mensajes
+  // provienen de la tarifa ya publicada, con su referencia y sin copiar texto del hash.
+  if (/^\/tratamientos\/(freckles-barcelona|micropigmentacion(-pecas)?-granollers)\.html$/.test(path)) {
+    var barcelonaFreckles = path === "/tratamientos/freckles-barcelona.html";
+    var facialMenu = path === "/tratamientos/micropigmentacion-granollers.html";
+    var freckleObserver = null;
+    var contactFields = ["service", "freckleType", "freckleLocation", "contactIntent"];
+    var sticky = Array.from(document.querySelectorAll(".header-cta a, .mobile-bar a, a.wa-float"))
+      .filter(function (a) { return /^(tel:|https:\/\/wa\.me\/34624011715\?)/.test(a.href); })
+      .map(function (a) { return {link:a, href:a.href, original:Object.assign({}, a.dataset)}; });
+
+    function restoreFreckleContacts() {
+      sticky.forEach(function (item) {
+        if (item.link.href !== item.href) item.link.href = item.href;
+        contactFields.forEach(function (key) {
+          if (item.original[key] === undefined) delete item.link.dataset[key];
+          else item.link.dataset[key] = item.original[key];
+        });
+      });
+    }
+
+    function updateFreckleContacts() {
+      if (freckleObserver) freckleObserver.disconnect();
+      freckleObserver = null;
+      restoreFreckleContacts();
+      var id = window.location.hash.slice(1);
+      var anchor = id && document.getElementById(id);
+      if (!anchor) return;
+      var target;
+      if (!facialMenu && /^(pecas-nariz|pecas-mejillas|pecas-full-face)$/.test(id)) {
+        target = anchor;
+      } else if (facialMenu && id === "signature-freckles") {
+        target = document.querySelector('main a[data-rate-id="signature-freckles"]');
+      } else if (barcelonaFreckles || facialMenu) {
+        if (/^(pack-duo|pack-fortuna|valoracion-lunares)$/.test(id)) target = anchor;
+        if (/^(lunares|lunares-de-la-suerte|beauty-spot)$/.test(id)) {
+          target = barcelonaFreckles ? document.getElementById("beauty-spot") :
+            document.querySelector('#lunares a[data-freckle-type="lunar_suerte"]');
+        }
+      }
+      if (!target || !freckleType(target) || !/^https:\/\/wa\.me\/34624011715\?/.test(target.href)) return;
+      var template = new URL(target.href);
+      var text = template.searchParams.get("text");
+      if (!text) return;
+      sticky.forEach(function (item) {
+        var a = item.link;
+        a.dataset.service = target.dataset.service;
+        a.dataset.freckleType = freckleType(target);
+        a.dataset.freckleLocation = contactLocation(target);
+        if (item.href.startsWith("tel:")) return;
+        var appointment = item.original.contactIntent === "appointment" && id !== "valoracion-lunares";
+        a.dataset.contactIntent = appointment ? "appointment" : "valuation";
+        template.searchParams.set("text", appointment ?
+          text.replace("Quisiera una valoración gratuita.", "Quisiera pedir cita.") :
+          text.replace("Quisiera pedir cita.", "Quisiera una valoración gratuita."));
+        a.href = template.toString();
+      });
+
+      // En Barcelona pecas y lunares comparten sección, pero no párrafo. Esperar al
+      // primer encuadre del destino para no anularlo durante el salto inicial.
+      if (!window.IntersectionObserver) return;
+      var block = anchor.closest(barcelonaFreckles ? "p" : "section") || anchor;
+      var reached = false;
+      freckleObserver = new window.IntersectionObserver(function (entries, observer) {
+        if (observer !== freckleObserver) return;
+        for (var entry of entries) {
+          if (entry.isIntersecting) reached = true;
+          else if (reached) {
+            observer.disconnect();
+            freckleObserver = null;
+            restoreFreckleContacts();
+            break;
+          }
+        }
+      });
+      freckleObserver.observe(block);
+    }
+    window.addEventListener("hashchange", updateFreckleContacts);
+    updateFreckleContacts();
+  }
 
   // Solo las rutas explícitas de la carta cambian los enlaces generales.
   if (path === "/tratamientos/limpieza-facial-coreana-granollers.html") {

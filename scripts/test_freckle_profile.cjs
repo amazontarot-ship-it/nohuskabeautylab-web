@@ -193,4 +193,35 @@ for (const [rate,type] of Object.entries({'signature-freckles':'signature_freckl
   const link=one(html.get(menu).match(/<a\b[^>]+>/g).filter(t=>attr(t,'data-rate-id')===rate),'Tarifa: '+rate);
   assert.equal(attr(link,'data-freckle-type'),type,'Modalidad de carta: '+rate);
 }
+// No permitir que el asistente de reserva apunte a otra ciudad o a un precio distinto.
+for (const [file,expected] of [[local,2],[bcn,6],[menu,4]]) {
+  const page=html.get(file);
+  const items=graph(page).filter(n=>n['@type']==='Service' && n.offers?.potentialAction);
+  assert.equal(items.length,expected,file);
+  for(const item of items){
+    const target=item.offers.potentialAction.target;
+    assert(page.includes('href="'+target+'"'),file+': la oferta coincide con un mensaje visible');
+    const channel=item.availableChannel;
+    const dest=new URL(channel.serviceUrl);
+    assert.equal(dest.pathname,'/'+file);
+    anchor(file,dest.hash.slice(1));
+    assert.equal(channel.serviceLocation['@id'],file===bcn?
+      site+'tratamientos/micropigmentacion-barcelona.html#estudio-barcelona':site+'#business');
+    const text=new URL(target).searchParams.get('text');
+    assert(text.includes(file===bcn?'Barcelona ciudad':'Granollers'));
+    const amount=Number(item.offers.price ?? item.offers.priceSpecification.minPrice);
+    assert(amount ? text.includes(amount+' €') : /valoración gratuita/i.test(text));
+  }
+}
+const instructions=read('llms.txt');
+for(const [file,ids] of [[bcn,['cita-pecas','valoracion-gratuita','valoracion-lunares']],[menu,['valoracion-lunares']]]){
+  const main=html.get(file).match(/<main\b[^]*?<\/main>/)[0];
+  for(const id of ids){
+    assert(main.includes('id="'+id+'"'),file+'#'+id);
+    assert(instructions.includes(site+file+'#'+id+')'));
+  }
+}
+assert(!/freckles-barcelona\.html#(?:reservar|informacion)\)/.test(instructions));
+assert(html.get(local).includes('¿Unas pocas pecas en la nariz o también en las mejillas?</strong> En la valoración gratuita hablamos del efecto que te gusta.'));
+assert(html.get('tratamientos/micropigmentacion-barcelona.html').includes('lunares de belleza a 65 €'));
 console.log('PASS: 10 páginas, vídeos y fotos de pecas, sitemap, anclas, precios y enlaces WhatsApp de pecas y lunares.');

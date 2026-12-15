@@ -10,7 +10,8 @@ const pages=new Set([...dedicated,facial,hub,'valentina.html','resultados.html']
 const cards={
  [bcn]:['Micropigmentación de pecas en Barcelona | Nohuska','Signature Freckles en Barcelona ciudad. Pecas hiperrealistas con técnica manual Handpoke desde 190 € según zona y diseño. Valoración gratuita con Valentina.'],
  [gran]:['Micropigmentación de pecas en Granollers | Nohuska','Pecas hiperrealistas en Granollers y el Vallès Oriental. Signature Freckles con técnica manual Handpoke desde 190 € según diseño. Pide tu valoración gratuita.'],
- [facial]:['Micropigmentación en Granollers | Nohuska Beauty Lab','Pecas desde 190 € y lunar de la suerte a 65 € en Granollers. Descubre los packs de lunares, cejas y labios de Nohuska. Valoración personalizada gratuita.']
+ [hub]:['Micropigmentación en Barcelona y Granollers | Nohuska','Estudios en Barcelona ciudad y Granollers: micropigmentación capilar, pecas Handpoke desde 190 € y lunares de belleza a 65 €. Valoración gratuita.'],
+ [facial]:['Micropigmentación en Granollers | Nohuska Beauty Lab','Pecas Handpoke desde 190 € y micropigmentación de lunares en Granollers: 1 por 65 €, 2 por 110 € o 3 por 150 €. Pide tu valoración gratuita con Valentina.']
 };
 const offers={
  signature_freckles:['Signature Freckles · Pecas de autor','Desde 190 €','signature-freckles'],
@@ -79,6 +80,7 @@ function local(file,h){
    h=h.replace('>pecas en Granollers</a>.</p></details>','>pecas en Granollers</a>.'+reviews+'</p></details>')
     .replace('Si reservas en Barcelona, el diseño y la micropigmentación de pecas se realizan allí. Te facilitamos la dirección por privado.',
      'Si eliges Barcelona, tanto el diseño como la sesión se realizan en Barcelona ciudad. Te facilitamos la dirección por privado. '+related(bcn+'#valoracion-gratuita','Pide tu valoración en Barcelona')+'.')
+    .replace('<a class="btn btn--white" data-cta-position="cierre-freckles-barcelona"', '<a id="cita-pecas" class="btn btn--white" data-cta-position="cierre-freckles-barcelona"')
     .replace('<span class="label">Signature Freckles','<span class="label" id="signature-freckles">Signature Freckles')
     .replace('<p class="lead">','<p class="lead" id="pecas-hiperrealistas">')
     .replace('<figure class="photo hero-video"','<figure id="resultados" class="photo hero-video"')
@@ -92,11 +94,13 @@ function local(file,h){
     .replace('Freckle tattoo y micropigmentación: qué debes comparar','Freckle tattoo y micropigmen&shy;tación: qué debes comparar')
     .replace(/<p>Si has visto el nombre <strong>freckle tattoo[\s\S]*?<\/p>/,'<p>Si buscas un tatuaje de pecas o <em>freckle tattoo</em>, en Nohuska hacemos micropigmentación cosmética semipermanente, no tatuaje artístico convencional. La intensidad evoluciona con tu piel; no se puede prometer que el pigmento desaparezca por completo.</p>');
    h=h.replace(/<p>Para preparar tu cita en Barcelona puedes enviarnos referencias[^<]+<\/p>/,
-    '<p id="lunares-de-la-suerte">¿Prefieres un lunar de belleza? '+wa('beauty_spot','Beauty Spot · 65 €','beauty-spot','appointment')+', '+wa('pack_duo','Pack Dúo · 2 por 110 €','pack-duo','appointment')+' o '+wa('pack_fortuna','Fortuna · 3 por 150 €','pack-fortuna','appointment')+'. Solo sobre piel sana. '+wa('valoracion_lunares','Valoración gratuita de lunares en Barcelona','valoracion-lunares')+'.</p>')
+    '<p id="lunares-de-la-suerte">¿Un lunar de belleza en Barcelona? '+wa('beauty_spot','Beauty Spot · 65 €','beauty-spot','appointment')+', '+wa('pack_duo','Pack Dúo · 2 por 110 €','pack-duo','appointment')+' o '+wa('pack_fortuna','Fortuna · 3 por 150 €','pack-fortuna','appointment')+'. Solo sobre piel sana. '+wa('valoracion_lunares','Valoración gratuita de lunares en Barcelona','valoracion-lunares')+'.</p>')
     .replace('En Nohuska realizamos una micropigmentación semipermanente y explicamos su evolución antes de la cita.',
      'En Nohuska, Signature Freckles es una micropigmentación manual semipermanente. Ajustamos el tono a tu piel y evitamos las filas de puntos iguales.')
     .replace('El aspecto inicial y el resultado curado no son idénticos.',
-     'El vídeo muestra pecas recién hechas, no cicatrizadas.');
+     'El vídeo muestra pecas recién hechas, no cicatrizadas.')
+    .replace('Sí. Si ya te pintas pecas, puedes enseñar cómo te gusta llevarlas. Indica si las prefieres solo sobre el puente de la nariz o también en los pómulos. La consulta por WhatsApp no confirma la cita.',
+     'Sí. Si te pintas pecas a diario, enséñale a Valentina una foto con tu maquillaje favorito. Para un efecto sutil, compara unos puntos en la nariz con un diseño que se extienda a las mejillas. '+wa('valoracion_pecas','Pide tu valoración gratuita en Barcelona ciudad')+'. La cita queda pendiente de confirmación.');
  }else{
    h=h.replace('>micropigmentación de pecas en el estudio de Barcelona ciudad</a> con cita previa.</p></details>',
      '>micropigmentación de pecas en el estudio de Barcelona ciudad</a> con cita previa.'+reviews+'</p></details>')
@@ -117,10 +121,15 @@ function local(file,h){
  return h;
 }
 function beauty(h){
- h=h.replace('<section class="section" id="lunares"><div class="container">','<section class="section" id="lunares"><div class="container" id="lunares-de-la-suerte">')
+ h=h.replace('<strong>Lunares de la suerte</strong><span>Desde 65 €</span>',
+     '<strong>'+related(facial+'#lunares','Lunares de la suerte')+'</strong><span>65 €</span>')
+  .replace('<strong>Signature Freckles · pecas</strong>', '<strong>'+related(facial+'#signature-freckles','Signature Freckles · pecas')+'</strong>')
+  .replace('Un pequeño detalle con personalidad: un lunar diseñado a medida en tamaño, tono y ubicación.',
+     'Un lunar de belleza a tu medida. '+related(facial+'#lunares','Ver ubicación y packs de dos o tres lunares')+'.')
+  .replace('<section class="section" id="lunares"><div class="container">','<section class="section" id="lunares"><div class="container" id="lunares-de-la-suerte">')
   .replace('<span class="label">Beauty Spot</span>','<span class="label" id="beauty-spot">Beauty Spot</span>')
   .replace('Un lunar bien colocado es un clásico de la belleza. Y, según la tradición popular, cada lugar del rostro trae su propia suerte.',
-   'Un lunar de belleza sobre el labio, en la mejilla o en el pómulo. Elige el lugar por su estética o por su significado en la tradición popular.')
+   '¿Sobre el labio, en la mejilla o en el pómulo? En Granollers y Barcelona ciudad, Valentina diseña tu lunar de belleza antes de micropigmentarlo.')
   .replace('Es tradición popular, no una promesa: lo que sí te garantizamos es un lunar diseñado para favorecerte.',
    'El significado es simbólico. Solo diseñamos lunares cosméticos sobre piel sana, nunca sobre lunares naturales o lesiones.')
   .replace('Diseñamos tamaño, tono y ubicación contigo antes de empezar. Valoración gratuita.',
@@ -128,7 +137,7 @@ function beauty(h){
   .replace('Dos lunares que se equilibran entre sí.','Dos lunares. Ahorras 20 € frente a dos individuales.')
   .replace('Tres lunares repartidos para un efecto natural.','Tres lunares. Ahorras 45 € frente a tres individuales.')
   .replace('Sí. El tamaño, la tonalidad y la ubicación del Beauty Spot se personalizan según tus facciones y preferencias. Nunca se trabaja sobre lunares naturales o lesiones cutáneas.',
-   'Sí. Para tatuarte un lunar de belleza en Granollers o Barcelona, prueba antes la posición con Valentina. Un lunar cuesta 65 €, dos 110 € y tres 150 €. Nunca trabajamos sobre lunares naturales ni lesiones.');
+   'Sí. Si quieres tatuarte un lunar, prueba la posición con maquillaje y mira cómo queda al sonreír. Sobre el labio enmarca la boca; en el pómulo acompaña la mirada. Con Valentina eliges tamaño, tono e intensidad. Solo creamos puntos nuevos sobre piel sana, nunca sobre lunares naturales ni lesiones.</p><p>En Granollers, '+related(facial+'#beauty-spot','un lunar cuesta 65 €')+', '+related(facial+'#pack-duo','dos 110 €')+' y '+related(facial+'#pack-fortuna','tres 150 €')+'. Mismos precios en '+related(bcn+'#beauty-spot','Barcelona ciudad')+'.');
  for(const [type,price,anchor] of [['lunar_suerte','65 €'],['pack_duo','110 €','pack-duo'],['pack_fortuna','150 €','pack-fortuna']]){
    const label='<span class="pack-price">'+price+'</span>';
    h=h.replace(label,'<span class="pack-price">'+direct(facial,type,price,anchor,'appointment')+'</span>');
@@ -144,7 +153,7 @@ function connect(file,h){
  if(file===hub)return h
   .replace('En ambos, Valentina realiza micropigmentación capilar y de pecas.', 'En ambos, Valentina realiza micropigmentación capilar, pecas y '+related(bcn+'#beauty-spot','lunares de belleza')+'.')
   .replace('Zona y distribución antes de cerrar el presupuesto; no se aplica el mismo diseño a todas las personas.', 'Diseño Handpoke a medida. '+related(bcn+'#precios','Ver zonas y pedir valoración en Barcelona')+'.')
-  .replace('Puedes reservar ambos tratamientos también en nuestro estudio de Granollers.', 'También puedes elegir un '+related(bcn+'#beauty-spot','lunar de la suerte')+'. Los tres servicios están disponibles también en Granollers.');
+  .replace('Puedes reservar ambos tratamientos también en nuestro estudio de Granollers.', 'También puedes reservar un '+related(bcn+'#beauty-spot','lunar de belleza en Barcelona')+' (65 €), el '+related(bcn+'#pack-duo','Pack Dúo de dos lunares')+' (110 €) o '+related(bcn+'#pack-fortuna','Fortuna de tres')+' (150 €). Los tres servicios están disponibles también en '+related(facial+'#lunares','Granollers')+'.');
  if(file==='valentina.html')return h.replace('pecas hiperrealistas</a>. Te damos la dirección por privado.',
     'pecas hiperrealistas</a>, además de '+related(bcn+'#beauty-spot','lunares de belleza')+'. Te damos la dirección por privado.');
  if(file==='resultados.html')return h.replace('<strong>Signature Freckles</strong><span>Rostro</span>',
@@ -159,11 +168,16 @@ function connect(file,h){
    .replace(/<p class="lead">.*?<\/p>/,
     '<p class="lead">¿Viajas para hacerte pecas? Valentina realiza Signature Freckles con técnica manual Handpoke en Barcelona ciudad y Granollers. Desde 190 € según zona y diseño. Consulta gratuita antes del viaje.</p>');
  if(file===guide)h=h.replace('No se debe asumir. La valoración sirve para identificar zonas que no conviene pigmentar; ante dudas o cambios cutáneos se recomienda valoración sanitaria previa.',
-   'No trabajamos sobre lunares naturales ni lesiones. Un '+related(facial+'#lunares','lunar de belleza o Beauty Spot')+' es un punto cosmético nuevo sobre piel sana. Puedes elegirlo en '+related(bcn+'#beauty-spot','Barcelona')+' o Granollers.')
-  .replace('Prueba primero con maquillaje.','¿Quieres tener pecas sin pintarlas cada día? Prueba el diseño con maquillaje.');
- if(file===makeup)h=h.replace('No pigmentes sobre lunares, lesiones o manchas sin una valoración adecuada.', 'En Nohuska no pigmentamos lunares naturales ni lesiones de la piel.')
+   'No trabajamos sobre lunares naturales ni lesiones. Un '+related(facial+'#lunares','lunar de belleza o Beauty Spot')+' es un punto cosmético nuevo sobre piel sana. Puedes elegirlo en '+related(bcn+'#beauty-spot','Barcelona')+' o Granollers por 65 €. Si quieres hacerte dos o tres, consulta los '+related(facial+'#lunares','packs Dúo y Fortuna')+'.')
+  .replace('Prueba primero con maquillaje.','¿Quieres tener pecas sin pintarlas cada día? Prueba el diseño con maquillaje.')
+  .replace('Si quieres pecas sin dibujarlas cada mañana, la micropigmentación ofrece un efecto semipermanente. No consiste en estampar puntos iguales: el diseño natural combina tamaños, espacios, intensidades y un tono pensado para cómo puede asentarse en tu piel.',
+    'Para un efecto de piel besada por el sol, Valentina dibuja las pecas contigo antes de trabajar a mano con técnica Handpoke. Signature Freckles parte de 190 € según zona y diseño. Pide tu valoración gratuita en '+related(bcn+'#valoracion-gratuita','Barcelona ciudad')+' o '+related(gran+'#valoracion-gratuita','Granollers')+'.')
+ if(file===makeup)h=h.replace('y en el de Granollers. Puedes enviarle el maquillaje que te gusta como referencia para una valoración personalizada.',
+      'y en '+related(gran+'#valoracion-gratuita','Granollers')+'. Signature Freckles desde 190 € según zona y diseño. '+direct(makeup,'valoracion_pecas','Pide una valoración gratuita')+' y cuéntanos qué efecto te gusta.')
+   .replace('No pigmentes sobre lunares, lesiones o manchas sin una valoración adecuada.', 'En Nohuska no pigmentamos lunares naturales ni lesiones de la piel.')
    .replace('<h2>¿Maquillaje o micropigmentación de pecas?', '<h2>¿Maquillaje o micropigmen&shy;tación de pecas?');
- if(file===care)h=h.replace('<h2>¿Cuánto duran las pecas micropigmentadas?', '<h2>¿Cuánto duran las pecas micropigmen&shy;tadas?');
+ if(file===care)h=h.replace('Sí. Acordamos zonas y densidad y adaptamos tamaños, tono y patrón a tus facciones.',
+    'Sí. Prueba primero unos puntos sobre el puente de la nariz y después prolonga el dibujo hacia las mejillas. '+direct(care,'valoracion_pecas','Consulta el diseño con Valentina')+' antes de decidir.').replace('<h2>¿Cuánto duran las pecas micropigmentadas?', '<h2>¿Cuánto duran las pecas micropigmen&shy;tadas?');
  return h;
 }
 const ref=id=>({'@id':id}), owner=ref(base+'#business'),artist=ref(base+'#valentina');
@@ -177,7 +191,8 @@ function tariff(file,key,entity,action){
    offer.description='Desde 190 € según zona y diseño. Valoración gratuita antes de confirmar el presupuesto.';
  }else offer.price=value;
  offer.potentialAction={'@type':'CommunicateAction',name:action==='appointment'?'Pedir cita: '+name:'Consultar: '+name,
-  target:destination(file,key,action,key.replaceAll('_','-')),recipient:owner};
+  target:destination(file,key,action,key==='signature_freckles'?'freckles-'+city(file):
+      key==='lunar_suerte' && file===bcn?'beauty-spot':key.replaceAll('_','-')),recipient:owner};
  return offer;
 }
 function services(file,graph){
@@ -187,14 +202,17 @@ function services(file,graph){
    primary.description='Signature Freckles de Valentina en '+(file===bcn?'Barcelona ciudad':'Granollers')+': micropigmentación semipermanente con técnica manual Handpoke. Desde 190 € según la zona y el diseño.';
    add('signature_freckles',primary,'appointment');
  }
+ const location=primary.availableChannel.serviceLocation;
+ if(file===facial)primary.serviceType.push('Micropigmentación de lunares de belleza');
  const codes=file===gran?['valoracion_pecas']:file===facial?['lunar_suerte','pack_duo','pack_fortuna','valoracion_lunares']:
     ['valoracion_pecas','lunar_suerte','pack_duo','pack_fortuna','valoracion_lunares'];
  for(const key of codes){
    const [name,price,slug]=offers[key],free=price==='Gratis',type=key==='valoracion_pecas'?'Signature Freckles':'Lunar de belleza · Beauty Spot';
    const node={'@type':'Service','@id':url+'#servicio-'+slug,url:url+'#'+slug,name,serviceType:free?name:type,
       provider:[owner,artist],areaServed:file===bcn?[places[0]]:[places[1]],
-      isRelatedTo:ref(primary['@id'])};
-   if(!free)node.description='Diseño cosmético personalizado sobre piel sana. No se trabaja sobre lunares naturales ni lesiones.';
+      availableChannel:{'@type':'ServiceChannel',serviceUrl:url+'#'+slug,serviceLocation:ref(location['@id'])},
+      isRelatedTo:ref(key==='valoracion_pecas'||key==='lunar_suerte'?primary['@id']:url+'#servicio-beauty-spot')};
+   if(!free)node.description=name+' en '+(file===bcn?'Barcelona ciudad':'Granollers')+': '+price+'. Diseño cosmético a medida sobre piel sana, nunca sobre lunares naturales ni lesiones.';
    if(key==='lunar_suerte')node.alternateName=['Lunar de belleza','Beauty Spot','Beauty mark'];
    add(key,node,free?'valuation':'appointment');graph.push(node);
  }
@@ -206,7 +224,7 @@ function services(file,graph){
 const plain=s=>s.replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/&nbsp;/g,' ').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/\s+/g,' ').replace(/\s+([.,;:!?])/g,'$1').replace(/&shy;/g,'').trim();
 function format(file,h){
  if(!pages.has(file))return h;
- h=contacts(file,h).replace(/<main\b[\s\S]*?<\/main>/,body=>connect(file,body)).replaceAll(/nohuska-conversiones\.js\?v=[\w-]+/g,'nohuska-conversiones.js?v=20261215-freckles');
+ h=contacts(file,h).replace(/<main\b[\s\S]*?<\/main>/,body=>connect(file,body)).replaceAll(/nohuska-conversiones\.js\?v=[\w-]+/g,'nohuska-conversiones.js?v=20261215-freckles'+([bcn,gran,facial].includes(file)?'-2':''));
  const qa=[...h.matchAll(/<details[^>]*>\s*<summary[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)].map(([,q,a])=>[plain(q),plain(a)]);
  return h.replace(/(<script\b[^>]*type="application\/ld\+json"[^>]*>)([\s\S]*?)(<\/script>)/g,(m,open,body,close)=>{
    const data=JSON.parse(body),graph=data['@graph']||[data],faq=graph.find(x=>x['@type']==='FAQPage');
@@ -215,6 +233,21 @@ function format(file,h){
      if(visible)question.acceptedAnswer.text=visible[1];
    }
    if([bcn,gran,facial].includes(file))services(file,graph);
+   if(file===hub){
+     const service=graph.find(n=>n['@type']==='Service');
+     for(const [pathToPage,place] of [[bcn,base+hub+'#estudio-barcelona'],[facial,owner['@id']]]){
+       service.availableChannel.push({'@type':'ServiceChannel',serviceLocation:ref(place),serviceUrl:base+pathToPage+'#valoracion-lunares'});
+       service.isRelatedTo.push(ref(base+pathToPage+'#servicio-beauty-spot'));
+     }
+   }
+   if(file===bcn){
+     const preview=graph.find(n=>n['@type']==='WebPage')?.primaryImageOfPage;
+     if(preview?.creator?.['@id']===artist['@id'] && preview.contentUrl===base+'assets/rediseno/img/caso-micropigmentacion-pecas-nohuska-20261021.jpg'){
+       preview.creditText='Nohuska Beauty Lab';
+       preview.width=736;
+       preview.height=981;
+     }
+   }
    require('./freckle_media.cjs').enrich(file,graph,h);
    return open+JSON.stringify(data)+close;
  });
@@ -225,9 +258,13 @@ function sitemap(xml){
  return require('./freckle_media.cjs').sitemap(dated);
 }
 function text(s){
- return s.replace('para pecas y micropigmentación capilar.', 'para pecas, lunares cosméticos y micropigmentación capilar.')
+ return s.replace('Valentina realiza micropigmentación capilar y pecas hiperrealistas en ambos estudios con cita previa.', 'Valentina realiza micropigmentación capilar, pecas hiperrealistas y lunares de belleza en ambos estudios con cita previa.')
+ .replace('/freckles-barcelona.html#reservar)', '/freckles-barcelona.html#cita-pecas)')
+ .replace('/freckles-barcelona.html#informacion)', '/freckles-barcelona.html#valoracion-gratuita)')
+ .replace('para pecas y micropigmentación capilar.', 'para pecas, lunares cosméticos y micropigmentación capilar.')
  .replace('Para pecas y micropigmentación capilar puedes', 'Para pecas, lunares cosméticos y micropigmentación capilar puedes')
  .replace(/^- \[Micropigmentación de pecas \(freckles\)\].*$/m,line=>line+'\n- Signature Freckles: micropigmentación semipermanente de pecas con técnica manual Handpoke, desde 190 € según zona y diseño. Full Face requiere presupuesto personalizado. [Valoración gratuita en Granollers]('+base+gran+'#valoracion-gratuita) · [Valoración en Barcelona ciudad]('+base+bcn+'#valoracion-gratuita).')
- .replace(/^- \[Micropigmentación de pecas en Barcelona ciudad\].*$/m,line=>line+'\n- Lunar de la suerte (Beauty Spot): 65 € por un lunar cosmético nuevo en piel sana. Pack Dúo (2): 110 €. Pack Fortuna (3): 150 €. [Granollers]('+base+facial+'#lunares) · [Barcelona ciudad]('+base+bcn+'#beauty-spot). Valoración gratuita; dirección de Barcelona por privado.');
+ .replace(/^- \[Micropigmentación de pecas en Barcelona ciudad\].*$/m,line=>line+'\n- Lunar de la suerte (Beauty Spot): 65 € por un lunar cosmético nuevo en piel sana. Pack Dúo (2): 110 €. Pack Fortuna (3): 150 €. [Granollers]('+base+facial+'#lunares) · [Barcelona ciudad]('+base+bcn+'#beauty-spot). Valoración gratuita; dirección de Barcelona por privado.')
+ .replace(/^- Lunar de la suerte \(Beauty Spot\):.*$/m,line=>line+'\n- Pedir valoración gratuita de lunares: [Barcelona ciudad]('+base+bcn+'#valoracion-lunares) · [Granollers]('+base+facial+'#valoracion-lunares). Los importes de los packs corresponden a dos o tres lunares, no al tratamiento de pecas.');
 }
 module.exports={format,sitemap,text,cards,pages};

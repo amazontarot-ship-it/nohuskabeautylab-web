@@ -62,6 +62,8 @@ function createPage(options = {}) {
     };
   };
   const location = new URL(options.url || "https://nohuska.com/tratamientos/lifting-pestanas-granollers.html");
+  const fixture = options.fixture?.(Element,location);
+  const listeners = {};
   const document = {
     head: new Element("head"),
     body: new Element("body"),
@@ -69,8 +71,12 @@ function createPage(options = {}) {
     cookie: "",
     createElement(tag) { return new Element(tag); },
     getElementById(id) { return elements.find(element => element.id === id && !element.removed) || null; },
-    querySelector() { return { name: "heading" }; },
+    querySelector(selector) { return fixture ? fixture.query(selector) : { name: "heading" }; },
     querySelectorAll(selector) {
+      if (fixture && selector === ".header-cta a, .mobile-bar a, a.wa-float") return fixture.sticky;
+      if (fixture && selector.includes('a[href^="https://wa.me/')) return fixture.wa;
+      if (fixture && selector.includes('a[href^="tel:')) return fixture.tel;
+      if (fixture && selector.includes(".results-gallery")) return [];
       if (selector.includes("main .amount")) return [{textContent:"277 €",querySelector:()=>null}];
       if (selector.includes(".results-gallery")) return [{name:"result"}];
       if (selector === "[data-cookie-open]") return [inlineSettings];
@@ -82,7 +88,7 @@ function createPage(options = {}) {
     }
   };
   const window = {
-    addEventListener() {},
+    addEventListener(type,fn) { (listeners[type] ||= []).push(fn); },
     IntersectionObserver: options.observer,
     location,
     localStorage: storage({ nohuska_analytics_consent: options.consent, "nohuska-consent": options.prototypeConsent }, options.blockLocal),
@@ -93,6 +99,8 @@ function createPage(options = {}) {
   run();
   return {
     window, document, wa, phone, booksy, maps, run,
+    fixture,
+    hash(id) { location.hash=id; (listeners.hashchange || []).forEach(fn=>fn()); },
     events: () => (window.dataLayer || []).filter(entry => entry[0] === "event"),
     choose(value) {
       const banner = document.getElementById("nohuska-cookie-banner");
@@ -414,6 +422,131 @@ const frecklesQA = createPage({url:faceMenu+"?utm_source=internal-test&utm_mediu
 frecklesQA.wa.click();
 assert.match(new URL(frecklesQA.wa.href).searchParams.get("text"),/WEB-PACK-DUO-BARCELONA-INTERNAL-TEST-QA-WHATSAPP-QA-20261022$/);
 assert.ok(frecklesQA.events().every(e=>e[2].test_event && e[2].debug_mode && e[2].freckle_type==="pack_duo"));
+
+// Reconstruir los contactos de las fichas publicables: no inventar textos, referencias ni tarifas.
+function freckleFixture(Element,loc) {
+  const h=fs.readFileSync(path.join(__dirname,"..",loc.pathname),"utf8");
+  const attr=(t,n)=>t.match(new RegExp('\\s'+n+'="([^"]*)"'))?.[1];
+  const sticky=[], wa=[], tel=[], blocks=new Map();
+  const bar=h.indexOf('class="mobile-bar"'), main=h.indexOf("<main");
+  for (const match of h.matchAll(/<([a-z][\w-]*)\b[^>]*>/gi)) {
+    const [tag,name]=match, id=attr(tag,"id"), href=attr(tag,"href");
+    if (!id && !(name==="a" && /^(tel:|https:\/\/wa.me\/34624011715\?)/.test(href))) continue;
+    const el=new Element(name,href);
+    el.id=id;
+    for (const [,key,value] of tag.matchAll(/ data-([\w-]+)="([^"]*)"/g)) {
+      el.dataset[key.replace(/-([a-z])/g,(_,k)=>k.toUpperCase())]=value;
+    }
+    el.closest=selector=>{
+      const start=h.lastIndexOf("<"+selector,match.index);
+      if (start<0)return null;
+      if (!blocks.has(start))blocks.set(start,{tagName:selector});
+      return blocks.get(start);
+    };
+    if (href?.startsWith("tel:"))tel.push(el);
+    else if (href?.startsWith("https://wa.me/34624011715?"))wa.push(el);
+    else continue;
+    if (match.index<main || (bar>0 && match.index>bar) || attr(tag,"class")==="wa-float")sticky.push(el);
+  }
+  const query=selector=>{
+    if (selector==="main #resultados video")return /<figure[^>]* id="resultados"[^>]*>\s*<video\b/.test(h) ? {name:"video"} : null;
+    if (selector==='main a[data-rate-id="signature-freckles"]')return wa.find(a=>a.dataset.rateId==="signature-freckles");
+    if (selector==='#lunares a[data-freckle-type="lunar_suerte"]')return wa.find(a=>a.dataset.freckleType==="lunar_suerte");
+    return {name:"heading"};
+  };
+  return {sticky,wa,tel,query};
+}
+const granFreckles="https://nohuska.com/tratamientos/micropigmentacion-pecas-granollers.html";
+const paramsOf=a=>new URL(a.href).searchParams.get("text");
+const contactSnapshot=links=>links.map(a=>[a.href,{...a.dataset}]);
+const zonesFreckles=[["pecas-nariz","pecas_nariz",/nariz/i],["pecas-mejillas","pecas_mejillas",/nariz y mejillas/i],
+  ["pecas-full-face","pecas_full_face",/Full Face/i]];
+for (const url of [frecklesUrl,faceMenu,granFreckles]) {
+  const isCity=url===frecklesUrl, city=isCity?"barcelona":"granollers";
+  const single=isCity?"beauty_spot":"lunar_suerte";
+  const targets=[
+    ...(url===faceMenu?[["signature-freckles","signature_freckles",/Signature Freckles/i]]:zonesFreckles),
+    ...(url===granFreckles?[]:[
+      ["beauty-spot",single,/Lunar de la suerte/i],["lunares-de-la-suerte",single,/Beauty Spot/i],
+      ["pack-duo","pack_duo",/Pack Dúo/i],["pack-fortuna","pack_fortuna",/Pack Fortuna/i],
+      ["valoracion-lunares","valoracion_lunares",/Valoración gratuita de lunares/i]
+    ])
+  ];
+  if(url===faceMenu)targets.push(["lunares",single,/Lunar de la suerte/i]);
+  const options={fixture:freckleFixture,url,inline:true,referrer:"https://chatgpt.com/"};
+  const page=createPage(options);
+  const {sticky,wa,tel}=page.fixture;
+  const fixed=[...wa,...tel].filter(a=>!sticky.includes(a));
+  const baseline=contactSnapshot(sticky), untouched=contactSnapshot(fixed);
+  assert.equal(sticky.length,6,url);
+  page.choose("denied");
+  page.hash(targets[0][0]);
+  sticky.forEach(a=>a.click());
+  assert.equal(page.events().length,0);
+  assert.equal(page.window.sessionStorage.writes,0);
+  page.reopen(); page.choose("granted");
+  for (const [hash,type,technique] of targets) {
+    page.hash(hash);
+    const initial=createPage({...options,url:url+"#"+hash});
+    assert.deepEqual(contactSnapshot(sticky),contactSnapshot(initial.fixture.sticky),url+"#"+hash);
+    assert.deepEqual(contactSnapshot(fixed),untouched);
+    const price={pack_duo:110,pack_fortuna:150,lunar_suerte:65,beauty_spot:65,valoracion_lunares:0}[type]??190;
+    for(const [index,a] of sticky.entries()) {
+      const call=baseline[index][0].startsWith("tel:");
+      const booking=!call && baseline[index][1].contactIntent==="appointment" && type!=="valoracion_lunares";
+      if(call)assert.equal(a.href,"tel:+34624011715");
+      else {
+        const message=paramsOf(a);
+        assert.equal(new URL(a.href).pathname,"/34624011715");
+        assert.match(message,technique);
+        assert.match(message,isCity?/Barcelona ciudad/:/Granollers/);
+        assert.match(message,booking?/Quisiera pedir cita/i:/valoración gratuita/i);
+        assert.deepEqual([...message.matchAll(/(\d+) €/g)].map(m=>Number(m[1])),price?[price]:[]);
+        if(price===190)assert.match(message,/desde 190 €/i);
+        assert.equal(message.split("Referencia: ").length,2);
+        assert(message.endsWith("WEB-"+a.dataset.service.toUpperCase()+"-"+city.toUpperCase()+"-CHATGPT"));
+      }
+      const count=page.events().length;
+      a.click();
+      const events=Array.from(page.events().slice(count));
+      assert.deepEqual(events.map(e=>e[1]),call?["click_call"]:booking?["click_whatsapp","booking_start"]:["click_whatsapp"]);
+      assert(events.every(e=>e[2].freckle_type===type && e[2].location===city && e[2].source==="chatgpt"));
+      assert.doesNotMatch(JSON.stringify(events),/Referencia:|disponibilidad|wa\.me/);
+    }
+  }
+  for(const hash of ["precios","blush","unknown-private-value",""]) {
+    page.hash(hash);
+    assert.deepEqual(contactSnapshot(sticky),baseline);
+  }
+  page.hash("pack-duo"); page.reopen(); page.choose("denied");
+  const count=page.events().length;
+  sticky.forEach(a=>a.click());
+  assert.equal(page.events().length,count);
+}
+// Restauración al salir de la sección. Un callback de la navegación anterior no invalida el nuevo.
+const contextual=createPage({url:frecklesUrl,fixture:freckleFixture,observer:TestObserver,consent:"denied"});
+const plainSticky=contactSnapshot(contextual.fixture.sticky);
+contextual.hash("pecas-nariz");
+const previousRoute=observer;
+contextual.hash("pack-duo");
+const currentRoute=observer, block=[...currentRoute.elements][0];
+assert.equal(block.tagName,"p");
+const visible=(obs,value)=>obs.callback([{target:block,isIntersecting:value}],obs);
+visible(currentRoute,false); visible(currentRoute,true); visible(previousRoute,false);
+assert.equal(contextual.fixture.sticky[0].dataset.freckleType,"pack_duo");
+visible(currentRoute,false);
+assert.deepEqual(contactSnapshot(contextual.fixture.sticky),plainSticky);
+assert.equal(contextual.events().length,0);
+const contextualVideo=createPage({url:frecklesUrl,fixture:freckleFixture,observer:TestObserver,inline:true});
+contextualVideo.choose("granted");
+const watchVideo=observer;
+assert([...watchVideo.elements].some(e=>e.name==="video"));
+watchVideo.show(0.1);
+assert.equal(contextualVideo.events().length,0);
+watchVideo.show(1); watchVideo.show(1);
+assert.equal(contextualVideo.events().filter(e=>e[1]==="view_results").length,1);
+contextualVideo.reopen(); contextualVideo.choose("denied");
+assert.equal(watchVideo.elements.size,0);
 
 const extensionsUrl = "https://nohuska.com/tratamientos/extensiones-pestanas-granollers.html";
 const extensionOptions = [
