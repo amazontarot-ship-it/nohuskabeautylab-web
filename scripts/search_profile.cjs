@@ -27,9 +27,9 @@ const cards={
  'lifting-o-extensiones-pestanas':[null,'¿Curvatura sin fibras o más longitud? Compara lifting coreano, Click Lash y extensiones pelo a pelo o de volumen en Granollers. Valoración gratuita.'],
  'extensiones-pestanas-granollers':[null,'Extensiones de pestañas en Granollers con Valentina. Pelo a pelo o volumen: 55 € en 90 min. Click Lash: 35 € en 30 min. Relleno: 35 €. Valoración gratuita.'],
  'nohuska-natural-brow-granollers':['Laminado de cejas en Granollers | Natural Brow™ · Nohuska','Laminado de cejas en Granollers con visagismo, diseño y depilación. Compara resultados reales sin tinte (45 €) y con tinte híbrido Natural Brow™ (55 €).'],
- 'lifting-pestanas-granollers':[null,'Lifting de pestañas en Granollers con hidratación y curva a medida. Protocolo coreano: 45 € sin tinte o 55 € con tinte vegano. 1 hora aprox. Valoración gratis.'],
+ 'lifting-pestanas-granollers':[null,'Lifting de pestañas en Granollers: coreano sin tinte 45 € o con tinte vegano 55 €. Curva a medida e hidratación en ambos. 1 h aprox. Reserva por WhatsApp.'],
  'nohuska-korean-gaze-granollers':['Korean Gaze™ en Granollers | Natural Brow™ y lifting coreano','Korean Gaze™ combina Natural Brow™ y lifting coreano de pestañas con tinte vegano. Una cita de 90 minutos aprox. en Nohuska, Granollers. Pack: 85 €.'],
- 'pestanas-granollers':[null,'Pestañas en Granollers: extensiones pelo a pelo o volumen 55 €, Click Lash 35 €, tinte 10 €, lifting coreano 45 € o 55 € con tinte y Korean Gaze™ 85 €.'],
+ 'pestanas-granollers':[null,'Pestañas en Granollers: extensiones pelo a pelo o volumen 55 €, Click Lash 35 €, tinte 10 €, lifting coreano sin tinte 45 € o con tinte 55 € y Korean Gaze™ 85 €.'],
  'pestanas-valles-oriental':[null,'Lifting coreano para el Vallès Oriental en Granollers: 45 € sin tinte o 55 € con tinte vegano, una hora aprox. También tinte, extensiones y Korean Gaze™.'],
  'pestanas-barcelona':[null,'Pestañas en Granollers, provincia de Barcelona. Lifting coreano con o sin tinte, Korean Gaze™, tinte en varios tonos y extensiones. Consulta antes de venir.'],
  'resultados':[null,'Casos propios de nanoblading, Natural Brow™, lifting, labios, pecas y micropigmentación capilar en Granollers. Compara los resultados de Nohuska.']
@@ -358,6 +358,7 @@ function format(file,h){
 function sitemap(xml){
  const dated=xml.replace(/<url><loc>https:\/\/nohuska\.com\/([^<]*)<\/loc>(?:<lastmod>[^<]+<\/lastmod>)?<\/url>/g,(m,path)=>{
    const file=path||'index.html';
+   if(lashProfile.updatedPages.has(file))return '<url><loc>'+home+path+'</loc><lastmod>'+lashProfile.updated+'</lastmod></url>';
    if(browProfile.pages.has(file))return '<url><loc>'+home+path+'</loc><lastmod>'+browProfile.updated+'</lastmod></url>';
    return info(file).length||['index.html','valentina.html','navidad-2026.html','tratamientos/guia-tratamientos-nohuska.html'].includes(file)?'<url><loc>'+home+path+'</loc><lastmod>2026-12-14</lastmod></url>':m;
  });

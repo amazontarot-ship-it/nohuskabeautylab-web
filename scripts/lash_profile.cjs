@@ -10,17 +10,29 @@ const lashResult=base+'resultados.html#resultado-6',reviews=base+'#opiniones';
 const classic=ext+'#pelo-a-pelo',volume=ext+'#volumen',click=ext+'#click-lash',refill=ext+'#relleno';
 const ref=id=>({'@id':id}),ca=name=>({'@language':'ca','@value':name});
 const link=(url,copy)=>'<a href="'+url.slice(base.length-1)+'">'+copy+'</a>';
+const updated='2026-12-15';
+const poster=base+'assets/rediseno/img/pestanas-lifting-poster.jpg';
+const opinion='https://share.google/avmiWneWwmrhqdJWC';
+const maps='https://www.google.com/maps/place/Nohuska+Beauty+Lab/@41.6034399,2.2902363,17z/data=!3m1!4b1!4m6!3m5!1s0x12a4c77ebd55dc5b:0x75c96dffffd853b8!8m2!3d41.6034399!4d2.2902363!16s%2Fg%2F11zyp2xncd';
+const modes=[
+ {id:'lifting-sin-tinte',name:'Lifting coreano sin tinte',price:'45 €'},
+ {id:'lifting-con-tinte',name:'Lifting coreano con tinte vegano',price:'55 €'}
+];
+function appointment({id,name,price}){
+ const attrs=require('./rate_contacts.cjs').contact('pestanas',id,name,price,'faq');
+ return '<a '+attrs+' target="_blank" rel="noopener noreferrer">'+name+' · '+price+'</a>';
+}
 const packQuestion='¿Qué es Nohuska Korean Gaze?';
 const timeQuestion='¿Cuánto tiempo reservo y cuánto cuesta?';
 const newQuestion='¿Puedo elegir solo el tinte de pestañas?';
 const answers={
  [lift]:{
-  '¿Qué incluye el lifting coreano de pestañas en Nohuska?':'Valentina estudia la longitud, la dirección y el estado de tus pestañas antes de elegir la curva contigo. Las hidratamos durante todo el tratamiento, con o sin tinte. En Nohuska, Lash Lift y lifting de pestañas se refieren al mismo protocolo coreano.',
+  '¿Qué incluye el lifting coreano de pestañas en Nohuska?':'Valentina estudia la longitud, la dirección y el estado de tus pestañas antes de elegir la curva contigo. Las hidratamos durante todo el tratamiento, con o sin tinte. En Nohuska, Lash Lift y lifting de pestañas se refieren al mismo protocolo coreano. Puedes ver un '+link(result,'resultado real de lifting con tinte')+' y leer la <a href="'+opinion+'">reseña de Alba Castelló sobre su lifting con tinte en Google</a>.',
   '¿Qué diferencia hay entre lifting y extensiones de pestañas?':'Si tus pestañas son rectas o crecen hacia abajo y quieres abrir la mirada sin añadir fibras, el lifting realza su curva natural. Con pestañas cortas o finas, valoramos qué elevación es posible sin forzar el rizo. Si buscas más longitud o volumen, compara el '+link(base+'guias/lifting-o-extensiones-pestanas.html','lifting y las extensiones')+'.',
   '¿Qué desventajas tiene el lifting de pestañas?':'No añade longitud ni densidad. La hidratación forma parte del protocolo, pero no evita todos los riesgos. Si notas las pestañas debilitadas, llevas extensiones o acabas de hacerte otro lifting, cuéntanoslo antes de reservar. Valoramos tu pestaña natural y, si conviene, aplazamos la cita.',
   [packQuestion]:'Es el '+link(gaze,'tratamiento de mirada de Nohuska')+': Natural Brow™ para las cejas y lifting coreano con tinte vegano para las pestañas. El pack cuesta 85 € (110 € por separado) y la cita dura unos 90 minutos.',
-  '¿Cuánto cuesta el lifting de pestañas con tinte?':'En Granollers, el lifting coreano con tinte vegano cuesta 55 € y sin tinte, 45 €. Si tus puntas son claras, puedes elegir entre varios tonos para definirlas. Si solo buscas color, el '+link(dye,'tinte de pestañas sin lifting')+' cuesta 10 €.',
-  '¿Dónde se realiza el lifting de pestañas?':'En Nohuska Beauty Lab, Avinguda Sant Esteve, 40, 08402 Granollers, con cita previa. Si vienes del '+link(local,'Vallès Oriental')+' o de '+link(bcn,'Barcelona')+', pide tu valoración gratuita antes de desplazarte.'
+  '¿Cuánto cuesta el lifting de pestañas con tinte?':'En Nohuska Beauty Lab, Granollers, el lifting coreano sin tinte cuesta 45 €. El lifting coreano con tinte vegano cuesta 55 € en total. Ambas citas duran aproximadamente 1 hora e incluyen hidratación. Pide cita por WhatsApp: '+appointment(modes[0])+' o '+appointment(modes[1])+'. Si solo buscas color, el '+link(dye,'tinte de pestañas sin lifting')+' cuesta 10 €.',
+  '¿Dónde se realiza el lifting de pestañas?':rating=>'En Nohuska Beauty Lab, Avinguda Sant Esteve, 40, 08402 Granollers, con cita previa. Si vienes del '+link(local,'Vallès Oriental')+' o de '+link(bcn,'Barcelona')+', pide tu valoración gratuita antes de desplazarte. Nohuska Beauty Lab tiene una valoración de '+rating.score+'/5 en Google, con <a href="'+maps+'">'+rating.count+' reseñas del estudio</a> a 15 de diciembre de 2026.'
  },
  [lashes]:{
   '¿El volumen de las extensiones tiene un coste adicional?':'No. La primera puesta de '+link(ext,'extensiones de pestañas en Granollers')+' cuesta 55 € y dura unos 90 minutos, tanto '+link(classic,'pelo a pelo')+' como en '+link(volume,'volumen')+'. Puedes elegir Fox Eye, Cat Eye, Anime o Medusa sin suplemento por efecto.',
@@ -76,6 +88,11 @@ function answer(url,q,rating){
  return typeof text==='function'?text(rating):text;
 }
 function copy(url,h,rating){
+ if(url===base+'resultados.html'||url===lashes){
+   const caption='Lifting coreano con tinte';
+   h=h.replace('<strong>'+caption+'</strong>','<strong><a href="'+lift.slice(base.length-1)+'#lifting-con-tinte" style="text-decoration:inherit">'+caption+'</a></strong>');
+ }
+ if(url===lashes)h=h.replace('<span class="label">Lifting coreano</span>','<span class="label"><a href="'+lift.slice(base.length-1)+'" style="text-decoration:inherit">Lifting coreano</a></span>');
  if(!answers[url])return h;
  // Barcelona traía dos veces la misma pregunta: mantener el segundo acordeón para el tinte solo.
  if(url===bcn){
@@ -130,15 +147,26 @@ function enrich(url,nodes,web,rating){
    Object.assign(work,{'@id':work.contentUrl,url:lashResult,creator:ref(base+'#business'),about:ref(volume)});
    web.relatedLink.push(withTint,ext);
  }else if(url===lift){
-   web.dateModified='2026-12-14';
-   web.primaryImageOfPage={...web.primaryImageOfPage,...img};
-   web.relatedLink=[result,gaze,dye,local,bcn];
+   web.dateModified=updated;
+   web.primaryImageOfPage={'@type':'ImageObject','@id':poster,contentUrl:poster,url:poster,
+     caption:'Antes y después del lifting de pestañas en Nohuska Beauty Lab, Granollers',creator:main.provider,about:liftRef};
+   web.relatedLink=[without,withTint,result,gaze,dye,local,bcn];
    main.alternateName.push(ca('Lífting de pestanyes'),ca('Lifting coreà de pestanyes amb tint'));
-   main.description='Valentina adapta la curvatura a la dirección, longitud y estado de la pestaña natural. Un solo protocolo coreano con hidratación durante todo el tratamiento. Una hora aproximadamente: 45 € sin tinte o 55 € con tinte vegano en varios tonos.';
+   main.description='En Nohuska Beauty Lab, Granollers, el lifting coreano sin tinte cuesta 45 €. El lifting coreano con tinte vegano cuesta 55 € en total. En ambos casos Valentina personaliza la curvatura e hidrata tu pestaña natural. La cita dura aproximadamente 1 hora.';
    main.availableChannel.serviceUrl=lift;
-   main.image=ref(photo);
+   main.image=ref(poster);
    main.isRelatedTo=[gazeRef,dyeRef];
-   for(const o of main.offers)Object.assign(o,{'@id':o.url+'-oferta',itemOffered:liftRef});
+   main.hasOfferCatalog={'@type':'OfferCatalog','@id':lift+'#catalogo',name:'Lifting coreano de pestañas con o sin tinte',url:lift,
+     itemListElement:modes.map(m=>ref(lift+'#'+m.id+'-oferta'))};
+   for(const o of main.offers){
+     const mode=modes.find(m=>o.url===lift+'#'+m.id);
+     if(!mode||o.name!==mode.name||Number(o.price)+' €'!==mode.price)throw Error('Modalidad de lifting incoherente: '+o.url);
+     o['@id']=o.url+'-oferta';
+     o.itemOffered={'@type':'Service','@id':o.url,url:o.url,name:o.name,provider:main.provider,areaServed:main.areaServed,
+       description:o.name+' en Granollers: '+mode.price+'. Curvatura personalizada e hidratación. Cita de aproximadamente 1 hora.',
+       availableChannel:{'@type':'ServiceChannel',serviceLocation:main.provider,serviceUrl:o.url}};
+     if(o.url===withTint)o.itemOffered.subjectOf={...img,url:result};
+   }
  }else if(url===gaze){
    web.relatedLink=[withTint,root+'nohuska-natural-brow-granollers.html'];
    main.alternateName.push(ca('Lifting coreà i laminat de celles'));
@@ -173,6 +201,7 @@ function enrich(url,nodes,web,rating){
    }
    hair.isRelatedTo=fan.isRelatedTo=ref(fill['@id']);
  }else if(url===lashes){
+   web.dateModified=updated;
    const tint=nodes.find(x=>x['@id']===dye);
    tint.description='Tinte de pestañas en varios tonos en Granollers, sin lifting ni extensiones. Solo da color, no cambia la curvatura.';
    tint.alternateName=[ca('Tint de pestanyes')];
@@ -189,4 +218,4 @@ function enrich(url,nodes,web,rating){
    web.relatedLink=[...new Set([].concat(web.relatedLink||[],lift))];
  }
 }
-module.exports={copy,enrich};
+module.exports={copy,enrich,updated,updatedPages:new Set([lift,lashes].map(url=>url.slice(base.length)))};

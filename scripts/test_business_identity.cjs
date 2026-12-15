@@ -180,6 +180,31 @@ for(const s of priced){
  assert.equal(s.offers.url,s.url);
 }
 const results=read('resultados.html'),gallery=graphs(results).find(n=>n['@type']==='ItemList');
+const liftingUrl='https://nohuska.com/tratamientos/lifting-pestanas-granollers.html';
+const liftingHtml=read(new URL(liftingUrl).pathname.slice(1));
+const liftingService=graphs(liftingHtml).find(n=>n['@id']===liftingUrl+'#service');
+assert.deepEqual(liftingService.hasOfferCatalog,business.hasOfferCatalog.itemListElement.find(c=>c.url===liftingUrl));
+assert.equal(liftingService.offers.length,2);
+for(const [id,price,name] of [['lifting-sin-tinte',45,'Lifting coreano sin tinte'],['lifting-con-tinte',55,'Lifting coreano con tinte vegano']]){
+ const url=liftingUrl+'#'+id;
+ const offer=liftingService.offers.find(o=>o.url===url);
+ assert.deepEqual([offer.name,offer.price,offer.priceCurrency,offer.itemOffered['@id'],offer.itemOffered.availableChannel.serviceUrl],
+   [name,price+'.00','EUR',url,url]);
+ assert(liftingService.hasOfferCatalog.itemListElement.some(o=>o['@id']===offer['@id']));
+ assert(offer.itemOffered.description.includes('1 hora'));
+ assert(liftingHtml.includes('data-consultation-value="opcion-'+id+'" id="'+id+'"')&&info.includes(']('+url+')'));
+ const anchor=liftingHtml.match(new RegExp('<a [^>]+data-cta-position="faq-'+id+'"[^>]*>[^<]+</a>'))[0];
+ const wa=new URL(anchor.match(/href="([^"]+)"/)[1]);
+ assert.equal(wa.origin+wa.pathname,'https://wa.me/34624011715');
+ assert(anchor.includes('data-fixed-consultation')&&anchor.includes('data-service="'+id+'"')&&anchor.includes('data-contact-intent="appointment"'));
+ assert(wa.searchParams.get('text').includes(name+' ('+price+' €) en Granollers'));
+}
+assert(liftingHtml.includes('href="https://share.google/avmiWneWwmrhqdJWC"'));
+assert(liftingHtml.includes(profile.reviews.count+' reseñas del estudio')&&liftingHtml.includes(profile.reviews.score+'/5 en Google'));
+assert(!/aggregateRating|"reviewRating"/.test(liftingHtml));
+for(const doc of [results,read('tratamientos/pestanas-granollers.html')]){
+ assert(doc.includes('href="'+new URL(liftingUrl).pathname+'#lifting-con-tinte" style="text-decoration:inherit">Lifting coreano con tinte</a>'));
+}
 const comparison=gallery.itemListElement.find(e=>e.url.endsWith('#resultado-1')).item;
 const nano=services.find(s=>s.url===pmu+'#nanoblading');
 assert.equal(comparison.about['@id'],nano['@id']);

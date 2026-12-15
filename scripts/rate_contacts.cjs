@@ -27,7 +27,7 @@ const descriptions = {
  'silk-skin-ritual-complemento':'Dermaplaning como complemento de K-Beauty Luxury Facial'
 };
 const plain = html=>html.replace(/<span class="sig">Firma<\/span>/g,'').replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').trim();
-function contact(key,id,name,price){
+function contact(key,id,name,price,position='carta'){
  const free=price==='Gratis', quote=/^(Desde |Tras valoración)/i.test(price);
  const scalp=key==='micropigmentacion-capilar';
  const place=scalp||id==='signature-freckles'?'en Granollers o Barcelona ciudad':'en Granollers';
@@ -39,7 +39,7 @@ function contact(key,id,name,price){
     valuation?'Quisiera solicitar una valoración previa. ¿Qué disponibilidad tenéis?':
     'Quisiera pedir cita. ¿Qué disponibilidad tenéis?';
  const text='Hola, Nohuska. Me interesa '+detail+' '+place+'. '+request;
- return 'href="https://wa.me/34624011715?text='+encodeURIComponent(text)+'" data-fixed-consultation="" data-rate-id="'+id+'" data-service="'+id+'" data-contact-intent="'+(valuation?'valuation':'appointment')+'" data-cta-position="carta-'+id+'"';
+ return 'href="https://wa.me/34624011715?text='+encodeURIComponent(text)+'" data-fixed-consultation="" '+(position==='carta'?'data-rate-id="'+id+'" ':'')+'data-service="'+id+'" data-contact-intent="'+(valuation?'valuation':'appointment')+'" data-cta-position="'+position+'-'+id+'"';
 }
 function format(file,html){
  const key=file==='smile.html'?'smile':file.match(/^tratamientos\/(.+)-granollers\.html$/)?.[1];
@@ -64,4 +64,4 @@ function format(file,html){
  if(keys.length)throw Error('Faltan tarifas en '+file+': '+keys);
  return key==='pestanas'?result.replace('nohuska-conversiones.js?v=20261208-consent','nohuska-conversiones.js?v=tarifas-fijas'):result;
 }
-module.exports={format};
+module.exports={format,contact};
