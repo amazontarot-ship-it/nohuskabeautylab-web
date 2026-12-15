@@ -33,6 +33,11 @@ for(const file of files){
  assert.deepEqual(nodes,graphs(before),file+': exact business, pages, images, offers and FAQ');
  const approved=execFileSync('git',['show',profile.source+':'+file],{cwd:root,encoding:'utf8'});
  const expected=prices(graphs(approved));
+ if(file==='tratamientos/micropigmentacion-cejas-granollers.html'){
+   assert.deepEqual(expected.slice(-2).map(row=>row[1]),['277.00','257.00']);
+   expected.at(-2)[0]='Nanoblading manual';
+   expected.at(-1)[0]='Microblading manual';
+ }
  assert(!/el estudio no está en Barcelona ciudad|no tenemos sede en Barcelona|el estudio está únicamente en|Valentina se desplaza a Barcelona|No\. Todas las citas se realizan en/i.test(html),file+': inconsistent studio location');
  if(/(?:micropigmentacion-capilar|freckles-|micropigmentacion-pecas|^pecas\/)/.test(file)){
    const city=file.endsWith('-barcelona.html'), freckles=!file.includes('capilar');
@@ -281,7 +286,10 @@ const pmu='https://nohuska.com/tratamientos/micropigmentacion-cejas-granollers.h
 const browPage=read(new URL(pmu).pathname.slice(1)),services=graphs(browPage).filter(n=>n['@type']==='Service');
 const catalog=services.find(s=>s.url===pmu).hasOfferCatalog;
 assert.equal(business.hasOfferCatalog.itemListElement.find(c=>c.url===pmu)['@id'],catalog['@id']);
-const priced=services.filter(s=>s.offers);
+const priced=services.filter(s=>s.offers?.['@type']==='Offer');
+    const followUps=services.filter(s=>s.offers&&!s.offers['@type']);
+    assert.deepEqual(followUps.map(s=>s.offers['@id']),['retoque-anual-cejas','valoracion-cejas'].map(k=>'https://nohuska.com/tratamientos/cejas-granollers.html#tarifa-'+k+'-oferta'));
+    assert.equal(priced.length,5);
 assert.deepEqual(catalog.itemListElement.map(o=>o['@id']).sort(),priced.map(s=>s.offers['@id']).sort());
 for(const s of priced){
  assert.equal(s.offers.itemOffered['@id'],s['@id']);

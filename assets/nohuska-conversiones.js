@@ -367,6 +367,46 @@
   // Solo elecciones explícitas del selector: no enviar el texto libre del acabado.
   var serviceChoice = /^\/tratamientos\/(cejas|nohuska-men|nohuska-natural-brow|lifting-pestanas|extensiones-pestanas)-granollers\.html$/.test(path)
     ? document.getElementById("consultation-choice") : null;
+  var pmuPage = /^\/tratamientos\/micropigmentacion-cejas-(granollers|barcelona)\.html$/.test(path);
+  var powderPage = path === "/tratamientos/powder-brows-granollers.html";
+  var browMenu = /^\/tratamientos\/(cejas|nohuska-men)-granollers\.html$/.test(path);
+  if (pmuPage) serviceChoice = document.getElementById("consultation-choice");
+  // El selector comparte un mismo servicio histórico para técnicas muy distintas.
+  // Lista cerrada: no enviar el texto de la opción, preferencias ni el mensaje.
+  var browCodes = {
+    micropigmentacion: "micropigmentacion_cejas",
+    microblading: "microblading",
+    nanoblading: "nanoblading",
+    "powder-brows": "powder_brows",
+    "tecnica-mixta": "tecnica_mixta",
+    correccion: "correccion_cejas",
+    "retoque-antiguo": "correccion_cejas",
+    "trabajo-otro-centro": "correccion_cejas",
+    "valoracion-cejas": "valoracion_cejas",
+    "repaso-nohuska": "repaso_cejas",
+    repaso: "repaso_cejas",
+    "retoque-anual-cejas": "retoque_anual_cejas",
+    retoque: "retoque_anual_cejas"
+  };
+  function browCode(key) {
+    var code = (key || "").replace(/^opcion-/, "").replace(/^men-/, "");
+    return Object.prototype.hasOwnProperty.call(browCodes, code) ? browCodes[code] : "";
+  }
+  function addBrowType(data, link) {
+    if (!pmuPage && !powderPage && !browMenu && path !== "/tratamientos/cejas-valles-oriental.html") return;
+    var code = data.modality;
+    if (link && link.dataset.browType !== undefined) {
+      code = link.dataset.browType;
+    } else if (link && link.dataset.rateId) {
+      code = browCode(link.dataset.rateId);
+    } else if (link && !code && data.method === "whatsapp" && data.contact_intent) {
+      if (powderPage && data.service === "powder-brows") code = browCodes["powder-brows"];
+      if (pmuPage && data.service === "micropigmentacion-cejas" && !(serviceChoice && serviceChoice.value)) {
+        code = data.contact_intent === "valuation" ? "valoracion_cejas" : "micropigmentacion_cejas";
+      }
+    }
+    if (code && Object.values(browCodes).includes(code)) data.brow_type = code;
+  }
   var extensionPage = path === "/tratamientos/extensiones-pestanas-granollers.html";
   var extensionCodes = {
     click_lash: "click_lash",
@@ -396,6 +436,9 @@
   }
   function selectedModality() {
     if (!serviceChoice) return "";
+    if ((pmuPage || browMenu) && (serviceChoice.value === "micropigmentacion-cejas" || serviceChoice.value === "powder-brows")) {
+      return browCode(serviceChoice.options[serviceChoice.selectedIndex].id);
+    }
     if (serviceChoice.value === "limpieza-facial" && path === "/tratamientos/nohuska-men-granollers.html") return "kbeauty_men";
     if (path === "/tratamientos/extensiones-pestanas-granollers.html") {
       if (serviceChoice.value === "click-lash") return "click_lash";
@@ -432,6 +475,7 @@
     var data = {service: serviceChoice.value, modality: selectedModality(), page_path: path,
       source: source, campaign: campaign, location: locationName};
     addExtensionType(data);
+    addBrowType(data);
     if (isContactQa()) { data.debug_mode = true; data.test_event = true; }
     window.gtag("event", "select_service", data);
   });
@@ -451,13 +495,15 @@
       eventData.debug_mode = true;
       eventData.test_event = true;
     }
-    if (selectedModality() && (eventName === "click_call" && (!extensionPage || link.dataset.fixedConsultation === undefined) ||
+    var fixedTechnique = (extensionPage || pmuPage || browMenu) && link.dataset.fixedConsultation !== undefined;
+    if (selectedModality() && (eventName === "click_call" && !fixedTechnique ||
         (eventName === "click_whatsapp" && eventData.service === serviceChoice.value && link.dataset.fixedConsultation === undefined))) {
       eventData.modality = selectedModality();
       eventData.service = serviceChoice.value;
     }
     if (link.dataset.contactIntent) eventData.contact_intent = link.dataset.contactIntent;
     if (eventName === "click_whatsapp" || eventName === "click_call") addExtensionType(eventData, link);
+    if (eventName === "click_whatsapp" || eventName === "click_call") addBrowType(eventData, link);
     // Una única emisión por clic. No acredita conversación, lead ni reserva.
     window.gtag("event", eventName, eventData);
     // Inicio explícito de cita. Ni la valoración ni la reserva se confirman en la web.

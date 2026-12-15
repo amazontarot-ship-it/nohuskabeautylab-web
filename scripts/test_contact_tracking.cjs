@@ -258,6 +258,92 @@ for (const [slug, id, modality] of [
   assert.deepEqual(Array.from(test.events(),e=>[e[1],e[2].modality]),
     ["select_service","click_whatsapp","booking_start","click_call"].map(event=>[event,modality]));
 }
+const treatmentUrl = slug => "https://nohuska.com/tratamientos/" + slug + ".html";
+const pmuUrl = treatmentUrl("micropigmentacion-cejas-granollers");
+const browRates = {
+  microblading:"microblading", nanoblading:"nanoblading", "powder-brows":"powder_brows",
+  "tecnica-mixta":"tecnica_mixta", correccion:"correccion_cejas",
+  "repaso-nohuska":"repaso_cejas", "retoque-anual-cejas":"retoque_anual_cejas"
+};
+for (const [option, type] of Object.entries({
+  ...browRates, micropigmentacion:"micropigmentacion_cejas", "retoque-antiguo":"correccion_cejas",
+  "trabajo-otro-centro":"correccion_cejas", "men-microblading":"microblading",
+  "men-nanoblading":"nanoblading", "men-micropigmentacion":"micropigmentacion_cejas"
+})) {
+  const url = option.startsWith("men-") ? treatmentUrl("nohuska-men-granollers") : pmuUrl;
+  const page = createPage({url,inline:true,browSelector:true,referrer:"https://chatgpt.com/"});
+  const select = page.document.getElementById("consultation-choice");
+  const service = option === "powder-brows" ? "powder-brows" : "micropigmentacion-cejas";
+  select.value = page.wa.dataset.service = service;
+  select.options = [{id:"opcion-"+option}];
+  select.selectedIndex = 0;
+  const quote = type === "correccion_cejas" || type === "micropigmentacion_cejas";
+  const act = () => {
+    select.listeners.change.forEach(fn=>fn());
+    page.wa.dataset.contactIntent = quote ? "quote" : "appointment";
+    page.wa.click(); page.phone.click();
+    page.wa.dataset.contactIntent = "valuation"; page.wa.click();
+  };
+  page.run(); act(); page.choose("denied"); act();
+  assert.equal(page.events().length,0);
+  assert.equal(page.scripts().length,0);
+  page.reopen(); page.choose("granted"); act();
+  page.reopen(); page.choose("denied"); act();
+  assert.deepEqual(Array.from(page.events(),e=>e[1]),
+    ["select_service","click_whatsapp",...(quote?[]:["booking_start"]),"click_call","click_whatsapp"]);
+  assert.ok(page.events().every(e=>e[2].brow_type===type && e[2].modality===type && e[2].service===service &&
+    e[2].source==="chatgpt" && !("extension_type" in e[2])),option);
+  assert.equal(page.events().at(-1)[2].contact_intent,"valuation");
+}
+for (const men of [false,true]) {
+  const page = createPage({url:treatmentUrl(men?"nohuska-men-granollers":"cejas-granollers"),consent:"granted"});
+  const rates = {...browRates};
+  if (!men) rates["valoracion-cejas"]="valoracion_cejas";
+  for (const [key,type] of Object.entries(rates)) {
+    const rateId = men ? "men-"+({"repaso-nohuska":"repaso","retoque-anual-cejas":"retoque"}[key]||key) : key;
+    const intent = ["correccion_cejas","valoracion_cejas"].includes(type) ? "valuation" : "appointment";
+    Object.assign(page.wa.dataset,{rateId,service:rateId,contactIntent:intent,fixedConsultation:""});
+    const count=page.events().length;
+    page.wa.click();
+    const names = intent==="appointment" ? ["click_whatsapp","booking_start"] : ["click_whatsapp"];
+    assert.deepEqual(Array.from(page.events().slice(count),e=>[e[1],e[2].service,e[2].brow_type]),
+      names.map(name=>[name,rateId,type]));
+  }
+}
+const browDefault = createPage({url:pmuUrl,consent:"granted",browSelector:true});
+browDefault.wa.dataset.contactIntent="appointment"; browDefault.wa.click(); browDefault.phone.click();
+browDefault.wa.dataset.contactIntent="valuation"; browDefault.wa.click();
+assert.deepEqual(Array.from(browDefault.events(),e=>e[2].brow_type),
+  ["micropigmentacion_cejas","micropigmentacion_cejas",undefined,"valoracion_cejas"]);
+const pmuChoice = browDefault.document.getElementById("consultation-choice");
+pmuChoice.value="micropigmentacion-cejas"; pmuChoice.selectedIndex=0;
+pmuChoice.options=[{id:"opcion-hair-stroke"}];
+pmuChoice.listeners.change.forEach(fn=>fn()); browDefault.wa.click();
+assert.equal(browDefault.events().length,5);
+assert.ok(!("brow_type" in browDefault.events().at(-1)[2]));
+pmuChoice.options=[{id:"opcion-nanoblading"}];
+for (const code of [...Object.values(browRates),"micropigmentacion_cejas","valoracion_cejas","unknown-private-value"]) {
+  Object.assign(browDefault.wa.dataset,{browType:code,fixedConsultation:""});
+  browDefault.wa.click();
+  const data = browDefault.events().at(-1)[2];
+  assert.equal(data.brow_type, code==="unknown-private-value" ? undefined : code);
+  assert.equal(data.modality,undefined,"A fixed consultation must not inherit the selector");
+}
+assert.doesNotMatch(JSON.stringify(browDefault.window.dataLayer),/unknown-private-value/);
+for (const [slug,expected] of [
+  ["micropigmentacion-cejas-barcelona","valoracion_cejas"],
+  ["powder-brows-granollers","powder_brows"]
+]) {
+  const page = createPage({url:treatmentUrl(slug)+"?utm_source=internal-test&utm_medium=qa&utm_campaign=whatsapp-qa-20261022",consent:"granted"});
+  page.wa.dataset.contactIntent="valuation"; page.wa.click();
+  assert.deepEqual(Array.from(page.events(),e=>[e[1],e[2].brow_type,e[2].test_event,e[2].debug_mode]),
+    [["click_whatsapp",expected,true,true]]);
+}
+for (const slug of ["nohuska-natural-brow-granollers","cejas-granollers","cejas-valles-oriental","nohuska-men-granollers","micropigmentacion-labios-granollers","micropigmentacion-capilar-granollers"]) {
+  const page=createPage({url:treatmentUrl(slug),consent:"granted"});
+  page.wa.dataset.contactIntent="valuation"; page.wa.click(); page.phone.click();
+  assert.ok(page.events().every(e=>!("brow_type" in e[2])),slug);
+}
 const extensionsUrl = "https://nohuska.com/tratamientos/extensiones-pestanas-granollers.html";
 const extensionOptions = [
   ["click-lash", {}, "click_lash", "click_lash"],

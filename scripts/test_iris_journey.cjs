@@ -14,7 +14,12 @@ const pages=['cejas-granollers','extensiones-pestanas-granollers','micropigmenta
 let cases=0;
 for(const name of pages){
  const file='tratamientos/'+name+'.html',html=read(file),before=old(file);
- assert.deepEqual(getOptions(html).map(o=>[o.attributes.id,o.attributes.value]),getOptions(before).map(o=>[name==='extensiones-pestanas-granollers'&&o.textContent.startsWith('Retirada de extensiones')?'opcion-retirada':o.attributes.id,o.attributes.value]),name+': technique identifiers and destinations unchanged; current prices validated by catalogue test');
+ let confirmed=getOptions(before);
+ if(name==='micropigmentacion-cejas-granollers'){
+   confirmed=confirmed.filter(o=>o.attributes.id!=='opcion-hair-stroke');
+   confirmed.push({attributes:{id:'opcion-retoque-anual-cejas',value:'micropigmentacion-cejas'}});
+ }
+ assert.deepEqual(getOptions(html).map(o=>[o.attributes.id,o.attributes.value]),confirmed.map(o=>[name==='extensiones-pestanas-granollers'&&o.textContent.startsWith('Retirada de extensiones')?'opcion-retirada':o.attributes.id,o.attributes.value]),name+': technique identifiers and destinations unchanged; current prices validated by catalogue test');
  assert.equal(/data-consultation-finish/.test(html),/data-consultation-finish/.test(before));
  const closing=html.match(/<section\b[^>]*class="cta"[^>]*>([\s\S]*?)<\/section>/)?.[1];assert(closing,name+': closing contact');
  const closingWa=[...closing.matchAll(/<a\b[^>]*href="https:\/\/wa\.me\/[^\"]+"[^>]*>/g)];assert(closingWa.length,name+': closing valuation');
