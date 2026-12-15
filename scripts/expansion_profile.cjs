@@ -40,6 +40,8 @@ function change(m,from,to){
 }
 function directory(m){
  const swap=(from,to)=>{m=change(m,from,to)};
+ // La cabecera fija solapa el primer título al saltar desde otra ficha.
+ swap('<section class="category" id="cejas">','<section class="category" id="cejas" style="scroll-margin-top:2.5rem">');
  swap('Estudiamos proporciones, expresión y crecimiento natural para definir la forma más favorecedora.',
    '¿Quieres otra forma? En Barcelona, pide '+consult('diseno-cejas','diseño con visagismo y depilación')+'.');
  swap('Retiramos únicamente el pelo necesario para limpiar y conservar el diseño.',
@@ -89,7 +91,8 @@ function lip(m){
   'La micropigmentación define el contorno y equilibra el tono sin añadir volumen. Si buscas hidratación cosmética, en Barcelona puedes elegir '+consult('hydra-lips','Hydra Lips')+' o '+consult('hydra-lips-color','Hydra Lips Color')+'.');
 }
 function scalp(m){
- m=change(m,'Densidad o efecto rapado en hombres','Micropigmentación capilar masculina: densidad o rapado');
+ m=change(m,'Densidad o efecto rapado en hombres','Capilar masculina: densidad o rapado');
+ m=change(m,'El <strong>efecto densidad</strong> se estudia entre el cabello que conservas para reducir visualmente el contraste del cuero cabelludo, por ejemplo en una raya más ancha o en zonas localizadas.','En micropigmentación capilar masculina, el <strong>efecto densidad</strong> reduce visualmente el contraste entre el pelo que conservas y el cuero cabelludo.');
  m=change(m,'Para un <strong>efecto rapado</strong> con el pelo muy corto, Valentina dibuja contigo la línea frontal.',
    'Para un <strong>efecto rapado</strong>, Valentina dibuja contigo la '+'<a href="#entradas">línea frontal</a>'+' y adapta la transición a tu corte.');
  m=change(m,'La transición se adapta a tus entradas y al tono de tu cabello.','El tono se elige junto a tu pelo natural.');
