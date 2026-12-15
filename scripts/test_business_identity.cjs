@@ -13,6 +13,22 @@ const walk=(v,fn)=>{if(Array.isArray(v))v.forEach(x=>walk(x,fn));else if(v&&type
 const plain=s=>s.replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/&nbsp;/g,' ').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/\s+/g,' ').replace(/\s+([.,;:!?])/g,'$1').trim();
 // The approved Dec 9 snapshot already contains the corrected prices and Smile offers.
 const files=['','tratamientos','guias','pecas'].flatMap(d=>fs.readdirSync(path.join(root,d)).filter(n=>n.endsWith('.html')).map(n=>path.posix.join(d,n)));
+// Barcelona: el catálogo autorizado se valida sin tomar importes del generador ni de otros canales.
+const barcelonaRates=new Map([
+ ['tratamientos/micropigmentacion-cejas-barcelona.html',[
+   ['nanoblading','Nanoblading manual',277],['microblading','Microblading manual',257]
+ ]],
+ ['tratamientos/micropigmentacion-labios-barcelona.html',[
+   ['lip-blush','Lip Blush',285],['candy-lips','Candy Lips',285],['powder-lips','Powder Lips',285],
+   ['labios-3d','Labios 3D',325],['dark-lips','Dark Lips',350,true]
+ ]],
+ ['tratamientos/pestanas-barcelona.html',[
+   ['lifting-sin-tinte','Lifting coreano sin tinte',45],['lifting-con-tinte','Lifting coreano con tinte vegano',55],
+   ['click-lash','Click Lash',35],['pelo-a-pelo','Extensiones pelo a pelo',55],['volumen','Extensiones de volumen',55],
+   ['tinte-pestanas','Tinte de pestañas',10],['korean-gaze','Korean Gaze™',85]
+ ]]
+]);
+for(const file of barcelonaRates.keys())assert(files.includes(file),file);
 const shapePrices=new Map([
  ['cejas-granollers.html#diseno-cejas','15.00'],['cejas-granollers.html#depilacion-cejas','10.00'],
  ['nohuska-men-granollers.html#diseno-premium','25.00'],['nohuska-men-granollers.html#diseno-masculino','15.00']
@@ -37,6 +53,47 @@ for(const file of files){
    assert.deepEqual(expected.slice(-2).map(row=>row[1]),['277.00','257.00']);
    expected.at(-2)[0]='Nanoblading manual';
    expected.at(-1)[0]='Microblading manual';
+ }
+ if(barcelonaRates.has(file)){
+   const url='https://nohuska.com/'+file, rates=barcelonaRates.get(file);
+   const services=nodes.filter(n=>n['@id']===url+'#service'&&n['@type']==='Service');
+   assert.equal(services.length,1,file);
+   const offers=services[0].offers;
+   assert.equal(offers.length,rates.length,file);
+   rates.forEach(([id,name,price,minimum],i)=>{
+     const target=url+'#'+id, offer=offers[i], amount=price.toFixed(2);
+     assert.deepEqual([offer['@type'],offer['@id'],offer.name,offer.url,offer.itemOffered['@id'],offer.seller['@id']],
+       ['Offer',url+'#oferta-'+id,name,target,target,'https://nohuska.com/#business'],target);
+     const variants=nodes.filter(n=>n['@id']===target);
+     assert.equal(variants.length,1,target);
+     const [variant]=variants;
+     assert.deepEqual([variant['@type'],variant.url,variant.serviceType,variant.offers['@id'],variant.provider['@id']],
+       ['Service',target,name,offer['@id'],offer.seller['@id']],target);
+     assert.deepEqual(variant.areaServed,{'@type':'City',name:'Barcelona'});
+     assert.equal(variant.availableChannel.serviceLocation['@id'],'https://nohuska.com/tratamientos/micropigmentacion-barcelona.html#estudio-barcelona');
+     assert.equal(variant.availableChannel.serviceUrl,target);
+     const tags=html.match(new RegExp('<[^>]+\\sid="'+id+'"[^>]*>','g'))||[];
+     assert.equal(tags.length,1,target);
+     const action=variant.potentialAction;
+     assert.equal(action['@type'],'CommunicateAction');
+     assert(tags[0].startsWith('<a ')&&tags[0].includes('href="'+action.target+'"')&&
+       tags[0].includes('data-studio-city="barcelona"')&&tags[0].includes('data-service="'+id+'"'),target);
+     const wa=new URL(action.target),message=wa.searchParams.get('text');
+     assert.equal(wa.origin+wa.pathname,'https://wa.me/34624011715');
+     assert(message.includes(name)&&message.includes('Barcelona ciudad')&&!message.includes('Granollers'),target);
+     assert(message.endsWith('Referencia: WEB-'+id.toUpperCase()+'-BARCELONA-DIRECTO-O-DESCONOCIDO'),target);
+     assert.equal(offer.minPrice,undefined,target);
+     if(minimum){
+       assert.equal(offer.price,undefined,target);
+       assert.deepEqual(offer.priceSpecification,{'@type':'PriceSpecification',minPrice:amount,priceCurrency:'EUR'},target);
+       expected.push([undefined,undefined,amount,'EUR']);
+     }else{
+       assert.equal(offer.priceSpecification,undefined,target);
+       assert.deepEqual([offer.price,offer.priceCurrency],[amount,'EUR'],target);
+       // En cejas los importes ya figuran en la versión aprobada y deben seguir exactamente iguales.
+       if(file!=='tratamientos/micropigmentacion-cejas-barcelona.html')expected.push([name,amount,undefined,'EUR']);
+     }
+   });
  }
  assert(!/el estudio no está en Barcelona ciudad|no tenemos sede en Barcelona|el estudio está únicamente en|Valentina se desplaza a Barcelona|No\. Todas las citas se realizan en/i.test(html),file+': inconsistent studio location');
  if(/(?:micropigmentacion-capilar|freckles-|micropigmentacion-pecas|^pecas\/)/.test(file)){
@@ -95,6 +152,10 @@ for(const file of files){
      }else assert(/capilar/i.test(msg),file);
      if(city)assert(msg.includes('Barcelona')&&!msg.includes('Granollers'),file);
    }
+ }
+ if(file==='tratamientos/micropigmentacion-capilar-barcelona.html'){
+   expected.push(['Entradas','450.00',undefined,'EUR']);
+   for(const min of [650,550,1200,750,250,297,397,497,597])expected.push([undefined,undefined,min.toFixed(2),'EUR']);
  }
  if(file==='tratamientos/micropigmentacion-capilar-granollers.html'){
    const card=source=>[...source.split('id="carta"').pop().replace(/<a [^>]+data-rate-id="[^"]+"[^>]*>([^<]+)<\/a>/g,'$1').matchAll(/<span class="name">([^<]+)<\/span>\s*<span class="amount">(Desde )?([\d.]+) €<\/span>/g)]

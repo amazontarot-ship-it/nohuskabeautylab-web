@@ -114,13 +114,25 @@ for(const h of [html,read(bcn)]){
   assert.equal(new Set(details.map(([q])=>q.toLowerCase())).size,details.length,'Duplicate visible FAQ');
   assert.deepEqual(questions.map(q=>[q.name,q.acceptedAnswer.text]),details,'FAQ text and schema must agree');
 }
-const bcnOffers=nodes(read(bcn)).find(n=>n['@type']==='Service').offers;
-assert.equal(bcnOffers.length,2);
-for(const key of ['microblading','nanoblading']){
-  const offer=one(bcnOffers.filter(o=>o.itemOffered['@id']===page+'#'+key),key);
-  const local=byId(page+'#'+key).offers;
-  for(const field of ['@id','url','price','priceCurrency'])assert.equal(offer[field],local[field],key+' '+field);
-  assert.match(offer.description,/Granollers.*repaso aparte.*50 €/i);
+const bcnPage=site+bcn,bcnHtml=read(bcn);
+const bcnService=one(nodes(bcnHtml).filter(n=>n['@id']===bcnPage+'#service'),'Servicio de cejas en Barcelona');
+assert.equal(bcnService['@type'],'Service');
+const bcnOffers=bcnService.offers;
+assert.deepEqual(bcnOffers.map(o=>[o.name,o.price,o.priceCurrency]),[
+  ['Nanoblading manual','277.00','EUR'],['Microblading manual','257.00','EUR']
+]);
+for(const [i,key] of ['nanoblading','microblading'].entries()){
+  const offer=bcnOffers[i],local=byId(page+'#'+key).offers, target=bcnPage+'#'+key;
+  assert.equal(offer['@type'],'Offer');
+  assert.equal(offer['@id'],bcnPage+'#oferta-'+key);
+  assert.equal(offer.itemOffered['@id'],target);
+  assert.equal(offer.url,target);
+  assert.equal(offer.seller['@id'],business);
+  assert.equal(offer.priceSpecification,undefined);
+  for(const field of ['name','price','priceCurrency'])assert.equal(offer[field],local[field],key+' '+field);
+  one([...bcnHtml.matchAll(/<[^>]+\sid="[^"]+"[^>]*>/g)].filter(m=>attr(m[0],'id')===key),target);
+  assert.match(offer.description,/Barcelona ciudad.*repaso aparte a las 6[-–]8 semanas: 50 €/i);
+  assert.doesNotMatch(offer.description,/Granollers/i);
 }
 
 // Contrastar JSON-LD con los vídeos integrados y las cabeceras reales de los MP4.

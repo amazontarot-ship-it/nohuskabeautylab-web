@@ -454,9 +454,38 @@
     }
     return freckleTypes.includes(code) ? code : "";
   }
+  var smpPage = /^\/tratamientos\/micropigmentacion-capilar-(barcelona|granollers)\.html$/.test(path);
+  var smpGuide = /^\/guias\/micropigmentacion-capilar-(mujer-densidad-entradas|precio-duracion-sesiones)\.html$/.test(path);
+  var smpTypes = [
+    "valoracion_capilar", "smp_hombre", "smp_mujer", "smp_entradas", "smp_coronilla",
+    "smp_densidad", "smp_rapado", "smp_cicatrices", "smp_post_injerto", "smp_mantenimiento"
+  ];
+  // Solo códigos editoriales de la web. No deducir una ciudad de la URL de campaña ni del mensaje.
+  function studioCity(link) {
+    var city = link.dataset.studioCity;
+    // Las páginas generales no implican una sede. Respetar las tarifas y rutas que sí la eligen.
+    if (!city && !link.dataset.freckleType && !link.dataset.smpType &&
+        /^\/(?:resultados|the-soul-of-nohuska|smile|guias\/micropigmentacion-labios-curacion-cuidados)\.html$/.test(path)) {
+      if (link.href.indexOf("https://wa.me/") === 0) {
+        var text = new URL(link.href).searchParams.get("text") || "";
+        if (/\bGranollers\b/i.test(text)) return "granollers";
+        if (/\bBarcelona\b/i.test(text)) return "barcelona";
+      }
+      return "sin-especificar";
+    }
+    return ["barcelona", "granollers", "sin-especificar"].includes(city) ? city : "";
+  }
+  // El mercado lo determina el enlace, no la ciudad de la página ni el importe.
+  function smpType(link) {
+    if (!(smpPage || smpGuide) || !smpTypes.includes(link.dataset.smpType)) return "";
+    return ["barcelona", "granollers", "sin-especificar"].includes(link.dataset.smpLocation) ? link.dataset.smpType : "";
+  }
   function contactLocation(link) {
+    var city = studioCity(link);
+    if (city) return city;
+    if (smpType(link)) return link.dataset.smpLocation;
     if (!freckleType(link)) return locationName;
-    var city = link.dataset.freckleLocation;
+    city = link.dataset.freckleLocation;
     if (city === "granollers" || city === "barcelona") return city;
     // Las guías ofrecen ambas ciudades. No atribuir una elección a Granollers sin indicación expresa.
     if (/^\/(?:pecas\/(?:index\.html|como-tener-pecas-naturales\.html)?|guias\/micropigmentacion-pecas-curacion-cuidados\.html)$/.test(path)) return "espana";
@@ -531,12 +560,17 @@
     }
     if (link.dataset.contactIntent) eventData.contact_intent = link.dataset.contactIntent;
     if (eventName === "click_whatsapp" || eventName === "click_call") {
+      eventData.location = contactLocation(link);
       addExtensionType(eventData, link);
       addBrowType(eventData, link);
       var type = freckleType(link);
       if (type) {
         eventData.freckle_type = type;
-        eventData.location = contactLocation(link);
+      }
+      var smp = smpType(link);
+      if (smp) {
+        eventData.smp_type = smp;
+        if (eventData.location !== "sin-especificar") eventData.smp_market = "smp_" + eventData.location;
       }
     }
     // Una única emisión por clic. No acredita conversación, lead ni reserva.
@@ -555,6 +589,9 @@
       // Solo retirar el sufijo de reserva sin JS. Las referencias de otras fuentes se conservan.
       if (freckleTypes.includes(link.dataset.freckleType)) {
         message = message.replace(/\n\nReferencia: WEB-[A-Z0-9_-]+-(GRANOLLERS|BARCELONA|VALLES-ORIENTAL|ESPANA)-DIRECTO-O-DESCONOCIDO$/, "");
+      }
+      if (smpType(link) || studioCity(link)) {
+        message = message.replace(/\n\nReferencia: WEB-[A-Z0-9_-]+-(GRANOLLERS|BARCELONA|SIN-ESPECIFICAR)-DIRECTO-O-DESCONOCIDO$/, "");
       }
       if (message.indexOf("Referencia: WEB-") === -1) {
         url.searchParams.set("text", message + "\n\nReferencia: " + buildReference(linkService, contactLocation(link)));
@@ -591,16 +628,16 @@
 
   // Solo los contactos persistentes siguen un enlace profundo. Los precios y mensajes
   // provienen de la tarifa ya publicada, con su referencia y sin copiar texto del hash.
-  if (/^\/tratamientos\/(freckles-barcelona|micropigmentacion(-pecas)?-granollers)\.html$/.test(path)) {
+  if (smpPage || /^\/tratamientos\/(freckles-barcelona|micropigmentacion(-pecas)?-granollers)\.html$/.test(path)) {
     var barcelonaFreckles = path === "/tratamientos/freckles-barcelona.html";
     var facialMenu = path === "/tratamientos/micropigmentacion-granollers.html";
-    var freckleObserver = null;
-    var contactFields = ["service", "freckleType", "freckleLocation", "contactIntent"];
+    var contactObserver = null;
+    var contactFields = ["service", "freckleType", "freckleLocation", "smpType", "smpLocation", "contactIntent"];
     var sticky = Array.from(document.querySelectorAll(".header-cta a, .mobile-bar a, a.wa-float"))
       .filter(function (a) { return /^(tel:|https:\/\/wa\.me\/34624011715\?)/.test(a.href); })
       .map(function (a) { return {link:a, href:a.href, original:Object.assign({}, a.dataset)}; });
 
-    function restoreFreckleContacts() {
+    function restoreStickyContacts() {
       sticky.forEach(function (item) {
         if (item.link.href !== item.href) item.link.href = item.href;
         contactFields.forEach(function (key) {
@@ -610,15 +647,19 @@
       });
     }
 
-    function updateFreckleContacts() {
-      if (freckleObserver) freckleObserver.disconnect();
-      freckleObserver = null;
-      restoreFreckleContacts();
+    function updateStickyContacts() {
+      if (contactObserver) contactObserver.disconnect();
+      contactObserver = null;
+      restoreStickyContacts();
       var id = window.location.hash.slice(1);
       var anchor = id && document.getElementById(id);
       if (!anchor) return;
       var target;
-      if (!facialMenu && /^(pecas-nariz|pecas-mejillas|pecas-full-face)$/.test(id)) {
+      if (smpPage) {
+        if (!/^(entradas|coronilla|densidad|efecto-rapado|cicatrices|cicatrices-fue|cicatriz-fut|post-injerto|mantenimiento|densidad-femenina|micropigmentacion-femenina|micropigmentacion-masculina)$/.test(id)) return;
+        var targetId = id === "densidad-femenina" ? "micropigmentacion-femenina" : id;
+        target = document.querySelector('main a[data-smp-target="' + targetId + '"]');
+      } else if (!facialMenu && /^(pecas-nariz|pecas-mejillas|pecas-full-face)$/.test(id)) {
         target = anchor;
       } else if (facialMenu && id === "signature-freckles") {
         target = document.querySelector('main a[data-rate-id="signature-freckles"]');
@@ -629,13 +670,22 @@
             document.querySelector('#lunares a[data-freckle-type="lunar_suerte"]');
         }
       }
-      if (!target || !freckleType(target) || !/^https:\/\/wa\.me\/34624011715\?/.test(target.href)) return;
+      if (!target || !(smpPage ? smpType(target) : freckleType(target)) || !/^https:\/\/wa\.me\/34624011715\?/.test(target.href)) return;
       var template = new URL(target.href);
       var text = template.searchParams.get("text");
       if (!text) return;
       sticky.forEach(function (item) {
         var a = item.link;
         a.dataset.service = target.dataset.service;
+        if (smpPage) {
+          a.dataset.smpType = target.dataset.smpType;
+          a.dataset.smpLocation = target.dataset.smpLocation;
+          if (!item.href.startsWith("tel:")) {
+            a.dataset.contactIntent = target.dataset.contactIntent;
+            a.href = target.href;
+          }
+          return;
+        }
         a.dataset.freckleType = freckleType(target);
         a.dataset.freckleLocation = contactLocation(target);
         if (item.href.startsWith("tel:")) return;
@@ -650,24 +700,26 @@
       // En Barcelona pecas y lunares comparten sección, pero no párrafo. Esperar al
       // primer encuadre del destino para no anularlo durante el salto inicial.
       if (!window.IntersectionObserver) return;
-      var block = anchor.closest(barcelonaFreckles ? "p" : "section") || anchor;
+      // Varias tarifas SMP comparten una sección larga: no arrastrar la del primer enlace
+      // hasta el final de la carta. En las introducciones sí se sigue la sección completa.
+      var block = smpPage && anchor === target ? anchor : anchor.closest(barcelonaFreckles ? "p" : "section") || anchor;
       var reached = false;
-      freckleObserver = new window.IntersectionObserver(function (entries, observer) {
-        if (observer !== freckleObserver) return;
+      contactObserver = new window.IntersectionObserver(function (entries, observer) {
+        if (observer !== contactObserver) return;
         for (var entry of entries) {
           if (entry.isIntersecting) reached = true;
           else if (reached) {
             observer.disconnect();
-            freckleObserver = null;
-            restoreFreckleContacts();
+            contactObserver = null;
+            restoreStickyContacts();
             break;
           }
         }
       });
-      freckleObserver.observe(block);
+      contactObserver.observe(block);
     }
-    window.addEventListener("hashchange", updateFreckleContacts);
-    updateFreckleContacts();
+    window.addEventListener("hashchange", updateStickyContacts);
+    updateStickyContacts();
   }
 
   // Solo las rutas explícitas de la carta cambian los enlaces generales.

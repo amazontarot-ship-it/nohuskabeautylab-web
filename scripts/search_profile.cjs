@@ -39,7 +39,9 @@ const cards={
 const slug=file=>file.split('/').pop().replace(/\.html$/,'');
 const pmuProfile=require('./pmu_profile.cjs');
 const freckleProfile=require('./freckle_profile.cjs');
-const info=file=>freckleProfile.cards[file]||pmuProfile.cards[file]||lipProfile.cards[file]||signatureProfile.cards[file]||cards[slug(file)]||[];
+const scalpProfile=require('./scalp_profile.cjs');
+const market=require('./market_profile.cjs');
+const info=file=>market.cards[file]||scalpProfile.cards[file]||freckleProfile.cards[file]||pmuProfile.cards[file]||lipProfile.cards[file]||signatureProfile.cards[file]||cards[slug(file)]||[];
 const ref=id=>({'@id':id});
 const type=(t,id)=>({'@type':t,'@id':id});
 const imageDir=home+'assets/rediseno/img/';
@@ -370,7 +372,8 @@ function format(file,h){
    }else return m;
    return open+JSON.stringify(j)+close;
  });
- return freckleProfile.format(file,pmuProfile.format(file,browProfile.format(file,require('./rate_contacts.cjs').format(file,h))));
+ h=freckleProfile.format(file,pmuProfile.format(file,browProfile.format(file,require('./rate_contacts.cjs').format(file,h))));
+ return market.format(file,scalpProfile.format(file,h));
 }
 function sitemap(xml){
  const dated=xml.replace(/<url><loc>https:\/\/nohuska\.com\/([^<]*)<\/loc>(?:<lastmod>[^<]+<\/lastmod>)?<\/url>/g,(m,path)=>{
@@ -381,6 +384,6 @@ function sitemap(xml){
    if(browProfile.pages.has(file))return '<url><loc>'+home+path+'</loc><lastmod>'+browProfile.updated+'</lastmod></url>';
    return info(file).length||['index.html','valentina.html','navidad-2026.html','tratamientos/guia-tratamientos-nohuska.html'].includes(file)?'<url><loc>'+home+path+'</loc><lastmod>2026-12-14</lastmod></url>':m;
  });
- return freckleProfile.sitemap(pmuProfile.sitemap(browProfile.imageSitemap(dated)));
+ return market.sitemap(scalpProfile.sitemap(freckleProfile.sitemap(pmuProfile.sitemap(browProfile.imageSitemap(dated)))));
 }
 module.exports={format,sitemap,updateCount,info,reviews,source};

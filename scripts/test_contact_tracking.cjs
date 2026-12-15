@@ -40,6 +40,7 @@ function createPage(options = {}) {
   if (options.waService) wa.dataset.service = options.waService;
   if (options.browSelector) new Element("select").id = "consultation-choice";
   const phone = new Element("a", "tel:+34624011715");
+  Object.assign(phone.dataset, options.phoneData);
   if (options.phoneService) phone.dataset.service = options.phoneService;
   const booksy = new Element("a", "https://booksy.com/es-es/192632_nohuska-beauty-lab");
   const maps = new Element("a", "https://www.google.com/maps/place/Nohuska");
@@ -424,7 +425,7 @@ assert.match(new URL(frecklesQA.wa.href).searchParams.get("text"),/WEB-PACK-DUO-
 assert.ok(frecklesQA.events().every(e=>e[2].test_event && e[2].debug_mode && e[2].freckle_type==="pack_duo"));
 
 // Reconstruir los contactos de las fichas publicables: no inventar textos, referencias ni tarifas.
-function freckleFixture(Element,loc) {
+function contactFixture(Element,loc) {
   const h=fs.readFileSync(path.join(__dirname,"..",loc.pathname),"utf8");
   const attr=(t,n)=>t.match(new RegExp('\\s'+n+'="([^"]*)"'))?.[1];
   const sticky=[], wa=[], tel=[], blocks=new Map();
@@ -449,6 +450,8 @@ function freckleFixture(Element,loc) {
     if (match.index<main || (bar>0 && match.index>bar) || attr(tag,"class")==="wa-float")sticky.push(el);
   }
   const query=selector=>{
+    const smp=selector.match(/^main a\[data-smp-target="([^"]+)"\]$/);
+    if(smp)return wa.find(a=>a.dataset.smpTarget===smp[1]);
     if (selector==="main #resultados video")return /<figure[^>]* id="resultados"[^>]*>\s*<video\b/.test(h) ? {name:"video"} : null;
     if (selector==='main a[data-rate-id="signature-freckles"]')return wa.find(a=>a.dataset.rateId==="signature-freckles");
     if (selector==='#lunares a[data-freckle-type="lunar_suerte"]')return wa.find(a=>a.dataset.freckleType==="lunar_suerte");
@@ -473,7 +476,7 @@ for (const url of [frecklesUrl,faceMenu,granFreckles]) {
     ])
   ];
   if(url===faceMenu)targets.push(["lunares",single,/Lunar de la suerte/i]);
-  const options={fixture:freckleFixture,url,inline:true,referrer:"https://chatgpt.com/"};
+  const options={fixture:contactFixture,url,inline:true,referrer:"https://chatgpt.com/"};
   const page=createPage(options);
   const {sticky,wa,tel}=page.fixture;
   const fixed=[...wa,...tel].filter(a=>!sticky.includes(a));
@@ -524,7 +527,7 @@ for (const url of [frecklesUrl,faceMenu,granFreckles]) {
   assert.equal(page.events().length,count);
 }
 // Restauración al salir de la sección. Un callback de la navegación anterior no invalida el nuevo.
-const contextual=createPage({url:frecklesUrl,fixture:freckleFixture,observer:TestObserver,consent:"denied"});
+const contextual=createPage({url:frecklesUrl,fixture:contactFixture,observer:TestObserver,consent:"denied"});
 const plainSticky=contactSnapshot(contextual.fixture.sticky);
 contextual.hash("pecas-nariz");
 const previousRoute=observer;
@@ -537,7 +540,7 @@ assert.equal(contextual.fixture.sticky[0].dataset.freckleType,"pack_duo");
 visible(currentRoute,false);
 assert.deepEqual(contactSnapshot(contextual.fixture.sticky),plainSticky);
 assert.equal(contextual.events().length,0);
-const contextualVideo=createPage({url:frecklesUrl,fixture:freckleFixture,observer:TestObserver,inline:true});
+const contextualVideo=createPage({url:frecklesUrl,fixture:contactFixture,observer:TestObserver,inline:true});
 contextualVideo.choose("granted");
 const watchVideo=observer;
 assert([...watchVideo.elements].some(e=>e.name==="video"));
@@ -547,6 +550,160 @@ watchVideo.show(1); watchVideo.show(1);
 assert.equal(contextualVideo.events().filter(e=>e[1]==="view_results").length,1);
 contextualVideo.reopen(); contextualVideo.choose("denied");
 assert.equal(watchVideo.elements.size,0);
+
+// SMP: la referencia estática funciona sin scripts. Con JS cambia el origen, no la tarifa.
+const smpTargets = {
+  entradas:"smp_entradas", coronilla:"smp_coronilla", densidad:"smp_densidad", "efecto-rapado":"smp_rapado",
+  cicatrices:"smp_cicatrices", "cicatrices-fue":"smp_cicatrices", "cicatriz-fut":"smp_cicatrices",
+  "post-injerto":"smp_post_injerto", mantenimiento:"smp_mantenimiento", "densidad-femenina":"smp_mujer",
+  "micropigmentacion-femenina":"smp_mujer", "micropigmentacion-masculina":"smp_hombre"
+};
+const smpPages = [
+  ["tratamientos/micropigmentacion-capilar-barcelona.html","barcelona","valoracion_capilar"],
+  ["tratamientos/micropigmentacion-capilar-granollers.html","granollers","valoracion_capilar"],
+  ["guias/micropigmentacion-capilar-mujer-densidad-entradas.html","sin-especificar","smp_mujer"],
+  ["guias/micropigmentacion-capilar-precio-duracion-sesiones.html","sin-especificar","valoracion_capilar"]
+];
+for(const [file,city,defaultType] of smpPages) {
+  const url="https://nohuska.com/"+file;
+  const options={url,fixture:contactFixture,inline:true,referrer:"https://chatgpt.com/"};
+  const page=createPage(options), {sticky,wa,tel}=page.fixture;
+  const contacts=[...wa,...tel], fixed=contacts.filter(a=>!sticky.includes(a));
+  assert.equal(sticky.length,6,file);
+  const baseline=contactSnapshot(sticky), untouched=contactSnapshot(fixed);
+  const direct=createPage({...options,referrer:""}).fixture;
+  page.choose("denied");
+  contacts.forEach(a=>a.click());
+  assert.equal(page.events().length,0);
+  assert.equal(page.window.sessionStorage.writes,0);
+  page.reopen(); page.choose("granted");
+  function checkContact(a,type,service) {
+    const call=a.href.startsWith("tel:");
+    if(call)assert.equal(a.href,"tel:+34624011715");
+    else {
+      assert.equal(new URL(a.href).pathname,"/34624011715");
+      assert.equal(paramsOf(a).split("Referencia: ").length,2);
+      assert.ok(paramsOf(a).endsWith("WEB-"+service.toUpperCase()+"-"+city.toUpperCase()+"-CHATGPT"),paramsOf(a));
+    }
+    const count=page.events().length;
+    a.click();
+    const events=Array.from(page.events().slice(count));
+    const booking=!call && a.dataset.contactIntent==="appointment";
+    assert.deepEqual(events.map(e=>e[1]),call?["click_call"]:booking?["click_whatsapp","booking_start"]:["click_whatsapp"]);
+    for (const [,,data] of events) {
+      assert.equal(data.smp_type,type);
+      assert.equal(data.service,service);
+      assert.equal(data.location,city);
+      assert.equal(data.smp_market,city==="sin-especificar"?undefined:"smp_"+city);
+      assert.equal(data.contact_intent,a.dataset.contactIntent);
+      assert.equal(data.source,"chatgpt");
+      assert.doesNotMatch(JSON.stringify(data),/Referencia:|disponibilidad|wa\.me|34624011715|freckle_type|brow_type|extension_type/);
+    }
+  }
+  for(const [i,a] of wa.entries()) {
+    assert.equal(paramsOf(a),paramsOf(direct.wa[i]).replace("DIRECTO-O-DESCONOCIDO","CHATGPT"));
+  }
+  for(const a of contacts) {
+    const type=sticky.includes(a)?defaultType:a.dataset.smpType;
+    assert.ok(type);
+    checkContact(a,type,a.dataset.service);
+  }
+  for(const [hash,type] of Object.entries(smpTargets)) {
+    page.hash(hash);
+    assert.deepEqual(contactSnapshot(fixed),untouched);
+    if(city==="sin-especificar") {
+      assert.deepEqual(contactSnapshot(sticky),baseline);
+      continue;
+    }
+    const initial=createPage({...options,url:url+"#"+hash});
+    assert.deepEqual(contactSnapshot(sticky),contactSnapshot(initial.fixture.sticky));
+    const target=wa.find(a=>a.dataset.smpTarget===(hash==="densidad-femenina"?"micropigmentacion-femenina":hash));
+    assert.ok(target && page.document.getElementById(hash),url+"#"+hash);
+    assert.equal(target.dataset.smpType,type);
+    assert.equal(target.dataset.contactIntent,"valuation");
+    for(const a of sticky) {
+      if (!a.href.startsWith("tel:")) {
+        assert.equal(a.href,target.href);
+        assert.equal(a.dataset.contactIntent,"valuation");
+      }
+      checkContact(a,type,target.dataset.service);
+    }
+  }
+  for(const hash of ["precios","private-value",""]) {
+    page.hash(hash);
+    assert.deepEqual(contactSnapshot(sticky),baseline);
+  }
+  page.reopen(); page.choose("denied");
+  const count=page.events().length;
+  page.hash("cicatrices-fue"); sticky.forEach(a=>a.click());
+  assert.equal(page.events().length,count);
+  if(city==="sin-especificar")continue;
+  const watched=createPage({...options,observer:TestObserver,consent:"denied"});
+  watched.hash("cicatrices-fue");
+  const obs=observer;
+  assert.ok(obs.elements.has(watched.document.getElementById("cicatrices-fue")));
+  obs.show(1);
+  assert.equal(watched.fixture.sticky[0].dataset.service,"cicatrices-fue");
+  obs.callback([{isIntersecting:false}],obs);
+  assert.deepEqual(contactSnapshot(watched.fixture.sticky),baseline);
+}
+const smpExample={smpType:"smp_entradas",smpLocation:"barcelona",service:"capilar-entradas",contactIntent:"valuation"};
+const smpUrl="https://nohuska.com/"+smpPages[0][0];
+const customRef="Hola.\n\nReferencia: WEB-CAPILAR-ENTRADAS-BARCELONA-ORIGEN-PREVIO";
+for(const [url,waData] of [[smpUrl,{...smpExample,smpType:"private-value"}],[smpUrl,{...smpExample,smpLocation:"private-value"}],
+  [frecklesUrl,smpExample],[smpUrl,{}]]) {
+  const page=createPage({url,waData,message:customRef,consent:"granted",referrer:"https://chatgpt.com/"});
+  page.wa.click();
+  assert.equal(paramsOf(page.wa),customRef);
+  assert.doesNotMatch(JSON.stringify(page.events()),/private-value|smp_type|smp_market/);
+}
+const qaSmp=createPage({url:smpUrl+"?utm_source=internal-test&utm_medium=qa&utm_campaign=whatsapp-qa-20261022",
+  waData:smpExample,message:customRef,consent:"granted"});
+qaSmp.wa.click();
+assert.equal(paramsOf(qaSmp.wa),customRef);
+assert.equal(qaSmp.events().length,1);
+assert.ok(qaSmp.events()[0][2].test_event && qaSmp.events()[0][2].debug_mode);
+
+// Una ciudad elegida en el CTA prevalece aunque la ficha y su ubicación por defecto sean otras.
+for (const [file,studioCity,details,segment] of [
+  ["tratamientos/cejas-granollers.html","barcelona",{service:"diseno-cejas"},{}],
+  ["tratamientos/micropigmentacion-labios-barcelona.html","granollers",{service:"lip-blush"},{}],
+  ["guias/micropigmentacion-labios-curacion-cuidados.html","sin-especificar",{service:"labios"},{}],
+  ["tratamientos/freckles-barcelona.html","granollers",fixedFreckles,{freckle_type:"pack_duo"}],
+  [smpPages[0][0],"granollers",smpExample,{smp_type:"smp_entradas",smp_market:"smp_granollers"}],
+  [smpPages[0][0],"sin-especificar",smpExample,{smp_type:"smp_entradas"}]
+]) {
+  const data={...details,studioCity,contactIntent:"appointment",fixedConsultation:""};
+  const prefix="Consulta.\n\nReferencia: WEB-"+details.service.toUpperCase()+"-"+studioCity.toUpperCase()+"-";
+  const page=createPage({url:"https://nohuska.com/"+file,inline:true,referrer:"https://chatgpt.com/",
+    waData:data,phoneData:{...details,studioCity},message:prefix+"DIRECTO-O-DESCONOCIDO"});
+  assert.equal(paramsOf(page.wa),prefix+"CHATGPT");
+  assert.equal(page.phone.href,"tel:+34624011715");
+  page.choose("denied");
+  page.wa.click(); page.phone.click();
+  assert.equal(page.events().length,0);
+  page.reopen(); page.choose("granted");
+  page.wa.click(); page.phone.click();
+  assert.deepEqual(Array.from(page.events(),e=>e[1]),["click_whatsapp","booking_start","click_call"]);
+  for(const [,,event] of page.events()) {
+    assert.equal(event.service,details.service);
+    assert.equal(event.location,studioCity);
+    assert.equal(event.source,"chatgpt");
+    for (const k of ["smp_type","smp_market","freckle_type"])assert.equal(event[k],segment[k]);
+  }
+  page.reopen(); page.choose("denied");
+  page.wa.click(); page.phone.click();
+  assert.equal(page.events().length,3);
+}
+for(const studioCity of ["ciudad-no-real","dato@example.invalid","barcelona-1234","__proto__",""]) {
+  const page=createPage({consent:"granted",waData:{studioCity},phoneData:{studioCity},referrer:"https://chatgpt.com/"});
+  page.wa.click(); page.phone.click();
+  assert.ok(page.events().every(e=>e[2].location==="granollers"));
+  assert.match(paramsOf(page.wa),/-GRANOLLERS-CHATGPT$/);
+  assert.doesNotMatch(JSON.stringify(page.window.dataLayer),/ciudad-no-real|dato@|barcelona-1234|__proto__/);
+}
+const preservedCity=createPage({waData:{studioCity:"barcelona"},message:customRef,referrer:"https://chatgpt.com/"});
+assert.equal(paramsOf(preservedCity.wa),customRef);
 
 const extensionsUrl = "https://nohuska.com/tratamientos/extensiones-pestanas-granollers.html";
 const extensionOptions = [
