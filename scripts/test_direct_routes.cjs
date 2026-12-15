@@ -1,0 +1,94 @@
+'use strict';
+
+// Enlaces tal como se entregan sin JavaScript. No llamar ni enviar mensajes o datos a terceros.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=path.resolve(__dirname,'..'),read=file=>fs.readFileSync(path.join(root,file),'utf8');
+const files=['','tratamientos','guias','pecas'].flatMap(dir=>fs.readdirSync(path.join(root,dir))
+  .filter(name=>name.endsWith('.html')).map(name=>path.posix.join(dir,name)));
+const attr=(tag,name)=>tag.match(new RegExp('\\s'+name+'="([^"]*)"'))?.[1];
+const llms=read('llms.txt'),base='https://nohuska.com/';
+const cards=new Map([
+  ['cejas',13],['pestanas',7],['micropigmentacion-labios',11],['micropigmentacion',8],
+  ['micropigmentacion-capilar',11],['limpieza-facial-coreana',12],['nohuska-men',17],['smile',9]
+].map(([key,n])=>[key==='smile'?'smile.html':'tratamientos/'+key+'-granollers.html',n]));
+const towns=['barcelona','granollers'];
+const markets=['GRANOLLERS','BARCELONA','SIN-ESPECIFICAR','VALLES-ORIENTAL','ESPANA'];
+const allRates=new Set();
+let total=0,withRoutes=0,cityLinks=0,feedback=0;
+assert.equal(files.length,57);
+for(const file of cards.keys())assert(files.includes(file),file);
+
+for(const file of files){
+  const html=read(file),ids=new Map(),prices=new Set(),places=new Set(),lists=[];
+  for(const [,id] of html.matchAll(/<[^>]*\sid="([^"]+)"[^>]*>/g))ids.set(id,(ids.get(id)||0)+1);
+  let count=0;
+  // Conservar los destinos históricos de tarifa que identifican el li en vez del enlace.
+  for(const [tag] of html.matchAll(/<li\b[^>]*>|<\/li\s*>|<a\b[^>]*>/gi)){
+    if(/^<li\b/i.test(tag)){lists.push(attr(tag,'id'));continue;}
+    if(/^<\/li/i.test(tag)){lists.pop();continue;}
+    const href=attr(tag,'href')||'', id=attr(tag,'id'), rate=attr(tag,'data-rate-id');
+    const chosen=towns.find(town=>id==='cita-'+town);
+    if(rate===undefined&&!(chosen&&cards.has(file))&&!href.startsWith('https://wa.me/'))continue;
+    const label=file+' · enlace '+(++count);
+    assert(href.startsWith('https://wa.me/34624011715?'),label+': destino WhatsApp');
+    const url=new URL(href.replaceAll('&amp;','&'));
+    assert.equal(url.origin+url.pathname,'https://wa.me/34624011715',label);
+    assert.deepEqual([...url.searchParams.keys()],['text'],label);
+    const service=attr(tag,'data-service'), message=url.searchParams.get('text');
+    // El enlace de atención posvisita no solicita una cita ni es una tarifa comercial.
+    if(file==='opina.html'&&!html.includes('application/ld+json')&&!service){
+      assert.equal(message,'Hola Nohuska, quiero comentaros mi experiencia');
+      feedback++;
+      continue;
+    }
+    assert(service&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(service),label+': servicio explícito');
+    assert.equal((message.match(/Referencia:/gi)||[]).length,1,label+': referencia única');
+    assert.equal((message.match(/WEB-/gi)||[]).length,1,label+': código WEB único');
+    const [body,ref]=message.split('\n\nReferencia: WEB-');
+    assert(body.trim().length>5 && ref,label+': mensaje y referencia separados');
+    const city=attr(tag,'data-studio-city')||attr(tag,'data-smp-location')||attr(tag,'data-freckle-location');
+    const market=markets.find(m=>ref===service.toUpperCase()+'-'+m+'-DIRECTO-O-DESCONOCIDO');
+    assert(market,label+': servicio, mercado u origen no válidos');
+    if(city)assert.equal(market,city.toUpperCase(),label+': ciudad de atribución');
+    if(rate!==undefined){
+      assert(cards.has(file),label+': tarifa fuera de carta');
+      assert.equal(service,rate,label+': servicio distinto de la tarifa');
+      assert(!prices.has(rate),label+': tarifa duplicada');
+      const target=id||lists.at(-1),jump=base+file+'#'+target;
+      assert(target&&ids.get(target)===1,label+': falta ancla única para '+rate);
+      assert(llms.includes(']('+jump+')'),label+': falta en llms.txt '+jump);
+      const line=llms.split('\n').find(l=>l.includes(']('+jump+')')&&l.includes('[WhatsApp Barcelona]'));
+      const alternate=new URL(line.match(/\[WhatsApp Barcelona\]\(([^)]+)\)$/)[1]);
+      assert.equal(alternate.origin+alternate.pathname,'https://wa.me/34624011715');
+      assert.deepEqual([...alternate.searchParams.keys()],['text']);
+      const bcn=alternate.searchParams.get('text');
+      assert.match(bcn,/Barcelona ciudad/);
+      assert.doesNotMatch(bcn,/granollers/i);
+      assert.equal(bcn.replace('Barcelona ciudad','Granollers').replace('-BARCELONA-','-GRANOLLERS-'),message,label+': sede alternativa, mismos precios y tratamiento');
+      assert(!allRates.has(jump),label+': dos tarifas comparten ancla');
+      allRates.add(jump);
+      prices.add(rate);
+    }
+    if(chosen&&cards.has(file)){
+      assert.equal(ids.get(id),1,label+': ancla de ciudad duplicada');
+      assert(llms.includes(']('+base+file+'#'+id+')'),label+': falta la cita por ciudad en llms.txt');
+      assert.equal(attr(tag,'data-studio-city'),chosen,label+': destino de ciudad');
+      assert.equal(market,chosen.toUpperCase(),label+': referencia de ciudad');
+      assert(body.includes(chosen==='barcelona'?'Barcelona':'Granollers'),label+': ciudad ausente');
+      assert(!body.includes(chosen==='barcelona'?'Granollers':'Barcelona'),label+': dos destinos en una cita');
+      places.add(chosen);
+    }
+  }
+  assert.equal(prices.size,cards.get(file)||0,file+': número de tarifas');
+  if(cards.has(file)){
+    assert.deepEqual(places,new Set(towns),file+': faltan citas por estudio');
+    cityLinks+=places.size;
+  }
+  if(count)withRoutes++;
+  total+=count;
+}
+assert.equal(allRates.size,88);
+assert.equal(cityLinks,16);
+assert(feedback<=1);
+assert(withRoutes>=53,'Han desaparecido enlaces de contacto de una página');
+console.log('PASS: '+files.length+' HTML, '+(total-feedback)+' WhatsApp con referencia y '+feedback+' posvisita; '+cards.size+' cartas, '+allRates.size+' anclas de tarifa en llms.txt y '+cityLinks+' contactos por estudio.');

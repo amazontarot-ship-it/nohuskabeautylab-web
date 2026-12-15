@@ -590,8 +590,8 @@
       if (freckleTypes.includes(link.dataset.freckleType)) {
         message = message.replace(/\n\nReferencia: WEB-[A-Z0-9_-]+-(GRANOLLERS|BARCELONA|VALLES-ORIENTAL|ESPANA)-DIRECTO-O-DESCONOCIDO$/, "");
       }
-      if (smpType(link) || studioCity(link)) {
-        message = message.replace(/\n\nReferencia: WEB-[A-Z0-9_-]+-(GRANOLLERS|BARCELONA|SIN-ESPECIFICAR)-DIRECTO-O-DESCONOCIDO$/, "");
+      if (smpType(link) || studioCity(link) || link.dataset.webReference !== undefined) {
+        message = message.replace(/\n\nReferencia: WEB-[A-Z0-9_-]+-(GRANOLLERS|BARCELONA|SIN-ESPECIFICAR|VALLES-ORIENTAL)-DIRECTO-O-DESCONOCIDO$/, "");
       }
       if (message.indexOf("Referencia: WEB-") === -1) {
         url.searchParams.set("text", message + "\n\nReferencia: " + buildReference(linkService, contactLocation(link)));

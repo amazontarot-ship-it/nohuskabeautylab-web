@@ -61,19 +61,23 @@ for(const [key,id,type,price,title] of choices){
   assert.equal(service.availableChannel.serviceLocation['@id'],business);
   assert.equal(service.potentialAction['@type'],'CommunicateAction');
   assert.equal(service.potentialAction.recipient['@id'],business);
-  const request=message(service.potentialAction.target);
+  const suffix='\n\nReferencia: WEB-'+key.toUpperCase()+'-GRANOLLERS-DIRECTO-O-DESCONOCIDO';
+  const full=message(service.potentialAction.target);
+  assert(full.endsWith(suffix),key+' official fallback');
+  const request=full.slice(0,-suffix.length);
+  assert(!request.includes('Referencia:'));
   assert.match(request,title);
   amount(request,price,key);
   const intent=price===0?'valuation':price===350?'quote':'appointment';
   assert.match(request,intent==='appointment'?/cita/i:/valoración gratuita/i);
-  for(const [group,ref] of [[alternative,true],[faq,false]]){
+  for(const group of [alternative,faq]){
     const link=one(group.filter(a=>attr(a,'data-service')===key),'WhatsApp: '+key);
     assert.equal(attr(link,'data-contact-intent'),intent);
     assert.equal(attr(link,'data-brow-type'),type);
     assert.equal(attr(link,'data-fixed-consultation'),'');
     assert.match(plain(link),title);
     amount(plain(link),price,key);
-    assert.equal(message(attr(link,'href')),request+(ref?'\n\nReferencia: WEB-'+key.toUpperCase()+'-GRANOLLERS-DIRECTO-O-DESCONOCIDO':''));
+    assert.equal(message(attr(link,'href')),request+suffix);
   }
   const label=one([...officialLine.matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)].filter(m=>m[2]===jump),'llms.txt: '+jump)[1];
   assert.match(label,title);

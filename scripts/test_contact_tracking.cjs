@@ -577,13 +577,13 @@ for(const [file,city,defaultType] of smpPages) {
   assert.equal(page.events().length,0);
   assert.equal(page.window.sessionStorage.writes,0);
   page.reopen(); page.choose("granted");
-  function checkContact(a,type,service) {
+  function checkContact(a,type,service,cityOverride=city) {
     const call=a.href.startsWith("tel:");
     if(call)assert.equal(a.href,"tel:+34624011715");
     else {
       assert.equal(new URL(a.href).pathname,"/34624011715");
       assert.equal(paramsOf(a).split("Referencia: ").length,2);
-      assert.ok(paramsOf(a).endsWith("WEB-"+service.toUpperCase()+"-"+city.toUpperCase()+"-CHATGPT"),paramsOf(a));
+      assert.ok(paramsOf(a).endsWith("WEB-"+service.toUpperCase()+"-"+cityOverride.toUpperCase()+"-CHATGPT"),paramsOf(a));
     }
     const count=page.events().length;
     a.click();
@@ -593,8 +593,8 @@ for(const [file,city,defaultType] of smpPages) {
     for (const [,,data] of events) {
       assert.equal(data.smp_type,type);
       assert.equal(data.service,service);
-      assert.equal(data.location,city);
-      assert.equal(data.smp_market,city==="sin-especificar"?undefined:"smp_"+city);
+      assert.equal(data.location,cityOverride);
+      assert.equal(data.smp_market,cityOverride==="sin-especificar"?undefined:"smp_"+cityOverride);
       assert.equal(data.contact_intent,a.dataset.contactIntent);
       assert.equal(data.source,"chatgpt");
       assert.doesNotMatch(JSON.stringify(data),/Referencia:|disponibilidad|wa\.me|34624011715|freckle_type|brow_type|extension_type/);
@@ -606,7 +606,7 @@ for(const [file,city,defaultType] of smpPages) {
   for(const a of contacts) {
     const type=sticky.includes(a)?defaultType:a.dataset.smpType;
     assert.ok(type);
-    checkContact(a,type,a.dataset.service);
+    checkContact(a,type,a.dataset.service,a.dataset.ctaPosition==="carta-barcelona"?"barcelona":city);
   }
   for(const [hash,type] of Object.entries(smpTargets)) {
     page.hash(hash);

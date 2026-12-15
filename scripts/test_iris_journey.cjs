@@ -28,7 +28,9 @@ for(const name of pages){
  for(const reference of ['', '\n\nReferencia: WEB-TEST-GRANOLLERS-INSTAGRAM-SOCIAL']){
   const options=getOptions(html).map(o=>({id:o.attributes.id,value:o.attributes.value,textContent:o.textContent,dataset:data(o.attributes)}));
   const links=[...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map(m=>({a:attrs(m[1]),content:m[2]})).filter(x=>x.a.href?.startsWith('https://wa.me/34624011715')).map(x=>{
-   const url=new URL(x.a.href);url.searchParams.set('text',(url.searchParams.get('text')||'')+reference);
+   const url=new URL(x.a.href),original=url.searchParams.get('text')||'';
+   assert.equal(original.split('Referencia: ').length,2,name+' single static reference');
+   url.searchParams.set('text',original.replace(/\n\nReferencia: WEB-[A-Z0-9_-]+-DIRECTO-O-DESCONOCIDO$/,'')+reference);
    return {href:url.href,textContent:plain(x.content),dataset:{...data(x.a),service:'test'}};
   });
   if(name==='extensiones-pestanas-granollers')assert(links.some(l=>/volumen/.test(l.textContent)&&l.dataset.fixedConsultation!==undefined));
