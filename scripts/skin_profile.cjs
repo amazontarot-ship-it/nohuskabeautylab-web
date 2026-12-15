@@ -167,6 +167,11 @@ const updatedPages=new Set([facial,area,guide].map(url=>url.slice(home.length)))
 function enrich(url,nodes,web){
  if([facial,area,guide].includes(url)){
    web.dateModified=updated;
+   if(url===facial||url===area){
+      // La sede y el empleador de Valentina son la misma empresa de la portada.
+      const place=nodes.find(x=>x['@id']===url+'#service').availableChannel.serviceLocation;
+      Object.assign(place,{'@id':business['@id'],'@type':['BeautySalon','LocalBusiness'],telephone:'+34624011715',url:home});
+   }
    if(url===guide){
       const article=nodes.find(x=>x['@type']==='Article');
       if(article)article.dateModified=updated;

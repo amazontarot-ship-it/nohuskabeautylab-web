@@ -206,7 +206,14 @@ for(const file of [new URL(facialURL).pathname.slice(1),'tratamientos/limpieza-f
  assert.equal(wa.origin+wa.pathname,'https://wa.me/34624011715');
  assert.match(wa.searchParams.get('text'),/reservar una limpieza facial coreana vegana K-Beauty de 50 € en Granollers/);
  assert(!find('valuation').searchParams.get('text').includes('€'));
- if(file.includes('valles-oriental'))assert.equal(graphs(html).find(n=>n['@type']==='Service').availableChannel.serviceUrl,ritual.offers.url);
+ if(file.startsWith('tratamientos/')){
+    const parts=graphs(html);
+    const channel=parts.find(n=>n['@id']==='https://nohuska.com/'+file+'#service').availableChannel;
+    assert.equal(channel.serviceUrl,ritual.offers.url);
+    assert.deepEqual(channel.serviceLocation['@type'],business['@type']);
+    assert.equal(channel.serviceLocation['@id'],parts.find(n=>n['@id']==='https://nohuska.com/#valentina').worksFor['@id']);
+    assert.equal(channel.serviceLocation.telephone,business.telephone);
+ }
 }
 const liftingUrl='https://nohuska.com/tratamientos/lifting-pestanas-granollers.html';
 const liftingHtml=read(new URL(liftingUrl).pathname.slice(1));
