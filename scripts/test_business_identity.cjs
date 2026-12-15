@@ -129,6 +129,21 @@ for(const file of files){
      assert.equal(s.offers.url,url);
    });
  }
+ if(file==='tratamientos/cejas-granollers.html'){
+   const catalog=nodes.find(x=>x['@id']==='https://nohuska.com/'+file+'#service').hasOfferCatalog.find(c=>c['@id'].endsWith('#carta'));
+   const rates=catalog.itemListElement.map(o=>o['@type']?o:nodes.find(n=>n.offers?.['@id']===o['@id']).offers);
+   assert.deepEqual(rates.map(o=>o.price??o.priceSpecification.minPrice),
+     ['10.00','15.00','35.00','45.00','55.00','257.00','277.00','287.00','327.00','350.00','50.00','177.00','0.00']);
+   assert(!rates[9].price&&rates[9].priceSpecification.minPrice==='350.00');
+   for(const [index,name] of ['Tinte híbrido de cejas con visagismo','Laminado de cejas sin tinte','Natural Brow™','Microblading','Nanoblading','Powder Brows','Técnica mixta','Corrección de trabajos antiguos','Repaso a las 6-8 semanas','Retoque anual','Valoración personalizada'].entries()){
+     const o=rates[index+2];
+     assert.equal(o.name,name);
+     assert.equal(o.seller['@id'],'https://nohuska.com/#business');
+     assert.equal(o.priceCurrency??o.priceSpecification.priceCurrency,'EUR');
+     if(index===7)expected.push([undefined,undefined,'350.00','EUR']);
+     else if(index!==8)expected.push([name,o.price,undefined,'EUR']); // Repaso validado aparte en prices().
+   }
+ }
  assert.deepEqual(prices(nodes),expected,file+': confirmed tariffs including minimum prices');
  assert(!/nuodermoestetica|Nuo Dermo|Plaça de la Porxada|931\s*41\s*48\s*60/i.test(html),file);
  assert(!/openingHoursSpecification/.test(html),'No invented opening schedule');

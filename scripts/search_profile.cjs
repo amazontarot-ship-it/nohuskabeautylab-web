@@ -1,5 +1,6 @@
 'use strict';
 const skinProfile=require('./skin_profile.cjs');
+const browProfile=require('./brow_profile.cjs');
 const lashProfile=require('./lash_profile.cjs');
 // Fuente de las fichas de búsqueda; genera HTML estático, sin peticiones del navegador.
 const home='https://nohuska.com/', business=home+'#business', website=home+'#website', founder=home+'#valentina';
@@ -13,9 +14,9 @@ const cards={
  'micropigmentacion-cejas-granollers':['Microblading en Granollers · Nanoblading de cejas | Nohuska','Micropigmentación de cejas en Granollers. Nanoblading pelo a pelo 277 € y microblading 257 €, sin repaso. Ver casos reales y pedir valoración gratuita.'],
  'micropigmentacion-granollers':['Micropigmentación en Granollers | Nohuska Beauty Lab','Micropigmentación en Granollers: cejas, labios, pecas y capilar. Consulta precios, descubre resultados reales y pide una valoración gratuita con Valentina.'],
  'powder-brows-granollers':['Powder Brows en Granollers · Sombreado de cejas | Nohuska','Powder Brows en Granollers: sombreado de cejas con un degradado suave y personalizado. Sesión de 287 € y repaso aparte de 50 €. Valoración gratuita.'],
- 'cejas-valles-oriental':['Microblading, nanoblading y diseño de cejas en el Vallès Oriental','En Granollers, Nohuska te ayuda a elegir entre diseño, laminado y micropigmentación de cejas. Microblading 257 € y nanoblading 277 €, sin repaso.'],
+ 'cejas-valles-oriental':['Microblading, nanoblading y diseño de cejas en el Vallès Oriental','¿Buscas dónde hacerte las cejas en el Vallès Oriental? Compara diseño, laminado y nanoblading. Consulta tu caso antes de venir al estudio de Granollers.'],
  'micropigmentacion-cejas-barcelona':['Nanoblading y microblading cerca de Barcelona | Nohuska','¿Vienes desde Barcelona? En el estudio de Granollers, nanoblading manual 277 € y microblading 257 €, sin repaso. Consulta tu caso antes de desplazarte.'],
- 'cejas-granollers':['Diseño de cejas en Granollers | Depilación y laminado · Nohuska','Depilación de cejas en Granollers: mantenimiento 10 € o diseño femenino con visagismo 15 €. En Nohuska Men, mantenimiento 15 € y diseño Premium 25 €.'],
+ 'cejas-granollers':['Diseño de cejas en Granollers | Depilación y laminado · Nohuska','Diseño y depilación de cejas en Granollers con Valentina. Compara laminado, tinte y micropigmentación, mira resultados reales y pide tu valoración gratuita.'],
  'limpieza-facial-coreana-granollers':['Limpieza facial en Granollers | Higiene coreana · Nohuska','K-Beauty Luxury Facial: higiene facial vegana con masaje facial, capilar y cervical. 50 € · 60 min aprox. Valoración de la piel gratuita en Granollers.'],
  'limpieza-facial-valles-oriental':['Limpieza facial en el Vallès Oriental | Nohuska Granollers','Higiene facial coreana para mujeres y hombres en Granollers: K-Beauty con masaje, 50 € en unos 60 min. Con Dermaplaning, 65 €. Consulta antes de venir.'],
  'limpieza-facial-coreana-que-es':[null,'¿Qué incluye la limpieza facial coreana? Conoce el ritual vegano de Nohuska, cuándo se valora la extracción y cómo elegir entre K-Beauty y Silk Skin Ritual.'],
@@ -352,11 +353,12 @@ function format(file,h){
    }else return m;
    return open+JSON.stringify(j)+close;
  });
- return require('./rate_contacts.cjs').format(file,h);
+ return browProfile.format(file,require('./rate_contacts.cjs').format(file,h));
 }
 function sitemap(xml){
  return xml.replace(/<url><loc>https:\/\/nohuska\.com\/([^<]*)<\/loc>(?:<lastmod>[^<]+<\/lastmod>)?<\/url>/g,(m,path)=>{
    const file=path||'index.html';
+   if(browProfile.pages.has(file))return '<url><loc>'+home+path+'</loc><lastmod>'+browProfile.updated+'</lastmod></url>';
    return info(file).length||['index.html','valentina.html','navidad-2026.html','tratamientos/guia-tratamientos-nohuska.html'].includes(file)?'<url><loc>'+home+path+'</loc><lastmod>2026-12-14</lastmod></url>':m;
  });
 }
