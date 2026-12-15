@@ -4,7 +4,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const root=path.resolve(__dirname,'..'),before='5e42f6e9879b6b9ddff00ea06d17ad8b855ead29';
 const read=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r/g,'');
 const files=['','tratamientos','guias','pecas'].flatMap(dir=>fs.readdirSync(path.join(root,dir))
- .filter(n=>n.endsWith('.html')).map(n=>path.posix.join(dir,n)));
+ .filter(n=>n.endsWith('.html') && n!=='nohuska-partners.html').map(n=>path.posix.join(dir,n)));
+assert.equal(files.length,57);
 const batch=require('node:child_process').execFileSync('git',['cat-file','--batch'],
  {cwd:root,input:files.map(f=>before+':'+f+'\n').join(''),maxBuffer:20e6});
 const llms=read('llms.txt'),rates=new Map(),additions=new Map();
@@ -17,7 +18,7 @@ for(const f of files){
  assert(size,f);
  const old=batch.subarray(end+1,end+1+size).toString().replace(/\r/g,''),now=read(f);
  offset=end+size+2;
- assert.deepEqual(now.match(protectedTags),old.match(protectedTags),f);
+ assert.deepEqual(now.match(protectedTags),require('./partner_profile.cjs').format(f,old).match(protectedTags),f);
  assert.deepEqual(contacts(now).filter(t=>!attr(t,'id')?.startsWith('bcn-')),contacts(old),f);
  for(const tag of contacts(old)){
    if(f!=='opina.html'&&attr(tag,'href').startsWith('https:'))original++;

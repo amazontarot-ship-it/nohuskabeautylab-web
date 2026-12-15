@@ -203,6 +203,7 @@
   }
 
   function getLocation() {
+    if (path.endsWith("/nohuska-partners.html")) return "sin-especificar";
     if (path.indexOf("barcelona") !== -1) return "barcelona";
     if (path.indexOf("valles-oriental") !== -1) return "valles-oriental";
     if (path.indexOf("espana") !== -1) return "espana";
@@ -559,6 +560,12 @@
       eventData.service = serviceChoice.value;
     }
     if (link.dataset.contactIntent) eventData.contact_intent = link.dataset.contactIntent;
+    if (link.dataset.contactIntent === "partnership") {
+      eventData.location = "sin-especificar";
+      eventData.audience = "b2b";
+      window.gtag("event", method === "call" ? "click_partner_call" : "click_partner_whatsapp", eventData);
+      return;
+    }
     if (eventName === "click_whatsapp" || eventName === "click_call") {
       eventData.location = contactLocation(link);
       addExtensionType(eventData, link);
@@ -593,7 +600,7 @@
       if (smpType(link) || studioCity(link) || link.dataset.webReference !== undefined) {
         message = message.replace(/\n\nReferencia: WEB-[A-Z0-9_-]+-(GRANOLLERS|BARCELONA|SIN-ESPECIFICAR|VALLES-ORIENTAL)-DIRECTO-O-DESCONOCIDO$/, "");
       }
-      if (message.indexOf("Referencia: WEB-") === -1) {
+      if (link.dataset.contactIntent !== "partnership" && message.indexOf("Referencia: WEB-") === -1) {
         url.searchParams.set("text", message + "\n\nReferencia: " + buildReference(linkService, contactLocation(link)));
         link.href = url.toString();
       }

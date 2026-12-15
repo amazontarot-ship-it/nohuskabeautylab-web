@@ -15,7 +15,8 @@ const towns=['barcelona','granollers'];
 const markets=['GRANOLLERS','BARCELONA','SIN-ESPECIFICAR','VALLES-ORIENTAL','ESPANA'];
 const allRates=new Set();
 let total=0,withRoutes=0,cityLinks=0,feedback=0;
-assert.equal(files.length,57);
+assert.equal(files.length,58);
+let professional=0;
 for(const file of cards.keys())assert(files.includes(file),file);
 
 for(const file of files){
@@ -35,6 +36,13 @@ for(const file of files){
     assert.equal(url.origin+url.pathname,'https://wa.me/34624011715',label);
     assert.deepEqual([...url.searchParams.keys()],['text'],label);
     const service=attr(tag,'data-service'), message=url.searchParams.get('text');
+    if(file==='nohuska-partners.html'){
+      assert.equal(service,'partners');
+      assert.equal(attr(tag,'data-contact-intent'),'partnership');
+      assert.equal(message,'Hola, Valentina. Tengo un centro y me gustaría recibir información sobre Nohuska Partners para incorporar vuestros tratamientos mediante una colaboración profesional. ¿Podemos hablar?');
+      professional++;
+      continue;
+    }
     // El enlace de atención posvisita no solicita una cita ni es una tarifa comercial.
     if(file==='opina.html'&&!html.includes('application/ld+json')&&!service){
       assert.equal(message,'Hola Nohuska, quiero comentaros mi experiencia');
@@ -88,7 +96,9 @@ for(const file of files){
   total+=count;
 }
 assert.equal(allRates.size,88);
+assert.equal(professional,4);
+assert.equal(total-feedback-professional,672);
 assert.equal(cityLinks,16);
 assert(feedback<=1);
 assert(withRoutes>=53,'Han desaparecido enlaces de contacto de una página');
-console.log('PASS: '+files.length+' HTML, '+(total-feedback)+' WhatsApp con referencia y '+feedback+' posvisita; '+cards.size+' cartas, '+allRates.size+' anclas de tarifa en llms.txt y '+cityLinks+' contactos por estudio.');
+console.log('PASS: '+files.length+' HTML, '+(total-feedback-professional)+' WhatsApp con referencia, '+professional+' profesionales, '+feedback+' posvisita; '+cards.size+' cartas, '+allRates.size+' anclas de tarifa en llms.txt y '+cityLinks+' contactos por estudio.');

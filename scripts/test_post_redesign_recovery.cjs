@@ -22,5 +22,8 @@ for(const name of ['valentina-academy-diciembre','valentina-mascarilla-diciembre
  assert(fs.statSync(webp).size<fs.statSync(png).size);
  assert(fs.readFileSync(png).equals(execFileSync('git',['show','80477a0:assets/rediseno/img/'+name+'.png'],{cwd:root,maxBuffer:5000000})),'Original image unchanged');
 }
-assert.equal(execFileSync('git',['diff','80477a0','--','assets/rediseno/css/site.css'],{cwd:root,encoding:'utf8'}),'','Approved design stylesheet unchanged');
+const css='assets/rediseno/css/site.css';
+const approved=execFileSync('git',['show','80477a0:'+css],{cwd:root,encoding:'utf8'}).replace(/\r/g,'');
+const desktopMenu='@media (min-width:1281px){\n  .nav>a,.nav-item>button{white-space:nowrap;padding-inline:clamp(4px,calc(5vw - 60px),14px)}\n}\n';
+assert.equal(read(css).replace(/\r/g,''),approved.replace('@media (max-width:1280px){',desktopMenu+'@media (max-width:1280px){'),'Only authorized Partners desktop navigation fit');
 console.log('PASS: seven editorial pages preserve consent, prices, original photos and CSS; SEO unchanged except the explicitly tested Smile metadata/Service.');

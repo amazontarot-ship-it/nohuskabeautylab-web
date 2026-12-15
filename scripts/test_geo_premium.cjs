@@ -13,7 +13,16 @@ const confirmedFacialFaq={
  'tratamientos/facial-contouring-granollers.html':['El precio es a valoración, porque depende de las zonas y la intensidad. La valoración es gratuita y te damos el presupuesto antes de reservar.','Facial Contouring tiene un precio desde 350 €, según las zonas y la intensidad. La valoración es gratuita y confirmamos el presupuesto antes de reservar.'],
  'tratamientos/micropigmentacion-blush-granollers.html':['El precio es a valoración, según la zona y la intensidad. La valoración es gratuita y te damos el presupuesto antes de reservar.','La micropigmentación Blush tiene un precio desde 297 €, según la zona y la intensidad. La valoración es gratuita y confirmamos el presupuesto antes de reservar.']
 };
+const partners='nohuska-partners.html';
+assert(files.includes(partners)&&files.length===58,'57 established pages plus Partners');
 for(const file of files){
+ if(file===partners){
+   const page=read(file);
+   assert.equal(require('./partner_profile.cjs').format(file,page),page,'Partner navigation is complete');
+   assert.equal(matches(page,/<h1\b/g).length,1);
+   assert(!page.includes('data-rate-id='),'No customer rate selector on Partners');
+   continue; // No previous version of this B2B page.
+ }
  const h=read(file),old=require('./search_profile.cjs').format(file,before(file));
  if(file==='index.html'||file==='tratamientos/micropigmentacion-cejas-granollers.html'){
   const videos=matches(h,/<video\b[^>]*>/g);
@@ -40,11 +49,15 @@ for(const file of files){
  if(!visibleChanges.has(file))assert.equal(body(h),expectedBody,file+': entire visible body unchanged except exact confirmed facial FAQ');
  if(!['smile.html','tratamientos/lifting-pestanas-granollers.html'].includes(file))assert.equal(h.match(/<title>(.*?)<\/title>/)[1],old.match(/<title>(.*?)<\/title>/)[1],file+': established title unchanged');
 }
-for(const file of ['assets/rediseno/css/site.css','assets/rediseno/css/indexed.css','assets/rediseno/js/site.js','robots.txt'])assert.equal(read(file),before(file),file+': no design or indexing change');
+const site='assets/rediseno/css/site.css';
+const desktopNav='@media (min-width:1281px){\n  .nav>a,.nav-item>button{white-space:nowrap;padding-inline:clamp(4px,calc(5vw - 60px),14px)}\n}\n';
+assert.equal(read(site),before(site).replace('/* ---------- Responsive ---------- */\n','$&'+desktopNav),'Only desktop menu spacing accommodates Partners');
+for(const file of ['assets/rediseno/css/indexed.css','assets/rediseno/js/site.js','robots.txt'])assert.equal(read(file),before(file),file+': no design or indexing change');
 const journey='assets/nohuska-recorrido.js';
 assert.equal(read(journey),before(journey).replace('choice.value.toUpperCase()', '(option.dataset.referenceService || choice.value).toUpperCase()'),'Only maintenance reference varies');
 // Preserve consent and attribution in order, accounting for the city override and shared click guard.
 const amendedLines=new Map([
+ ['      if (message.indexOf("Referencia: WEB-") === -1) {','      if (link.dataset.contactIntent !== "partnership" && message.indexOf("Referencia: WEB-") === -1) {'],
  ["  function buildReference(serviceName) {","  function buildReference(serviceName, contactLocation) {"],
  ["    var result = \"WEB-\" + serviceName.toUpperCase() + \"-\" + locationName.toUpperCase() + \"-\" + source.toUpperCase();","    var result = \"WEB-\" + serviceName.toUpperCase() + \"-\" + (contactLocation || locationName).toUpperCase() + \"-\" + source.toUpperCase();"],
  ["    if (eventName === \"click_whatsapp\" || eventName === \"click_call\") addExtensionType(eventData, link);","    if (eventName === \"click_whatsapp\" || eventName === \"click_call\") {"],

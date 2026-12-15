@@ -316,6 +316,9 @@ ul,ol{margin:0;padding:0;list-style:none}
 @keyframes settle{from{transform:scale(1.06)}}
 
 /* ---------- Responsive ---------- */
+@media (min-width:1281px){
+  .nav>a,.nav-item>button{white-space:nowrap;padding-inline:clamp(4px,calc(5vw - 60px),14px)}
+}
 @media (max-width:1280px){
   .reviews{grid-template-columns:minmax(0,1fr)}
   .header .container{gap:12px}

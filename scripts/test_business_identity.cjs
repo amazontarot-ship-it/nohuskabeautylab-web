@@ -45,6 +45,13 @@ const prices=values=>{const list=[];walk(values,n=>{
 });return list};
 assert.equal(execFileSync('git',['ls-files','outputs/','docs/','backups/','SEO-*.md','ANTES-DE-PUBLICAR.md'],{cwd:root,encoding:'utf8'}).trim(),'','No internal records published');
 for(const file of files){
+ if(file==='nohuska-partners.html'){
+   const html=read(file), graph=graphs(html);
+   assert.equal(graph.filter(n=>n['@type']==='Service'&&n.name==='Nohuska Partners').length,1);
+   assert.deepEqual(prices(graph),[]);
+   assert(!html.includes('€'));
+   continue;
+ }
  const html=read(file),before=baseline(file),nodes=graphs(html);
  assert.deepEqual(nodes,graphs(before),file+': exact business, pages, images, offers and FAQ');
  const approved=execFileSync('git',['show',profile.source+':'+file],{cwd:root,encoding:'utf8'});
@@ -513,6 +520,7 @@ assert(business.sameAs.some(u=>u.includes('maps.apple.com/place?place-id=IDBEF40
 assert(read('opina.html').includes('https://g.page/r/CbhT2P__bcl1EBM/review'));
 for(const file of ['index.html','resultados.html','valentina.html','the-soul-of-nohuska.html','formacion.html','contacto.html'])assert.equal(read(file).replace(/\r/g,''),baseline(file).replace(/\r/g,''),file+': approved identity page unchanged');
 assert.equal(read('smile.html').slice(read('smile.html').indexOf('<header')).replace(/\r/g,''),baseline('smile.html').slice(baseline('smile.html').indexOf('<header')).replace(/\r/g,''),'Smile visible design and content unchanged');
-assert.equal(read('assets/rediseno/css/site.css').replace(/\r/g,''),baseline('assets/rediseno/css/site.css').replace(/\r/g,''));
+const desktopMenu='@media (min-width:1281px){\n  .nav>a,.nav-item>button{white-space:nowrap;padding-inline:clamp(4px,calc(5vw - 60px),14px)}\n}\n';
+assert.equal(read('assets/rediseno/css/site.css').replace(/\r/g,''),baseline('assets/rediseno/css/site.css').replace(/\r/g,'').replace('@media (max-width:1280px){',desktopMenu+'@media (max-width:1280px){'));
 assert.equal(read('assets/rediseno/js/site.js').replace(/\r/g,''),baseline('assets/rediseno/js/site.js').replace(/\r/g,''));
 console.log('PASS: 57 pages preserve business identity, structured service facts/prices, authentic Maps links and visible FAQ; approved identity pages/CSS/JS unchanged.');

@@ -24,9 +24,16 @@ function checkUrl(value,file){
  assert(url.hash&&read(file).includes('id="'+url.hash.slice(1)+'"'),value+': existing visible destination');
 }
 let serviceCount=0,offerCount=0;
+const partners='nohuska-partners.html';
+assert(files.includes(partners)&&files.length===58,'57 established pages plus Partners');
 for(const file of files){
  const html=read(file),blocks=[...html.matchAll(block)];
  assert.equal(blocks.length,expected[file]?1:0,file+': exact schema scope');
+ if(file===partners){
+   assert.equal(require('./partner_profile.cjs').format(file,html),html,'Partner navigation is complete');
+   assert(html.includes('<link rel="canonical" href="https://nohuska.com/'+file+'">'));
+   continue; // This page did not exist in the baseline commit.
+ }
  assert.equal(html.replace(block,''),require('./search_profile.cjs').format(file,before(file)),file+': only approved metadata, review counter and service catalogue; preserve media and contact');
  if(!expected[file])continue;
  assert(html.indexOf(blocks[0][0])<html.indexOf('</head>'),'Schema stays in head');
@@ -59,4 +66,4 @@ for(const id of ['ritual','dermapen','dermaplaning','rutina','programas'])assert
 let sitemap=before('sitemap.xml');
 for(const file of [pmu,skin])sitemap=sitemap.replace('https://nohuska.com/'+file+'</loc><lastmod>2026-12-08','https://nohuska.com/'+file+'</loc><lastmod>2026-12-09');
 assert.equal(read('sitemap.xml'),require('./search_profile.cjs').sitemap(sitemap),'No URLs or unrelated dates change');
-console.log('PASS: 7 services, 12 confirmed offers and existing anchor destinations; 57 HTML pages otherwise byte-for-byte unchanged after normalizing line endings.');
+console.log('PASS: 7 services, 12 confirmed offers and existing anchor destinations; 57 HTML pages match approved transformations; Partners has no tariff block.');
