@@ -1,5 +1,6 @@
 'use strict';
 const skinProfile=require('./skin_profile.cjs');
+const lipProfile=require('./lip_profile.cjs');
 const browProfile=require('./brow_profile.cjs');
 const lashProfile=require('./lash_profile.cjs');
 // Fuente de las fichas de búsqueda; genera HTML estático, sin peticiones del navegador.
@@ -35,7 +36,7 @@ const cards={
  'resultados':[null,'Casos propios de nanoblading, Natural Brow™, lifting, labios, pecas y micropigmentación capilar en Granollers. Compara los resultados de Nohuska.']
 };
 const slug=file=>file.split('/').pop().replace(/\.html$/,'');
-const info=file=>signatureProfile.cards[file]||cards[slug(file)]||[];
+const info=file=>lipProfile.cards[file]||signatureProfile.cards[file]||cards[slug(file)]||[];
 const ref=id=>({'@id':id});
 const type=(t,id)=>({'@type':t,'@id':id});
 const imageDir=home+'assets/rediseno/img/';
@@ -230,6 +231,7 @@ function enrich(nodes,url,title,description,image,html){
  skinProfile.enrich(url,nodes,web);
  signatureProfile.enrich(url,nodes,web,html);
  require('./choice_profile.cjs').enrich(nodes,web,url);
+ lipProfile.enrich(url,nodes,web,html);
  if(!page)nodes.push(web);
  if(url===pmu||key==='limpieza-facial-coreana-granollers'){
    const extra=url===pmu?['powder-brows','tecnica-mixta','correccion']:['dermapen','dermaplaning','rutina','programas'];
@@ -309,6 +311,7 @@ function format(file,h){
  h=skinProfile.copy(url,h);
  h=signatureProfile.copy(file,h);
  h=require('./choice_profile.cjs').copy(file,h);
+ h=h.replace(/<main\b[\s\S]*?<\/main>/,body=>lipProfile.copy(file,body,{...reviews,checked:'15 de diciembre de 2026'}));
  const [newTitle,newDesc]=info(file),title=newTitle||h.match(/<title>(.*?)<\/title>/)[1],desc=newDesc||meta(h,'description');
  const hero=h.match(/<img [^>]+>/i)?.[0],src=attr(hero,'src');
  const heroURL=src&&new URL(src,url).href;
@@ -323,8 +326,14 @@ function format(file,h){
    return t.replace(/content="[^"]*"/,'content="'+content+'"');
  });
  const extra=Object.entries(fields).map(([k,v])=>'<meta '+(k.startsWith('og:')?'property':'name')+'="'+k+'" content="'+v+'">');
- if((url===lam||['tratamientos/micropigmentacion-pecas-granollers.html','index.html','tratamientos/micropigmentacion-cejas-granollers.html','tratamientos/micropigmentacion-cejas-barcelona.html','tratamientos/limpieza-facial-coreana-granollers.html'].includes(file))&&heroURL&&!h.includes('as="image"')){
+ if((url===lam||['tratamientos/micropigmentacion-pecas-granollers.html','index.html','tratamientos/micropigmentacion-cejas-granollers.html','tratamientos/micropigmentacion-cejas-barcelona.html','tratamientos/limpieza-facial-coreana-granollers.html','tratamientos/micropigmentacion-labios-granollers.html'].includes(file))&&heroURL&&!h.includes('as="image"')){
    h=h.replace(/<link [^>]*as="font"[^>]*>/,m=>m+'\n<link rel="preload" as="image" href="'+src+'" fetchpriority="high">');
+ }
+ if(file==='tratamientos/micropigmentacion-labios-granollers.html'){
+   // Cargar las dos variantes que intervienen en el primer ajuste de líneas de la portada.
+   const fonts=['dm-sans-latin-wght-normal','cormorant-latin-wght-italic']
+     .map(font=>'<link as="font" crossorigin="" href="/assets/rediseno/fonts/'+font+'.woff2" rel="preload" type="font/woff2"/>');
+   h=h.replace('<link rel="preload" as="image"',fonts.join('\n')+'\n<link rel="preload" as="image"');
  }
  h=originalPhoto(file,h);
  if(extra.length)h=h.replace('</head>',extra.join('\n')+'\n</head>');
@@ -358,6 +367,7 @@ function format(file,h){
 function sitemap(xml){
  const dated=xml.replace(/<url><loc>https:\/\/nohuska\.com\/([^<]*)<\/loc>(?:<lastmod>[^<]+<\/lastmod>)?<\/url>/g,(m,path)=>{
    const file=path||'index.html';
+   if(lipProfile.pages.has(file))return '<url><loc>'+home+path+'</loc><lastmod>'+lipProfile.updated+'</lastmod></url>';
    if(skinProfile.updatedPages.has(file))return '<url><loc>'+home+path+'</loc><lastmod>'+skinProfile.updated+'</lastmod></url>';
    if(lashProfile.updatedPages.has(file))return '<url><loc>'+home+path+'</loc><lastmod>'+lashProfile.updated+'</lastmod></url>';
    if(browProfile.pages.has(file))return '<url><loc>'+home+path+'</loc><lastmod>'+browProfile.updated+'</lastmod></url>';

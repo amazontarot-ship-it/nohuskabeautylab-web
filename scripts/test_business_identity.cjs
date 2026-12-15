@@ -144,6 +144,23 @@ for(const file of files){
      else if(index!==8)expected.push([name,o.price,undefined,'EUR']); // Repaso validado aparte en prices().
    }
  }
+ if(file==='tratamientos/micropigmentacion-labios-granollers.html'){
+   const url='https://nohuska.com/'+file;
+   const svc=nodes.find(x=>x['@id']===url+'#service');
+   const approvedLip=[['Lip Blush',285],['Candy Lips',285],['Powder Lips',285],['Labios 3D',325],['Dark Lips',350],
+     ['Repaso de labios',60],['Sesión adicional de neutralización',150],['Retoque anual de labios',175],['Valoración de micropigmentación labial',0]];
+   const offers=svc.hasOfferCatalog.itemListElement;
+   assert.equal(offers.length,approvedLip.length);
+   approvedLip.forEach(([name,price],i)=>{
+     const o=offers[i];
+     assert.equal(o.name,name);
+     assert.equal(o.itemOffered.name,name);
+     assert(o.url.startsWith(url+'#') && html.includes(' id="'+new URL(o.url).hash.slice(1)+'"'),o.url);
+     expected.push(name==='Dark Lips'?[undefined,undefined,price.toFixed(2),'EUR']:[name,price.toFixed(2),undefined,'EUR']);
+   });
+   assert.equal(svc.availableChannel.serviceUrl,url+'#reservar');
+   assert.deepEqual(svc.potentialAction.map(a=>a.target),[url+'#valoracion-gratuita',url+'#reservar']);
+ }
  assert.deepEqual(prices(nodes),expected,file+': confirmed tariffs including minimum prices');
  assert(!/nuodermoestetica|Nuo Dermo|Plaça de la Porxada|931\s*41\s*48\s*60/i.test(html),file);
  assert(!/openingHoursSpecification/.test(html),'No invented opening schedule');
