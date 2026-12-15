@@ -45,7 +45,9 @@ function bind(file,type,tag,intent,anchor){
  return start.slice(0,-1)+' data-freckle-type="'+type+'"'+(city(file)?' data-freckle-location="'+city(file)+'"':'')+(anchor?' id="'+anchor+'"':'')+'>';
 }
 function direct(file,type,text,id,request='valuation'){
- const a=bind(file,type,'<a href="" data-cta-position="detalle-'+type+'" style="color:inherit;text-decoration:inherit">',request,id);
+ // Preserve a visible target below the sticky header after web fonts settle on tablets.
+ const offset=id==='valoracion-lunares'?';scroll-margin-top:96px':'';
+ const a=bind(file,type,'<a href="" data-cta-position="detalle-'+type+'" style="color:inherit;text-decoration:inherit'+offset+'">',request,id);
  const label=/^\d+ €$/.test(text)?' aria-label="Pedir cita: '+offers[type][0]+', '+text+'"':'';
  return a.slice(0,-1)+label+'>'+text+'</a>';
 }
@@ -75,6 +77,8 @@ function local(file,h){
    .replace('<a class="btn btn--line" href="/'+facial+'#carta">Ver precios','<a class="btn btn--line" href="'+(file===bcn?'#precios':'/'+facial+'#carta')+'">Ver precios');
  if(file===bcn){
    h=h.replace('>pecas en Granollers</a>.</p></details>','>pecas en Granollers</a>.'+reviews+'</p></details>')
+    .replace('Si reservas en Barcelona, el diseño y la micropigmentación de pecas se realizan allí. Te facilitamos la dirección por privado.',
+     'Si eliges Barcelona, tanto el diseño como la sesión se realizan en Barcelona ciudad. Te facilitamos la dirección por privado. '+related(bcn+'#valoracion-gratuita','Pide tu valoración en Barcelona')+'.')
     .replace('<span class="label">Signature Freckles','<span class="label" id="signature-freckles">Signature Freckles')
     .replace('<p class="lead">','<p class="lead" id="pecas-hiperrealistas">')
     .replace('<figure class="photo hero-video"','<figure id="resultados" class="photo hero-video"')
@@ -108,7 +112,7 @@ function local(file,h){
      '<p>Sí. '+price+' Valentina confirma el importe en la valoración gratuita.</p>')
     .replace('No se borran al desmaquillarte.', 'El tatuaje de pecas de Nohuska es una micropigmentación semipermanente. No se borra al desmaquillarte.')
     .replace('Sí. Revisamos la piel, el efecto que buscas y si el tratamiento es adecuado antes de reservar la sesión.',
-     'Sí. Revisamos tu piel y el efecto que buscas. Si prefieres un único punto de belleza, descubre el '+related(facial+'#lunares','lunar de la suerte')+'.');
+     'Sí. Valentina revisa tu piel y el efecto que buscas. Signature Freckles parte de 190 €. El '+related(facial+'#lunares','lunar de la suerte · Beauty Spot')+' es otro servicio: 65 € por un lunar, 110 € por dos (Dúo) o 150 € por tres (Fortuna). Puedes pedir cita en '+related(facial+'#lunares','Granollers')+' o en '+related(bcn+'#beauty-spot','Barcelona ciudad')+'.');
  }
  return h;
 }
