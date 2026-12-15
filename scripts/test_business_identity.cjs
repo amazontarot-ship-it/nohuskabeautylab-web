@@ -113,6 +113,9 @@ for(const file of files){
    assert.deepEqual(expected.map(row=>row[1]),['55.00','35.00','35.00']);
    const checks=[['pelo-a-pelo','Extensiones pelo a pelo',55],['click-lash','Click Lash',35],['volumen','Extensiones de volumen',55],
     ['relleno','Relleno de extensiones',35],['retirada','Retirada de extensiones',15],['valoracion-gratuita','Valoración gratuita',0]];
+   const image=nodes.find(x=>x['@type']==='WebPage').primaryImageOfPage;
+   assert.deepEqual(image.creator,{'@id':'https://nohuska.com/#business','@type':'Organization',name:'Nohuska Beauty Lab'});
+   assert.equal(image.creditText,image.creator.name);
    const cat=nodes.find(x=>x['@type']==='WebPage').mainEntity;
    assert.equal(cat['@type'],'OfferCatalog');
    assert.equal(new Set(cat.itemListElement.map(o=>o['@id'])).size,checks.length);

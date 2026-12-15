@@ -107,6 +107,10 @@ function enrich(url,nodes,web,html){
  const cat={'@type':'OfferCatalog',...ref('catalogo'),name:'Extensiones de pestañas en Granollers: Click Lash, pelo a pelo y volumen',
    url:page,itemListElement:offers.map(ref)};
  web.dateModified='2026-12-15';
+ // Google Images requiere Organization o Person explícitos para el crédito ya existente.
+ const author=nodes.find(x=>x['@id']===business['@id']);
+ web.primaryImageOfPage.creator={...business,'@type':'Organization',name:author.name};
+ web.primaryImageOfPage.creditText=author.name;
  web.mainEntity=cat;
  web.about=services.map(s=>({'@id':s['@id']})).concat(ref('colores-extensiones'));
  web.relatedLink.push(page+'#reservar',page+'#precios',page+'#valoracion-gratuita');
