@@ -8,24 +8,33 @@ const forMen=men+'#facial', ritual=facial+'#ritual', assessment=facial+'#valorac
 const ref=id=>({'@id':id}), business=ref(home+'#business');
 const link=(url,copy)=>'<a href="'+url.slice(home.length-1)+'">'+copy+'</a>';
 const ca=name=>({'@value':name,'@language':'ca'});
+const updated='2026-12-15', soul=home+'the-soul-of-nohuska.html';
+const appointment=facial+'#reservar';
+const message='Hola, Nohuska. Quiero reservar una limpieza facial coreana vegana K-Beauty de 50 € en Granollers. ¿Qué disponibilidad tenéis?';
+const whatsapp='https://wa.me/34624011715?text='+encodeURIComponent(message);
+const purpose='Nohuska Beauty Lab destina el 5 % de sus beneficios a la protección animal.';
+const description='K-Beauty Luxury Facial es la limpieza facial coreana vegana de Nohuska Beauty Lab en Granollers. Por 50 € incluye limpieza e hidratación adaptadas a tu piel y masaje facial, cervical y capilar. La cita dura unos 60 minutos.';
+const direct='<a href="'+whatsapp+'" data-contact-intent="appointment" data-service="kbeauty" data-fixed-consultation="" data-cta-position="faq-kbeauty">Reservar limpieza facial en Granollers por WhatsApp</a>';
 const faq={
  [facial]:{
-  '¿Qué es la higiene facial coreana K-Beauty?':'K-Beauty Luxury Facial es la limpieza facial de Nohuska en Granollers. En unos 60 minutos combinamos higiene vegana inspirada en la cosmética coreana con masaje facial, capilar y cervical. El ritual cuesta 50 €.',
+  '¿Qué es la higiene facial coreana K-Beauty?':description+' '+purpose+' '+direct+'.',
+  '¿Los productos utilizados son veganos?':'Sí. Utilizamos cosmética vegana y cruelty-free de inspiración coreana. En '+link(soul,'The Soul of Nohuska')+' te contamos por qué destinamos el 5 % de nuestros beneficios a la protección animal. No se calcula sobre la facturación ni sobre el precio de cada cita.',
+  '¿Cuánto cuesta la limpieza facial en Nohuska?':'La limpieza facial en Granollers cuesta <strong>50 €</strong>. El precio incluye exfoliación, mascarilla, hidratación y los tres masajes, sin suplemento. Valentina valora si conviene realizar extracciones de puntos negros. Si quieres conocer la experiencia de una clienta, lee su '+link(home+'#opiniones','opinión sobre la higiene facial')+'.',
   '¿Qué diferencia hay entre una limpieza facial tradicional y una limpieza facial coreana?':'En nuestro '+link(guide,'ritual de inspiración coreana')+' adaptamos la limpieza y la hidratación a tu piel. Si buscas una limpieza de cutis profunda, valoramos si conviene realizar extracciones. Si buscas retirar vello fino, el '+link(facial+'#dermaplaning','Dermaplaning')+' solo se añade a K-Beauty (+15 €): Silk Skin Ritual completo, 65 €.',
   '¿Es adecuado para todo tipo de piel?':'Antes de empezar, Valentina valora cómo notas tu piel y qué buscas. Para una primera '+link(forMen,'limpieza facial masculina')+', cuéntanos si llevas barba o notas sensibilidad después del afeitado. En '+link(men+'#experiencias','Nohuska Men')+' también puedes combinar el ritual con el cuidado de las cejas.',
   '¿Puedo recibir asesoramiento sobre mi rutina facial?':'La '+link(assessment,'valoración de tu piel')+' es gratuita y sin compromiso. Si buscas una rutina coreana personalizada para casa, '+link(facial+'#rutina','K-Beauty Skin Consulting')+' cuesta 35 €. No necesitas contratarlo para pedir orientación sobre una cita.',
   '¿Puedo regalar la experiencia K-Beauty Luxury Facial?':'Sí. Pide un vale regalo personalizado para K-Beauty Luxury Facial (50 €) o consulta los '+link(facial+'#programas','programas faciales')+'. Luxury Skin Journey cuesta 135 € y tiene 3 meses de validez; Diamond Skin Journey, 297 € y 6 meses. No son bonos de Dermapen.',
-  '¿Dónde puedo realizarme una limpieza facial coreana en Granollers?':'En Nohuska Beauty Lab, Avinguda Sant Esteve, 40, Granollers, con cita previa. Si vienes del '+link(area,'Vallès Oriental')+', puedes pedir una valoración gratuita por WhatsApp antes de desplazarte.',
+  '¿Dónde puedo realizarme una limpieza facial coreana en Granollers?':'Te esperamos en Nohuska Beauty Lab, Avinguda Sant Esteve, 40, 08402 Granollers (Barcelona). Si vienes del '+link(area,'Vallès Oriental')+', puedes '+link(appointment,'pedir cita para la limpieza facial')+' o consultar tu piel antes de venir. Te confirmamos el día y la hora por WhatsApp en el 624 011 715.',
   '¿La valoración de la piel tiene algún coste?':'No. Es gratuita y sin compromiso. Si te interesa '+link(facial+'#dermapen','Dermapen facial (microneedling)')+', puedes consultar qué zona valorar: rostro 85 €, rostro y cuello 105 € o rostro, cuello y escote 125 €. Los bonos son de 3 sesiones (225 €) o 5 (350 €).'
  },
  [area]:{
   '¿Qué significa enfoque K-Beauty?':'Nuestra '+link(ritual,'limpieza facial coreana en Granollers')+' combina cosmética vegana y masaje facial, capilar y cervical. Reserva unos 60 minutos (50 €). Si quieres añadir Dermaplaning, '+link(facial+'#dermaplaning','Silk Skin Ritual')+' cuesta 65 € en total.',
-  '¿La cosmética es vegana?':'Sí, el ritual de higiene facial utiliza cosmética vegana. También puedes consultar la '+link(forMen,'limpieza facial para hombres')+' o los '+link(men+'#experiencias','rituales Nohuska Men')+' que combinan cuidado facial y cejas.',
-  '¿Dónde se realiza?':'En nuestro '+link(studio,'estudio de Granollers')+', Avinguda Sant Esteve, 40, con cita previa. Antes de venir, puedes consultar precios de '+link(facial+'#dermapen','Dermapen')+', '+link(facial+'#rutina','asesoramiento de rutina')+' o '+link(facial+'#programas','programas de cuidado facial')+'. La valoración de la piel es gratuita.'
+  '¿La cosmética es vegana?':'Sí. La limpieza y la hidratación se adaptan a tu piel con cosmética vegana de inspiración coreana. '+purpose+' Conoce '+link(soul,'la historia de Nohuska')+'. También puedes consultar la '+link(forMen,'limpieza facial para hombres')+' o los '+link(men+'#experiencias','rituales Nohuska Men')+' que combinan cuidado facial y cejas.',
+  '¿Dónde se realiza?':'En nuestro '+link(studio,'estudio de Granollers')+', Avinguda Sant Esteve, 40, 08402 Granollers. Si vienes de Canovelles, Les Franqueses del Vallès o La Roca del Vallès, puedes '+link(appointment,'reservar tu limpieza facial de 50 €')+' antes de desplazarte. Para otros cuidados, consulta los precios de '+link(facial+'#dermapen','Dermapen')+', '+link(facial+'#rutina','asesoramiento de rutina')+' o '+link(facial+'#programas','programas de cuidado facial')+'. La valoración de la piel es gratuita.'
  },
  [guide]:{
   '¿Qué es una limpieza facial coreana?':'En Nohuska es una higiene facial personalizada con cosmética vegana. '+link(ritual,'K-Beauty Luxury Facial')+' cuesta 50 € e incluye masaje facial, capilar y cervical. Si quieres exfoliación superficial y retirar el vello fino, '+link(facial+'#dermaplaning','Silk Skin Ritual')+' incluye el facial y el complemento por 65 €.',
-  '¿Dónde se realiza?':'En Granollers, Avinguda Sant Esteve, 40. Puedes pedir una '+link(assessment,'valoración gratuita de la piel')+' o consultar la '+link(forMen,'higiene facial de Nohuska Men')+'. Si buscas una rutina para casa, '+link(facial+'#rutina','K-Beauty Skin Consulting')+' cuesta 35 €.'
+  '¿Dónde se realiza?':'En Nohuska Beauty Lab, Avinguda Sant Esteve, 40, 08402 Granollers. Puedes '+link(appointment,'reservar la limpieza facial coreana de 50 €')+' (unos 60 minutos), pedir una '+link(assessment,'valoración gratuita de la piel')+' o consultar la '+link(forMen,'higiene facial de Nohuska Men')+'. Si buscas una rutina para casa, '+link(facial+'#rutina','K-Beauty Skin Consulting')+' cuesta 35 €.'
  },
  [studio]:{
   '¿Qué tratamientos ofrece?':'Micropigmentación, cejas, pestañas, freckles, labios, camuflaje de ojeras, capilar y '+link(facial,'limpieza facial en Granollers')+'. También puedes consultar '+link(forMen,'Nohuska Men')+', '+link(facial+'#dermaplaning','Dermaplaning')+' y '+link(facial+'#dermapen','Dermapen')+'.'
@@ -50,7 +59,7 @@ function contact(tag){
  let service='limpieza-facial', intent='valuation', text=msg;
  if(tag.includes('data-contact-intent=')){
    if(tag.includes('data-contact-intent="appointment"')){
-     text='Hola, me gustaría reservar el ritual K-Beauty Luxury Facial de 50 €. ¿Qué disponibilidad tenéis?';
+     text=message;
    }else text=assessText;
    return tag.replace(/\?text=[^"]+"/,'?text='+encodeURIComponent(text)+'"');
  }
@@ -76,7 +85,22 @@ function contact(tag){
            .replace(/\?text=[^"]+"/,'?text='+encodeURIComponent(text)+'"');
 }
 
+// Mismos dos botones: la consulta de piel y la solicitud de cita son acciones distintas.
+function bookingHero(url,h){
+ const place=url===facial?'hero':url===area?'valles':'guia';
+ const label='Reservar limpieza facial en Granollers por WhatsApp · K-Beauty Luxury Facial · 50 €';
+ // Mantener precio, valoración y reserva a la vista al llegar desde un enlace externo.
+ if(url===facial)h=h.replace('<p class="lead">','<p class="lead" id="reservar">');
+ const button='<a class="btn btn--line" href="'+whatsapp+'" data-contact-intent="appointment" data-fixed-consultation="" data-service="kbeauty" data-cta-position="'+place+'-kbeauty" aria-label="'+label+'">Reservar limpieza</a>';
+ return h.replace(/<a class="btn btn--line" [^>]+>Reservar valoración<\/a>/,button);
+}
 function copy(url,h){
+ if(url===home){
+   h=h.replace('id="skincare" href=', 'id="skincare" aria-label="Skincare · Descubrir la limpieza facial coreana vegana en Granollers" href=')
+      .replace('<span class="label">Higiene facial</span><p><q>','<span class="label"><a href="'+facial.slice(home.length-1)+'" style="text-decoration:inherit">Higiene facial</a></span><p><q>');
+ }
+ if(url===home+'valentina.html')h=h.replace('<span>Belleza coreana y cuidado facial avanzado.</span>',
+   '<span><a href="'+facial.slice(home.length-1)+'" style="text-decoration:inherit">Belleza coreana y cuidado facial avanzado.</a></span>');
  if(faq[url])h=h.replace(/<summary>([^<]+)<\/summary><p>(.*?)<\/p>/g,
    (all,q)=>faq[url][q]?'<summary>'+q+'</summary><p>'+faq[url][q]+'</p>':all);
  if(url===men){
@@ -90,7 +114,12 @@ function copy(url,h){
    }
  }
  if(url===facial){
-   h=h.replace(/<a [^>]+wa\.me\/34624011715\?text=[^>]+>/g,contact)
+   h=h.replace(/<a (?![^>]*data-cta-position="faq-kbeauty")[^>]+wa\.me\/34624011715\?text=[^>]+>/g,contact)
+      .replace('Un ritual de belleza inspirado en la cosmética coreana. Pureza, hidratación y bienestar en una experiencia sensorial que devuelve luminosidad a tu piel.',
+        'Limpieza facial coreana vegana en Granollers. K-Beauty Luxury Facial: unos 60 minutos de calma con masaje facial, cervical y capilar por 50 €.')
+      .replace('En Nohuska Beauty Lab, Granollers, la higiene facial vegana K-Beauty combina técnicas de limpieza, hidratación y cuidado personalizado para eliminar impurezas, mejorar la apariencia de la textura cutánea y recuperar la luminosidad natural del rostro.',
+        'En Nohuska Beauty Lab, Valentina adapta la limpieza y la hidratación a tu piel con cosmética vegana de inspiración coreana. Tu ritual dura unos 60 minutos e incluye los tres masajes, sin suplemento. Destinamos el '+link(soul,'5 % de nuestros beneficios a la protección animal')+'.')
+      .replace('fetchpriority="high" src="/assets/rediseno/img/skincare-kbeauty.jpg"','fetchpriority="high" width="525" height="664" src="/assets/rediseno/img/skincare-kbeauty.jpg"')
       .replace('<h3>Luxury Skin Journey</h3>','<h3 id="luxury-skin-journey">Luxury Skin Journey</h3>')
       .replace('<h3>Diamond Skin Journey</h3>','<h3 id="diamond-skin-journey">Diamond Skin Journey</h3>');
    const labels=['Dermapen facial','Dermapen · Face &amp; Neck','Dermapen · Rostro, cuello y escote','Bono Dermapen · 3 sesiones','Bono Dermapen · 5 sesiones','Valoración personalizada de la piel'];
@@ -99,6 +128,7 @@ function copy(url,h){
      h=h.replace('<span class="name">'+name+'</span>','<span id="'+id+'" class="name">'+name+'</span>');
    });
  }
+ if([facial,area,guide].includes(url))h=bookingHero(url,h);
  if(url===root+'guia-tratamientos-nohuska.html')h=h.replace('granollers.html">Rutina personalizada →','granollers.html#rutina">Rutina personalizada →').replace('granollers.html">Valoración de la piel →','granollers.html#valoracion-piel">Valoración de la piel →');
  if(url===root+'cejas-granollers.html'){
    const extra=' Si prefieres combinarlo con una '+link(forMen,'limpieza facial masculina')+', '+link(men+'#men-essential','Men Essential')+' cuesta 72 €.';
@@ -133,7 +163,15 @@ function catalogue(services){
  }
 }
 
+const updatedPages=new Set([facial,area,guide].map(url=>url.slice(home.length)));
 function enrich(url,nodes,web){
+ if([facial,area,guide].includes(url)){
+   web.dateModified=updated;
+   if(url===guide){
+      const article=nodes.find(x=>x['@type']==='Article');
+      if(article)article.dateModified=updated;
+   }
+ }
  const qs=nodes.find(x=>x['@type']==='FAQPage');
  if(qs&&faq[url])for(const q of qs.mainEntity){
    const html=faq[url][q.name];
@@ -163,14 +201,29 @@ function enrich(url,nodes,web){
  }else if(url===facial){
    const k=nodes.find(x=>x['@id']===facial+'#service');
    k.name='Limpieza facial en Granollers · K-Beauty Luxury Facial';
-   k.alternateName.push(ca('Neteja facial coreana'),ca('Higiene facial vegana'));
-   Object.assign(k.offers,{'@id':facial+'#service-oferta',name:'K-Beauty Luxury Facial',url:ritual,itemOffered:ref(k['@id']),seller:business});
-   k.availableChannel.serviceUrl=facial;
+   k.alternateName.push('K-Beauty Luxury Facial',ca('Neteja facial coreana'),ca('Higiene facial vegana'),ca('Neteja de cutis amb massatge'));
+   k.description=description+' '+purpose;
+   k.serviceType=['Limpieza facial coreana vegana','Higiene facial profunda','Limpieza de cutis con masaje'];
+   k.image=ref(web.primaryImageOfPage['@id']);
+   k.hasOfferCatalog={'@type':'OfferCatalog','@id':facial+'#catalogo',url:facial,name:'K-Beauty Luxury Facial · Higiene facial vegana',
+     itemListElement:[ref(facial+'#service-oferta'),ref(facial+'#dermaplaning-oferta')]};
+   // WhatsApp abre una conversación, no una confirmación ni una promesa de disponibilidad.
+   k.potentialAction={'@type':'CommunicateAction',name:'Solicitar cita de limpieza facial en Granollers por WhatsApp',target:whatsapp,recipient:business};
+   Object.assign(k.offers,{'@id':facial+'#service-oferta',name:'K-Beauty Luxury Facial',url:appointment,description:'50 € por unos 60 minutos. Incluye masaje facial, cervical y capilar sin suplemento.',itemOffered:ref(k['@id']),seller:business});
+   k.availableChannel.serviceUrl=appointment;
+   k.availableChannel.servicePhone={'@type':'ContactPoint',telephone:'+34624011715',contactType:'Citas'};
    k.isRelatedTo=[ref(forMen),ref(assessment),...['dermapen','dermaplaning','rutina','programas'].map(id=>ref(facial+'#'+id))];
    nodes.push(service(assessment,'Valoración personalizada de la piel',0,'Valoración estética gratuita y sin compromiso. No incluye la rutina coreana personalizada de 35 €.'));
-   web.relatedLink=[guide,area,forMen,men+'#experiencias'];
+   web.relatedLink=[appointment,guide,area,forMen,men+'#experiencias',soul,home+'#opiniones'];
+ }else if(url===area){
+   const serviceArea=nodes.find(x=>x['@id']===area+'#service');
+   serviceArea.description=description+' Atención con cita previa en Granollers para el Vallès Oriental.';
+   Object.assign(serviceArea.offers,{'@id':facial+'#service-oferta',url:appointment,itemOffered:ref(facial+'#service'),seller:business});
+   web.relatedLink=[facial,appointment,studio,soul,forMen];
+ }else if(url===guide){
+   web.relatedLink=[...new Set([].concat(web.relatedLink||[],facial,appointment,area,forMen))];
  }else if(faq[url]){
    web.relatedLink=[...new Set([].concat(web.relatedLink||[],facial,url===gift?men+'#experiencias':forMen))];
  }
 }
-module.exports={copy,catalogue,enrich};
+module.exports={copy,catalogue,enrich,updated,updatedPages};

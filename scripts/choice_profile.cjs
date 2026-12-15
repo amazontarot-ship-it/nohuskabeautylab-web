@@ -45,7 +45,7 @@ const questions={
  },
  'limpieza-facial-coreana-granollers':{
   '¿La limpieza facial coreana ayuda a reducir los poros?':'Si te preocupan los puntos negros o notas la piel apagada, Valentina valora si conviene realizar extracciones durante la higiene. Limpiar las impurezas puede mejorar el aspecto de los poros, pero no cambia su tamaño de forma permanente.',
-  '¿Qué masajes incluye el ritual?':'K-Beauty Luxury Facial incluye masaje facial, capilar y cervical en la misma cita. Si buscas una limpieza de cutis relajante, los tres masajes forman parte del ritual. El '+link(face,'Dermaplaning','#dermaplaning')+' es un complemento opcional para retirar el vello fino.'
+  '¿Qué masajes incluye el ritual?':'Los 50 € de K-Beauty Luxury Facial incluyen masaje facial, masaje cervical y masaje capilar. No necesitas contratar un extra para disfrutar de los tres. El '+link(face,'Dermaplaning','#dermaplaning')+' es un complemento opcional para retirar el vello fino.'
  },
  'limpieza-facial-coreana-que-es':{
   '¿Cada cuánto conviene hacerla?':'No hay una pauta única. Para tu primera limpieza de cutis, cuenta qué usas en casa y cómo notas la piel después de lavarte. Si buscas varias sesiones, consulta las diferencias entre los '+link(face,'programas faciales','#programas')+' y los bonos de '+link(face,'Dermapen','#dermapen')+' antes de elegir. La higiene se puede reservar por separado.'
@@ -95,7 +95,7 @@ const passages={
 const regions={
  'cejas-valles-oriental':['Canovelles','Les Franqueses del Vallès','Cardedeu','Llinars del Vallès','Sant Celoni','Mollet del Vallès','Parets del Vallès','Montmeló'],
  'pestanas-valles-oriental':['La Roca del Vallès','Vilanova del Vallès','Montornès del Vallès','Martorelles','Canovelles','Les Franqueses del Vallès','Cardedeu'],
- 'limpieza-facial-valles-oriental':['La Garriga','L’Ametlla del Vallès','Santa Eulàlia de Ronçana','Lliçà d’Amunt','Lliçà de Vall','Bigues i Riells del Fai','Caldes de Montbui']
+ 'limpieza-facial-valles-oriental':['Canovelles','Les Franqueses del Vallès','La Roca del Vallès','La Garriga','L’Ametlla del Vallès','Santa Eulàlia de Ronçana','Lliçà d’Amunt','Lliçà de Vall','Bigues i Riells del Fai','Caldes de Montbui']
 };
 const keyOf=file=>file.split('/').pop().replace(/\.html$/,'');
 function copy(file,html){
@@ -146,7 +146,7 @@ function enrich(nodes,web,url){
    primary.audience={'@type':'Audience',geographicArea:regions[key].map(name=>({'@type':'City',name}))};
    const target=key.startsWith('cejas')?'cejas':key.startsWith('pestanas')?'pestanas':face;
    primary.availableChannel={...primary.availableChannel,'@type':'ServiceChannel',
-     serviceUrl:base.slice(0,-1)+route(target,'#carta')};
+     serviceUrl:base.slice(0,-1)+route(target,target===face?'#reservar':'#carta')};
    primary.isRelatedTo=ref(service(target));
  }
  relateServices(key,services);

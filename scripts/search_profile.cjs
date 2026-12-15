@@ -17,8 +17,8 @@ const cards={
  'cejas-valles-oriental':['Microblading, nanoblading y diseño de cejas en el Vallès Oriental','¿Buscas dónde hacerte las cejas en el Vallès Oriental? Compara diseño, laminado y nanoblading. Consulta tu caso antes de venir al estudio de Granollers.'],
  'micropigmentacion-cejas-barcelona':['Nanoblading y microblading cerca de Barcelona | Nohuska','¿Vienes desde Barcelona? En el estudio de Granollers, nanoblading manual 277 € y microblading 257 €, sin repaso. Consulta tu caso antes de desplazarte.'],
  'cejas-granollers':['Diseño de cejas en Granollers | Depilación y laminado · Nohuska','Diseño y depilación de cejas en Granollers con Valentina. Compara laminado, tinte y micropigmentación, mira resultados reales y pide tu valoración gratuita.'],
- 'limpieza-facial-coreana-granollers':['Limpieza facial en Granollers | Higiene coreana · Nohuska','K-Beauty Luxury Facial: higiene facial vegana con masaje facial, capilar y cervical. 50 € · 60 min aprox. Valoración de la piel gratuita en Granollers.'],
- 'limpieza-facial-valles-oriental':['Limpieza facial en el Vallès Oriental | Nohuska Granollers','Higiene facial coreana para mujeres y hombres en Granollers: K-Beauty con masaje, 50 € en unos 60 min. Con Dermaplaning, 65 €. Consulta antes de venir.'],
+ 'limpieza-facial-coreana-granollers':['Limpieza facial en Granollers · K-Beauty 50 € | Nohuska','Limpieza facial coreana vegana en Granollers con masaje facial, cervical y capilar. 50 € por unos 60 min. Reserva por WhatsApp en Nohuska Beauty Lab.'],
+ 'limpieza-facial-valles-oriental':['Limpieza facial en el Vallès Oriental | Nohuska Granollers','¿Buscas limpieza facial en el Vallès Oriental? Cita en Granollers: K-Beauty vegana con masaje facial, cervical y capilar, 50 € y unos 60 min. Reserva directa.'],
  'limpieza-facial-coreana-que-es':[null,'¿Qué incluye la limpieza facial coreana? Conoce el ritual vegano de Nohuska, cuándo se valora la extracción y cómo elegir entre K-Beauty y Silk Skin Ritual.'],
  'centro-estetica-granollers':[null,'Estudio de belleza de Valentina en Granollers: diseño de cejas, micropigmentación, lifting, K-Beauty y Nohuska Men. Tratamientos y valoración gratuita.'],
  'micropigmentacion-labios-barcelona':['Micropigmentación de labios cerca de Barcelona | Nohuska','Compara acabados y consulta el tono antes de venir desde Barcelona al estudio de Granollers. Lip Blush, Candy Lips, Powder Lips y neutralización.'],
@@ -358,6 +358,7 @@ function format(file,h){
 function sitemap(xml){
  const dated=xml.replace(/<url><loc>https:\/\/nohuska\.com\/([^<]*)<\/loc>(?:<lastmod>[^<]+<\/lastmod>)?<\/url>/g,(m,path)=>{
    const file=path||'index.html';
+   if(skinProfile.updatedPages.has(file))return '<url><loc>'+home+path+'</loc><lastmod>'+skinProfile.updated+'</lastmod></url>';
    if(lashProfile.updatedPages.has(file))return '<url><loc>'+home+path+'</loc><lastmod>'+lashProfile.updated+'</lastmod></url>';
    if(browProfile.pages.has(file))return '<url><loc>'+home+path+'</loc><lastmod>'+browProfile.updated+'</lastmod></url>';
    return info(file).length||['index.html','valentina.html','navidad-2026.html','tratamientos/guia-tratamientos-nohuska.html'].includes(file)?'<url><loc>'+home+path+'</loc><lastmod>2026-12-14</lastmod></url>':m;

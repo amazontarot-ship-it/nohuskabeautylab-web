@@ -180,6 +180,34 @@ for(const s of priced){
  assert.equal(s.offers.url,s.url);
 }
 const results=read('resultados.html'),gallery=graphs(results).find(n=>n['@type']==='ItemList');
+// La tarifa, la consulta de piel y el enlace de cita son destinos distintos incluso sin JS.
+const facialURL='https://nohuska.com/tratamientos/limpieza-facial-coreana-granollers.html';
+const facialHTML=read(new URL(facialURL).pathname.slice(1));
+const ritual=graphs(facialHTML).find(x=>x['@id']===facialURL+'#service');
+assert.equal(ritual.offers.price,'50.00');
+assert.equal(ritual.offers.priceCurrency,'EUR');
+assert.equal(ritual.offers.url,facialURL+'#reservar');
+assert.equal(ritual.availableChannel.serviceUrl,ritual.offers.url);
+assert.equal(ritual.potentialAction['@type'],'CommunicateAction');
+assert.equal(ritual.potentialAction.target,new URL(ritual.potentialAction.target).href);
+assert(ritual.description.includes('5 % de sus beneficios a la protección animal'));
+assert(ritual.description.includes('masaje facial, cervical y capilar'));
+assert(ritual.description.includes('60 minutos'));
+assert.equal(facialHTML.split('id="reservar"').length,2);
+assert(info.includes(ritual.offers.url));
+assert.deepEqual(ritual.hasOfferCatalog,business.hasOfferCatalog.itemListElement.find(c=>c.url===facialURL));
+for(const file of [new URL(facialURL).pathname.slice(1),'tratamientos/limpieza-facial-valles-oriental.html','guias/limpieza-facial-coreana-que-es.html']){
+ const html=read(file),hero=html.split('<main')[1].split('</section>')[0];
+ const buttons=[...hero.matchAll(/<a class="btn [^>]+>/g)].map(m=>m[0]);
+ assert.equal(buttons.length,2);
+ const find=intent=>new URL(buttons.find(b=>b.includes('data-contact-intent="'+intent+'"')).match(/href="([^"]+)"/)[1]);
+ const wa=find('appointment');
+ assert.equal(wa.href,ritual.potentialAction.target);
+ assert.equal(wa.origin+wa.pathname,'https://wa.me/34624011715');
+ assert.match(wa.searchParams.get('text'),/reservar una limpieza facial coreana vegana K-Beauty de 50 € en Granollers/);
+ assert(!find('valuation').searchParams.get('text').includes('€'));
+ if(file.includes('valles-oriental'))assert.equal(graphs(html).find(n=>n['@type']==='Service').availableChannel.serviceUrl,ritual.offers.url);
+}
 const liftingUrl='https://nohuska.com/tratamientos/lifting-pestanas-granollers.html';
 const liftingHtml=read(new URL(liftingUrl).pathname.slice(1));
 const liftingService=graphs(liftingHtml).find(n=>n['@id']===liftingUrl+'#service');
