@@ -6,8 +6,44 @@ const file=slug=>'tratamientos/'+slug+'.html';
 const general=file('cejas-granollers'),area=file('cejas-valles-oriental'),guide=file('guia-tratamientos-nohuska');
 const pmu=file('micropigmentacion-cejas-granollers'),lam=file('nohuska-natural-brow-granollers');
 const powder=file('powder-brows-granollers'),tint=file('tinte-hibrido-cejas-granollers');
-const pages=new Set([general,area,guide,pmu,lam,powder,tint]);
 const url=f=>origin+'/'+f,ref=id=>({'@id':id});
+// Los mismos casos de la galería identifican la modalidad y la foto original.
+const gallery='resultados.html';
+const cases=[
+ [2,'laminado-natural-brow-antes-despues-20261103.jpg','Antes y después de Natural Brow™: laminado y tinte híbrido de cejas'],
+ [3,'natural-brow-antes-despues-3.jpg','Natural Brow™ en Granollers: diseño, laminado y tinte híbrido'],
+ [4,'natural-brow-antes-despues-2.jpg','Antes y después del laminado de cejas sin tinte']
+].map(([n,photo,caption])=>{
+ const src=origin+'/assets/rediseno/img/'+photo;
+ return {'@type':'ImageObject','@id':src,contentUrl:src,url:url(gallery)+'#resultado-'+n,
+   caption,about:ref(url(lam)+(n===4?'#laminado-sin-tinte':'#service'))};
+});
+function laminationLinks(html){
+ // Solo el título del trabajo. Mantener el aspecto, el precio y el visor de la foto.
+ return html.replace(/<figcaption><strong>(Natural Brow™|Laminado de cejas sin tinte)<\/strong><span>Cejas · (45|55) €<\/span>/g,
+  (caption,label,price)=>{
+   const id=price==='55'?'natural-brow-con-tinte':'laminado-sin-tinte';
+   return caption.replace(label,'<a href="/'+lam+'#'+id+'" style="text-decoration:inherit">'+label+'</a>');
+  });
+}
+function imageSitemap(xml){
+ const photos={
+   [lam]:[origin+'/assets/rediseno/img/laminado-natural-brow-mirada-20261103.jpg',...cases.slice(0,2).map(c=>c.contentUrl)],
+   [gallery]:cases.map(c=>c.contentUrl)
+ };
+ if(!xml.includes('xmlns:image='))xml=xml.replace(/<urlset [^>]+/,tag=>tag+' xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"');
+ for(const [file,images] of Object.entries(photos)){
+   const key='<url><loc>'+url(file)+'</loc>';
+   const start=xml.indexOf(key),end=xml.indexOf('</url>',start);
+   if(start<0||end<0)throw Error('Falta la URL de laminado en el sitemap: '+file);
+   const entry=xml.slice(start,end);
+   const extra=images.filter(src=>!entry.includes('<image:loc>'+src+'</image:loc>'))
+       .map(src=>'<image:image><image:loc>'+src+'</image:loc></image:image>').join('');
+   xml=xml.slice(0,end)+extra+xml.slice(end);
+ }
+ return xml;
+}
+const pages=new Set([general,area,guide,pmu,lam,powder,tint,gallery]);
 const link=(f,hash,text)=>'<a href="/'+f+hash+'">'+text+'</a>';
 const plain=s=>s.replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').replace(/\s+([.,;:!?])/g,'$1').trim();
 const menu={
@@ -45,8 +81,8 @@ const answers={
    '¿Cuánto dura el tinte de cejas?':'Como orientación, el tinte híbrido puede durar hasta 7–10 días en la piel y hasta 6 semanas en el pelo. Depende de tu piel y de los cuidados. El color sobre la piel se atenúa antes, así que el efecto de relleno no dura tanto como el tono del pelo.'
  },
  [lam]:{
-   '¿Cuánto dura?':'La cita con o sin tinte dura alrededor de una hora. En un '+result(4,'laminado sin tinte')+' trabajamos la dirección del pelo, que suele mantenerse entre 4 y 6 semanas. En '+result(3,'Natural Brow™')+' añadimos color: hasta 7–10 días en la piel y 6 semanas en el pelo, según la piel y los cuidados.',
-   '¿Cuánto cuesta el laminado de cejas con diseño y tinte?':'El '+link(lam,'#laminado-sin-tinte','laminado sin tinte')+' cuesta 45 €. Por 10 € más, Natural Brow™ añade tinte híbrido (55 €). Ambos incluyen visagismo, diseño y depilación. Si solo quieres color sin cambiar la dirección del pelo, el '+link(tint,'','tinte híbrido con visagismo')+' cuesta 35 €.'
+   '¿Cuánto dura?':'El efecto del laminado de cejas suele durar entre 4 y 6 semanas, según el crecimiento del pelo y los cuidados. La cita dura alrededor de una hora, con o sin tinte. En '+result(3,'Natural Brow™')+' el color puede durar hasta 7–10 días en la piel y hasta 6 semanas en el pelo.',
+   '¿Cuánto cuesta el laminado de cejas con diseño y tinte?':'En Nohuska Beauty Lab, en Granollers, el '+link(lam,'#laminado-sin-tinte','laminado de cejas sin tinte')+' cuesta 45 €. Por 10 € más, Natural Brow™ añade tinte híbrido (55 €). Ambas opciones incluyen visagismo, diseño y depilación.</p><p>Si te gusta tu color y el pelo crece hacia abajo, mira cómo queda el '+result(4,'laminado sin tinte')+'. Si las puntas son claras y buscas más definición, compara el '+result(2,'antes y después con tinte')+'. Si solo quieres color, el '+link(tint,'','tinte híbrido con visagismo')+' cuesta 35 €.</p><p>Valentina te ayuda a elegir en una '+link(lam,'#reserva-natural-brow-online','valoración gratuita')+' con cita previa en Avinguda Sant Esteve, 40, Granollers.'
  },
  [powder]:{
    '¿Cuánto cuestan los Powder Brows?':'La '+technique('powder-brows','sesión de Powder Brows')+' cuesta 287 €. El '+technique('repaso-nohuska','repaso a las 6-8 semanas')+' cuesta 50 € aparte. El '+rate('retoque-anual-cejas','retoque anual de color')+' es una cita distinta y cuesta 177 €.'
@@ -69,9 +105,26 @@ function copy(f,html){
  html=html.replace(/(<figure [^>]*visagismo-photo">\s*<img)( [^>]*src="\/assets\/rediseno\/img\/([\w-]+)\.jpg")/g,
    (tag,img,attrs,name)=>dimensions[name]?img+' style="aspect-ratio:auto '+dimensions[name]+'!important"'+attrs:tag);
  const change=(x,y)=>{html=replaceOne(html,x,y)};
+ if(f===general||f===gallery)html=laminationLinks(html);
+ if(f===lam){
+   // Mantener todos los fragmentos públicos y llevar cada uno a su contenido.
+   const move=(id,before)=>{
+     const anchor='<span class="legacy-anchor" id="'+id+'"></span>';
+     change(anchor,'');
+     change(before,anchor+before);
+   };
+   move('preguntas-natural-brow','<div class="head reveal"><div><span class="label">Preguntas</span>');
+   move('alternativas-cejas','<div class="fit">');
+   move('laminado-tinte','<div class="head reveal"><div><span class="label">Qué incluye</span>');
+   move('reserva-natural-brow-online','<section class="cta">');
+   change('<span class="legacy-anchor" id="laminado-masculino"></span>','');
+   change('<details><summary>¿También para hombre?', '<details id="laminado-masculino"><summary>¿También para hombre?');
+   change('alt="Ceja real con Natural Brow"','alt="Antes y después de un laminado de cejas con tinte híbrido Natural Brow™"');
+ }
  if(f===general){
    change('Diseño de cejas, laminado y nanoblading hiperrealista. Técnicas de precisión que realzan tu mirada respetando tu belleza natural.',
      'En Granollers, Valentina adapta el diseño de cejas a tus facciones. Del visagismo y el laminado al nanoblading pelo a pelo, sin perder tu expresión.');
+   change('02 · Laminado de cejas</span>', '<a href="/'+lam+'" style="text-decoration:inherit">02 · Laminado de cejas</a></span>');
    change('id="visagismo">','data-consultation-value="opcion-visagismo-cejas" id="visagismo">');
    change('id="tinte-hibrido">','data-consultation-value="tinte-cejas" id="tinte-hibrido">');
    change('href="/'+pmu+'">Nanoblading</a>','href="/'+pmu+'#nanoblading">Nanoblading</a>');
@@ -157,6 +210,21 @@ function format(f,html){
      q.acceptedAnswer.text=plain(body);
    }
    const service=g.find(v=>v['@type']==='Service');
+   if(f===lam){
+     for(const photo of cases){
+       const target=g.find(n=>n['@id']===photo.about['@id']);
+       (target.subjectOf??=[]).push(photo);
+     }
+     page.relatedLink=[...new Set([...(page.relatedLink||[]),...cases.map(c=>c.url)])];
+   }
+   if(f===gallery){
+     const entries=g.find(n=>n['@type']==='ItemList').itemListElement;
+     for(const photo of cases){
+       const row=entries.find(e=>e.url===photo.url);
+       if(row?.item.contentUrl!==photo.contentUrl)throw Error('Revisar el caso de laminado: '+photo.url);
+       row.item.caption=photo.caption;
+     }
+   }
    if(f===general){
      service.availableChannel.serviceUrl=url(general)+'#carta';
      service.description='Valentina personaliza el diseño de cejas según tus facciones y el crecimiento del pelo. Valoración gratuita con cita previa en Granollers.';
@@ -174,4 +242,4 @@ function format(f,html){
    return open+JSON.stringify(data)+close;
  });
 }
-module.exports={format,pages,updated};
+module.exports={format,pages,updated,imageSitemap};

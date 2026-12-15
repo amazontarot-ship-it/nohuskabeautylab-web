@@ -211,7 +211,28 @@ for(const [id,anchor,price,examples] of [
  assert.equal(service.availableChannel.serviceUrl,offer.url);
  assert(page.includes('data-consultation-value="opcion-'+anchor+'" id="'+anchor+'"'));
  assert(read('llms.txt').includes(offer.url+')'));
- for(const pos of examples)assert.equal(gallery.itemListElement.find(e=>e.position===pos).item.about['@id'],service['@id']);
+ for(const pos of examples){
+   const image=gallery.itemListElement.find(e=>e.position===pos).item;
+   const photo=service.subjectOf.find(v=>v['@id']===image['@id']);
+   assert.equal(image.about['@id'],service['@id']);
+   assert.equal(photo.contentUrl,image.contentUrl);
+   assert.equal(photo.url,image.url);
+   assert.equal(photo.caption,image.caption);
+   assert.equal(photo.about['@id'],service['@id']);
+   const card=results.split('id="resultado-'+pos+'">')[1].split('</figure>')[0];
+   assert(card.includes('href="'+new URL(offer.url).pathname+'#'+anchor+'"'), 'Resultado vinculado a su modalidad: '+pos);
+ }
+}
+const xml=read('sitemap.xml');
+assert(xml.includes('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'));
+for(const [url,doc] of [[lam,page],['https://nohuska.com/resultados.html',results]]){
+ const entry=xml.split('<loc>'+url+'</loc>')[1].split('</url>')[0];
+ const images=[...entry.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)].map(m=>m[1]);
+ assert.equal(new Set(images).size,3);
+ for(const img of images){
+   const path=new URL(img).pathname.slice(1);
+   assert(doc.includes(path)&&fs.existsSync(path),'Imagen de laminado ausente: '+path);
+ }
 }
 assert(page.includes('Por 10 € más, Natural Brow™ añade tinte híbrido (55 €)'));
 assert(page.includes('<style media="(max-width:820px)">.page-hero figure.photo{aspect-ratio:3/4;max-height:62svh}</style>'));

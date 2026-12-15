@@ -26,7 +26,7 @@ const cards={
  'nohuska-men-granollers':['Estética masculina en Granollers | Cejas y limpieza facial · Nohuska Men','Cejas para hombre: mantenimiento 15 €, diseño Premium 25 €. Limpieza facial masculina K-Beauty 50 € · 60 min aprox. Ritual Men Essential con diseño 72 €.'],
  'lifting-o-extensiones-pestanas':[null,'¿Curvatura sin fibras o más longitud? Compara lifting coreano, Click Lash y extensiones pelo a pelo o de volumen en Granollers. Valoración gratuita.'],
  'extensiones-pestanas-granollers':[null,'Extensiones de pestañas en Granollers con Valentina. Pelo a pelo o volumen: 55 € en 90 min. Click Lash: 35 € en 30 min. Relleno: 35 €. Valoración gratuita.'],
- 'nohuska-natural-brow-granollers':['Laminado de cejas en Granollers | Natural Brow™ · Nohuska','Laminado de cejas en Granollers con visagismo, diseño personalizado y depilación. Sin tinte 45 € o Natural Brow™ con tinte híbrido 55 €. Una hora aprox.'],
+ 'nohuska-natural-brow-granollers':['Laminado de cejas en Granollers | Natural Brow™ · Nohuska','Laminado de cejas en Granollers con visagismo, diseño y depilación. Compara resultados reales sin tinte (45 €) y con tinte híbrido Natural Brow™ (55 €).'],
  'lifting-pestanas-granollers':[null,'Lifting de pestañas en Granollers con hidratación y curva a medida. Protocolo coreano: 45 € sin tinte o 55 € con tinte vegano. 1 hora aprox. Valoración gratis.'],
  'nohuska-korean-gaze-granollers':['Korean Gaze™ en Granollers | Natural Brow™ y lifting coreano','Korean Gaze™ combina Natural Brow™ y lifting coreano de pestañas con tinte vegano. Una cita de 90 minutos aprox. en Nohuska, Granollers. Pack: 85 €.'],
  'pestanas-granollers':[null,'Pestañas en Granollers: extensiones pelo a pelo o volumen 55 €, Click Lash 35 €, tinte 10 €, lifting coreano 45 € o 55 € con tinte y Korean Gaze™ 85 €.'],
@@ -356,10 +356,11 @@ function format(file,h){
  return browProfile.format(file,require('./rate_contacts.cjs').format(file,h));
 }
 function sitemap(xml){
- return xml.replace(/<url><loc>https:\/\/nohuska\.com\/([^<]*)<\/loc>(?:<lastmod>[^<]+<\/lastmod>)?<\/url>/g,(m,path)=>{
+ const dated=xml.replace(/<url><loc>https:\/\/nohuska\.com\/([^<]*)<\/loc>(?:<lastmod>[^<]+<\/lastmod>)?<\/url>/g,(m,path)=>{
    const file=path||'index.html';
    if(browProfile.pages.has(file))return '<url><loc>'+home+path+'</loc><lastmod>'+browProfile.updated+'</lastmod></url>';
    return info(file).length||['index.html','valentina.html','navidad-2026.html','tratamientos/guia-tratamientos-nohuska.html'].includes(file)?'<url><loc>'+home+path+'</loc><lastmod>2026-12-14</lastmod></url>':m;
  });
+ return browProfile.imageSitemap(dated);
 }
 module.exports={format,sitemap,updateCount,info,reviews,source};
