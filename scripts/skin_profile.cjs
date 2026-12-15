@@ -170,7 +170,10 @@ function enrich(url,nodes,web){
    if(url===facial||url===area){
       // La sede y el empleador de Valentina son la misma empresa de la portada.
       const place=nodes.find(x=>x['@id']===url+'#service').availableChannel.serviceLocation;
-      Object.assign(place,{'@id':business['@id'],'@type':['BeautySalon','LocalBusiness'],telephone:'+34624011715',url:home});
+      Object.assign(place,{
+         '@id':business['@id'],'@type':['BeautySalon','LocalBusiness'],telephone:'+34624011715',url:home,
+         priceRange:'€€',image:home+'assets/espacio-nohuska-beauty-lab.webp'
+      });
    }
    if(url===guide){
       const article=nodes.find(x=>x['@type']==='Article');

@@ -213,6 +213,8 @@ for(const file of [new URL(facialURL).pathname.slice(1),'tratamientos/limpieza-f
     assert.deepEqual(channel.serviceLocation['@type'],business['@type']);
     assert.equal(channel.serviceLocation['@id'],parts.find(n=>n['@id']==='https://nohuska.com/#valentina').worksFor['@id']);
     assert.equal(channel.serviceLocation.telephone,business.telephone);
+    assert.equal(channel.serviceLocation.priceRange,business.priceRange);
+    assert(business.image.includes(channel.serviceLocation.image));
  }
 }
 const liftingUrl='https://nohuska.com/tratamientos/lifting-pestanas-granollers.html';
