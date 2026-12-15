@@ -316,6 +316,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 @keyframes settle{from{transform:scale(1.06)}}
 
 /* ---------- Responsive ---------- */
+a#dark-lips[data-fixed-consultation],a#korean-gaze[data-fixed-consultation]{scroll-margin-top:var(--header-h,76px)}
 @media (min-width:1281px){
   .nav>a,.nav-item>button{white-space:nowrap;padding-inline:clamp(4px,calc(5vw - 60px),14px)}
 }

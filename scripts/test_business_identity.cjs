@@ -520,7 +520,7 @@ assert(business.sameAs.some(u=>u.includes('maps.apple.com/place?place-id=IDBEF40
 assert(read('opina.html').includes('https://g.page/r/CbhT2P__bcl1EBM/review'));
 for(const file of ['index.html','resultados.html','valentina.html','the-soul-of-nohuska.html','formacion.html','contacto.html'])assert.equal(read(file).replace(/\r/g,''),baseline(file).replace(/\r/g,''),file+': approved identity page unchanged');
 assert.equal(read('smile.html').slice(read('smile.html').indexOf('<header')).replace(/\r/g,''),baseline('smile.html').slice(baseline('smile.html').indexOf('<header')).replace(/\r/g,''),'Smile visible design and content unchanged');
-const desktopMenu='@media (min-width:1281px){\n  .nav>a,.nav-item>button{white-space:nowrap;padding-inline:clamp(4px,calc(5vw - 60px),14px)}\n}\n';
+const desktopMenu='a#dark-lips[data-fixed-consultation],a#korean-gaze[data-fixed-consultation]{scroll-margin-top:var(--header-h,76px)}\n@media (min-width:1281px){\n  .nav>a,.nav-item>button{white-space:nowrap;padding-inline:clamp(4px,calc(5vw - 60px),14px)}\n}\n';
 assert.equal(read('assets/rediseno/css/site.css').replace(/\r/g,''),baseline('assets/rediseno/css/site.css').replace(/\r/g,'').replace('@media (max-width:1280px){',desktopMenu+'@media (max-width:1280px){'));
 assert.equal(read('assets/rediseno/js/site.js').replace(/\r/g,''),baseline('assets/rediseno/js/site.js').replace(/\r/g,''));
 console.log('PASS: 57 pages preserve business identity, structured service facts/prices, authentic Maps links and visible FAQ; approved identity pages/CSS/JS unchanged.');
