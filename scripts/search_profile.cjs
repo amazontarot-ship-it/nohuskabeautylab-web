@@ -332,7 +332,7 @@ function format(file,h){
    return t.replace(/content="[^"]*"/,'content="'+content+'"');
  });
  const extra=Object.entries(fields).map(([k,v])=>'<meta '+(k.startsWith('og:')?'property':'name')+'="'+k+'" content="'+v+'">');
- if((url===lam||['tratamientos/micropigmentacion-pecas-granollers.html','index.html','tratamientos/micropigmentacion-cejas-granollers.html','tratamientos/micropigmentacion-cejas-barcelona.html','tratamientos/limpieza-facial-coreana-granollers.html','tratamientos/micropigmentacion-labios-granollers.html'].includes(file))&&heroURL&&!h.includes('as="image"')){
+ if((url===lam||file===extensions.file||['tratamientos/micropigmentacion-pecas-granollers.html','index.html','tratamientos/micropigmentacion-cejas-granollers.html','tratamientos/micropigmentacion-cejas-barcelona.html','tratamientos/limpieza-facial-coreana-granollers.html','tratamientos/micropigmentacion-labios-granollers.html'].includes(file))&&heroURL&&!h.includes('as="image"')){
    h=h.replace(/<link [^>]*as="font"[^>]*>/,m=>m+'\n<link rel="preload" as="image" href="'+src+'" fetchpriority="high">');
  }
  if(file==='tratamientos/micropigmentacion-labios-granollers.html'){

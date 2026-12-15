@@ -22,13 +22,23 @@ function contact(item,text=item.label,position='faq'){
  return '<a href="'+wa(message)+'" data-fixed-consultation="" data-service="'+service+'" data-extension-type="'+type+'" data-contact-intent="'+(price?'appointment':'valuation')+'" data-cta-position="'+position+'-'+id+'" aria-label="'+label+' por WhatsApp">'+text+'</a>';
 }
 const [click,hair,volume,fill,remove,advice]=products;
-const internal=(label,id='')=>'<a href="/'+file+(id?'#'+id:'')+'" style="text-decoration:inherit">'+label+'</a>';
+const internal=(label,id='',inherit=false)=>'<a href="/'+file+(id?'#'+id:'')+'" style="'+(inherit?'color:inherit;':'')+'text-decoration:inherit">'+label+'</a>';
+const inline=(label,id)=>internal(label,id,true);
 function copy(path,h,rating){
+ if(path==='tratamientos/guia-tratamientos-nohuska.html'){
+   return h.replace('<strong>Primera puesta: 55 €</strong>, con cualquier efecto, forma o volumen. <strong>Click Lash: 35 €</strong>, en unos 30 minutos. El relleno de extensiones cuesta 35 € y la retirada, 15 €.',
+     '<strong>'+inline('Click Lash: 35 €',click.id)+'</strong> en unos 30 min. <strong>'+inline('Pelo a pelo',hair.id)+' o '+inline('volumen',volume.id)+': 55 €</strong> en unos 90 min, con el efecto incluido. Si ya llevas extensiones: '+inline('relleno',fill.id)+' 35 € o '+inline('retirada',remove.id)+' 15 €.');
+ }
  if(path==='resultados.html'||path==='tratamientos/pestanas-granollers.html'){
    h=h.replace('<strong>Extensiones de pestañas</strong>','<strong>'+internal('Extensiones de pestañas','volumen')+'</strong>');
+   h=h.replace('<span>Cualquier volumen y efecto · 55 €</span>','<span>Volumen · primera puesta · 55 €</span>');
    if(path==='resultados.html')return h;
    return h.replace('<span class="label">Extensiones de pestañas</span>','<span class="label">'+internal('Extensiones de pestañas')+'</span>')
     .replace('<span class="name">Click Lash</span>','<span class="name">'+internal('Click Lash','click-lash')+'</span>')
+    .replace('Lifting coreano y extensiones de pestañas personalizadas.', 'Lifting coreano y '+inline('extensiones de pestañas')+' personalizadas.')
+    .replace('<span class="name">Primera puesta pelo a pelo o volumen</span>',
+      '<span class="name">Primera puesta '+inline('pelo a pelo',hair.id)+' o '+inline('volumen',volume.id)+'</span>')
+    .replace('<span class="name">Relleno</span>','<span class="name">'+inline('Relleno',fill.id)+'</span>')
     .replace('Resultado orientativo de dos semanas · 30 min aprox.','Extensiones en unos 30 min · resultado orientativo de dos semanas');
  }
  if(path!==file)return h;
@@ -38,7 +48,7 @@ function copy(path,h,rating){
    'En Nohuska Beauty Lab, Granollers, '+contact(click,'Click Lash cuesta 35 €')+' y se coloca en unos 30 minutos. Es una puesta rápida, no un relleno. Si quieres probar las extensiones para una boda o un viaje, cuéntanos la fecha.'],
   '¿Qué opciones de pestañas postizas ofrecéis en Granollers?':['¿Qué pestañas elegir si quiero dejar el rímel?',
    'Si buscas alargar sin que se note, valora el pelo a pelo clásico. Para una mirada más intensa, el volumen permite jugar con la densidad. Si tienes pocas pestañas o son cortas, Valentina te orienta según tu base natural.'],
-  '¿Cuánto cuestan las extensiones y cuánto dura la cita?':['¿Cuánto cuesta la primera puesta en Granollers?',
+  '¿Cuánto cuestan las extensiones y cuánto dura la cita?':['¿Cuánto cuestan las extensiones de pestañas en Granollers?',
    'Reserva directamente por WhatsApp: '+contact(click)+' (unos 30 minutos), '+contact(hair)+' o '+contact(volume)+' (unos 90 minutos en ambos casos). Fox Eye, Cat Eye, Anime y Medusa se incluyen sin suplemento en la primera puesta estándar de 55 €.'],
   '¿Puedo venir si ya llevo extensiones?':['¿Puedo venir si ya llevo extensiones?',
    'Sí. Cuéntanos cuándo te las pusiste y cómo las notas. Si quieres mantener el diseño, consulta un '+contact(fill,'relleno de extensiones por 35 €')+'. Si prefieres quitarlas, pide una '+contact(remove,'retirada de extensiones por 15 €')+'. Son servicios para quien ya lleva extensiones.'],
@@ -79,6 +89,20 @@ function copy(path,h,rating){
 }
 
 const offers=['click-lash-oferta','primera-puesta','volumen-oferta','relleno-oferta','retirada-oferta','valoracion-oferta'];
+const placement=[click,hair,volume];
+function offer(item,serviceId){
+ return {'@type':'Offer',...ref(offers[products.indexOf(item)]),name:item.name,price:item.price.toFixed(2),
+   priceCurrency:'EUR',url:page+'#'+item.id,seller:business,itemOffered:{'@id':serviceId}};
+}
+function placementCatalog(inlineOffers){
+ return {'@type':'OfferCatalog',...ref('catalogo-colocacion'),name:'Colocación de extensiones de pestañas en Granollers',
+   url:page+'#reservar',itemListElement:placement.map(p=>inlineOffers?offer(p,page+'#'+p.id):ref(offers[products.indexOf(p)]))};
+}
+function credit(photo){
+ photo.creator={...business,'@type':'Organization',name:'Nohuska Beauty Lab'};
+ photo.creditText=photo.creator.name;
+ photo.caption='Extensiones de pestañas de volumen en Nohuska Beauty Lab, Granollers';
+}
 function enrich(url,nodes,web,html){
  if(url===base){
    const salon=nodes.find(x=>x['@id']===business['@id']);
@@ -97,6 +121,27 @@ function enrich(url,nodes,web,html){
      address:{'@type':'PostalAddress',streetAddress:'Avinguda Sant Esteve, 40',postalCode:'08402',
        addressLocality:'Granollers',addressRegion:'Barcelona',addressCountry:'ES'}});
  }
+ // En la carta solo se comparan las puestas: la retirada, el relleno y la consulta no son precios de entrada.
+ if(url===base+'tratamientos/pestanas-granollers.html'){
+   web.mentions.push(placementCatalog(true));
+   web.relatedLink.push(page+'#reservar');
+ }
+ if(url===base+'resultados.html'){
+   const image=nodes.find(x=>x['@type']==='ItemList').itemListElement.find(c=>c.item?.about?.['@id']===page+'#volumen').item;
+   credit(image);
+   web.mentions.push(ref('volumen'));
+   web.relatedLink.push(page+'#volumen');
+ }
+ if(url===base+'tratamientos/guia-tratamientos-nohuska.html'){
+   web.isPartOf={'@id':base+'#website'};
+   web.mentions.push(...placement.map(p=>ref(p.id)),ref('servicio-relleno'),ref('servicio-retirada'));
+   web.relatedLink.push(page,...products.filter(p=>p.price).map(p=>page+'#'+p.id));
+ }
+ if(url===base+'guias/lifting-o-extensiones-pestanas.html'){
+   const article=nodes.find(x=>x['@type']==='Article');
+   article.about={'@id':base+'tratamientos/pestanas-granollers.html#service'};
+   article.mentions=web.mentions;
+ }
  if(url!==page)return;
  const by=id=>nodes.find(n=>n['@id']===page+'#'+id);
  const consult={'@type':'Service',...ref('servicio-valoracion'),name:'Valoración gratuita de extensiones de pestañas',
@@ -108,9 +153,8 @@ function enrich(url,nodes,web,html){
    url:page,itemListElement:offers.map(ref)};
  web.dateModified='2026-12-15';
  // Google Images requiere Organization o Person explícitos para el crédito ya existente.
- const author=nodes.find(x=>x['@id']===business['@id']);
- web.primaryImageOfPage.creator={...business,'@type':'Organization',name:author.name};
- web.primaryImageOfPage.creditText=author.name;
+ credit(web.primaryImageOfPage);
+ web.mentions.push(placementCatalog(false));
  web.mainEntity=cat;
  web.about=services.map(s=>({'@id':s['@id']})).concat(ref('colores-extensiones'));
  web.relatedLink.push(page+'#reservar',page+'#precios',page+'#valoracion-gratuita');
@@ -122,8 +166,7 @@ function enrich(url,nodes,web,html){
    const item=products[i],target=page+'#'+item.id;
    s.url=target;
    s.availableChannel={'@type':'ServiceChannel',serviceUrl:target,serviceLocation:business};
-   s.offers={'@type':'Offer',...ref(offers[i]),name:item.name,price:item.price.toFixed(2),priceCurrency:'EUR',url:target,
-     seller:business,itemOffered:{'@id':s['@id']}};
+   s.offers=offer(item,s['@id']);
    s.potentialAction={'@type':'CommunicateAction',name:item.price?'Solicitar cita: '+item.name:item.name,
      target:wa(item.message),recipient:business};
  });

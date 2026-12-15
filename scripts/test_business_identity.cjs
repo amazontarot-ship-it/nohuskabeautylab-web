@@ -103,6 +103,29 @@ for(const file of files){
      }else expected.push([name,amount,undefined,'EUR']);
    });
  }
+ if(file==='tratamientos/pestanas-granollers.html'){
+   const detail='tratamientos/extensiones-pestanas-granollers.html', url='https://nohuska.com/'+detail;
+   const source=graphs(read(detail));
+   const placements=graph=>graph.find(n=>n['@type']==='WebPage').mentions.find(x=>x['@id']===url+'#catalogo-colocacion');
+   const choices=placements(nodes);
+   assert.equal(choices.url,url+'#reservar');
+   assert.equal(choices.itemListElement.length,3);
+   assert.deepEqual(choices.itemListElement.map(o=>o['@id']),placements(source).itemListElement.map(o=>o['@id']));
+   const rates=[['click-lash','Click Lash','35.00'],['pelo-a-pelo','Extensiones pelo a pelo','55.00'],['volumen','Extensiones de volumen','55.00']];
+   for(const [i,[id,name,amount]] of rates.entries()){
+     const option=choices.itemListElement[i];
+     assert.deepEqual(option,source.find(n=>n['@id']===url+'#'+id).offers);
+     assert.equal(option.url,url+'#'+id);
+     expected.push([name,amount,undefined,'EUR']);
+   }
+   const rows=[...html.matchAll(/<span class="name">([^]*?)<\/span>/g)].map(m=>m[1]).join(' ');
+   for(const id of ['click-lash','pelo-a-pelo','volumen','relleno']){
+     assert(rows.includes('href="/'+detail+'#'+id+'"'),id);
+     assert(read('tratamientos/guia-tratamientos-nohuska.html').includes('href="/'+detail+'#'+id+'"'));
+   }
+   assert(html.includes('href="/'+detail+'#reservar"'));
+   assert(read('tratamientos/guia-tratamientos-nohuska.html').includes('href="/'+detail+'#retirada"'));
+ }
  if(file==='tratamientos/extensiones-pestanas-granollers.html'){
    const url='https://nohuska.com/'+file;
    const removal=nodes.find(s=>s['@id']===url+'#servicio-retirada');
@@ -116,6 +139,10 @@ for(const file of files){
    const image=nodes.find(x=>x['@type']==='WebPage').primaryImageOfPage;
    assert.deepEqual(image.creator,{'@id':'https://nohuska.com/#business','@type':'Organization',name:'Nohuska Beauty Lab'});
    assert.equal(image.creditText,image.creator.name);
+   const result=graphs(read('resultados.html')).find(n=>n['@type']==='ItemList').itemListElement.find(c=>c.item?.contentUrl===image.contentUrl).item;
+   for(const prop of ['creator','caption','creditText','about','url'])assert.deepEqual(result[prop],image[prop]);
+   assert.equal(result.about['@id'],url+'#volumen');
+   assert(html.includes('rel="preload" as="image" href="'+new URL(image.contentUrl).pathname+'"'));
    const cat=nodes.find(x=>x['@type']==='WebPage').mainEntity;
    assert.equal(cat['@type'],'OfferCatalog');
    assert.equal(new Set(cat.itemListElement.map(o=>o['@id'])).size,checks.length);
