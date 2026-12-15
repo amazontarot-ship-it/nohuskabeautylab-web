@@ -18,7 +18,17 @@ for(const f of files){
  assert(size,f);
  const old=batch.subarray(end+1,end+1+size).toString().replace(/\r/g,''),now=read(f);
  offset=end+size+2;
- assert.deepEqual(now.match(protectedTags),require('./partner_profile.cjs').format(f,old).match(protectedTags),f);
+ let expected=require('./partner_profile.cjs').format(f,old);
+ if(f==='formacion.html'){
+   const portrait='assets/rediseno/img/valentina-academy-instagram.jpg';
+   expected=expected.replaceAll('assets/rediseno/img/valentina-academy-diciembre.webp',portrait)
+     .replace('alt="Valentina, formadora de Nohuska Academy, con guantes negros y traje marrón"',
+              'width="1086" height="1448" alt="Valentina, formadora de Nohuska Academy, muestra el perfil de Instagram de Nohuska en su móvil"');
+   assert(fs.existsSync(path.join(root,portrait)));
+   assert.equal(now.split(portrait).length-1,4,'Foto en portada, Open Graph, Twitter y JSON-LD');
+   assert(read('nohuska-partners.html').includes('<img src="assets/rediseno/img/valentina-academy-diciembre.webp"'));
+ }
+ assert.deepEqual(now.match(protectedTags),expected.match(protectedTags),f);
  assert.deepEqual(contacts(now).filter(t=>!attr(t,'id')?.startsWith('bcn-')),contacts(old),f);
  for(const tag of contacts(old)){
    if(f!=='opina.html'&&attr(tag,'href').startsWith('https:'))original++;

@@ -273,6 +273,12 @@ function originalPhoto(file, html) {
 function format(file,h){
  h=require('./partner_profile.cjs').format(file,h);
  if(file==='nohuska-partners.html')return h;
+ if(file==='formacion.html'){
+   // Solo Academy cambia de retrato; Partners conserva la foto original.
+   h=h.replaceAll('assets/rediseno/img/valentina-academy-diciembre.webp','assets/rediseno/img/valentina-academy-instagram.jpg')
+      .replace('alt="Valentina, formadora de Nohuska Academy, con guantes negros y traje marrón"',
+               'width="1086" height="1448" alt="Valentina, formadora de Nohuska Academy, muestra el perfil de Instagram de Nohuska en su móvil"');
+ }
  if(!h.includes('application/ld+json'))return h;
  if(/\/(henna-lips|ritual-nohuska-masaje)-/.test(file))return direct.format(file,h);
  const url=home+(file==='index.html'?'':file);
