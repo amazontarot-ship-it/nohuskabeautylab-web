@@ -1,0 +1,51 @@
+'use strict';
+// Control independiente de la regeneración. Requiere la revisión publicada 5e42f6e.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..'),before='5e42f6e9879b6b9ddff00ea06d17ad8b855ead29';
+const read=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r/g,'');
+const files=['','tratamientos','guias','pecas'].flatMap(dir=>fs.readdirSync(path.join(root,dir))
+ .filter(n=>n.endsWith('.html')).map(n=>path.posix.join(dir,n)));
+const batch=require('node:child_process').execFileSync('git',['cat-file','--batch'],
+ {cwd:root,input:files.map(f=>before+':'+f+'\n').join(''),maxBuffer:20e6});
+const llms=read('llms.txt'),rates=new Map(),additions=new Map();
+const protectedTags=/<(?:img|video|source|option|select|button|script src|link|meta)\b[^>]*>|<(nav|h1|title|style)\b[^>]*>[^]*?<\/\1>/g;
+const contacts=doc=>doc.match(/<a [^>]*href="(?:tel:|https:\/\/wa.me\/)[^"]*"[^>]*>/g)||[];
+const attr=(tag,name)=>tag.match(new RegExp(' '+name+'="([^"]*)"'))?.[1];
+let offset=0,original=0;
+for(const f of files){
+ const end=batch.indexOf(10,offset),size=Number(batch.subarray(offset,end).toString().split(' ')[2]);
+ assert(size,f);
+ const old=batch.subarray(end+1,end+1+size).toString().replace(/\r/g,''),now=read(f);
+ offset=end+size+2;
+ assert.deepEqual(now.match(protectedTags),old.match(protectedTags),f);
+ assert.deepEqual(contacts(now).filter(t=>!attr(t,'id')?.startsWith('bcn-')),contacts(old),f);
+ for(const tag of contacts(old)){
+   if(f!=='opina.html'&&attr(tag,'href').startsWith('https:'))original++;
+   if(attr(tag,'data-rate-id'))rates.set(attr(tag,'data-rate-id'),tag);
+ }
+ const ld=[...now.matchAll(/<script type="application\/ld\+json"[^>]*>([^]*?)<\/script>/g)]
+  .map(m=>JSON.parse(m[1])).flatMap(x=>x['@graph']||[x]);
+ for(const tag of contacts(now).filter(t=>attr(t,'id')?.startsWith('bcn-'))){
+   const code=attr(tag,'data-service'),id='bcn-'+code,target=attr(tag,'href');
+   assert.equal(attr(tag,'id'),id);
+   assert.equal(attr(tag,'data-studio-city'),'barcelona');
+   assert(!additions.has(code));
+   const url='https://nohuska.com/'+f+'#'+id;
+   const actions=ld.flatMap(n=>[].concat(n.potentialAction||[])).filter(x=>x.url===url);
+   assert.equal(actions.length,1,url);
+   assert.equal(actions[0].target,target);
+   assert(llms.includes(']('+url+') · [WhatsApp Barcelona]('+target+')'),url);
+   additions.set(code,tag);
+ }
+}
+assert.equal(original,654);
+assert.equal(rates.size,88);
+assert.equal(additions.size,18);
+for(const [code,tag] of additions){
+ const original=rates.get(code);
+ assert(original,code);
+ assert.equal(attr(tag,'data-contact-intent'),attr(original,'data-contact-intent'));
+ const text=t=>new URL(attr(t,'href')).searchParams.get('text');
+ assert.equal(text(tag),text(original).replace('Granollers','Barcelona ciudad').replace('-GRANOLLERS-','-BARCELONA-'),code);
+}
+console.log('PASS: 654 contactos intactos, 88 tarifas, 18 enlaces BCN · HTML, acción, ficha e intención.');

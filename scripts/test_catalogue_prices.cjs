@@ -59,7 +59,13 @@ const general=read('tratamientos/micropigmentacion-cejas-granollers.html'),men=r
 for(const [id,label] of [['microblading','Microblading manual · 257 €'],['nanoblading','Nanoblading manual · 277 €'],['powder-brows','Powder Brows · 287 €'],['tecnica-mixta','Técnica mixta · 327 €'],['correccion','Corrección de un trabajo antiguo · Desde 350 €'],['repaso-nohuska','Repaso de Nohuska a las 6-8 semanas · 50 €']])assert.equal(general.match(new RegExp('<option\\b(?=[^>]*id="opcion-'+id+'")[^>]*>([^<]+)</option>'))?.[1],label);
 assert(men.includes('Diseño de cejas masculino Premium · 25 €'));assert(men.includes('Laminado o alisado de bigote · 49 €'));
 for(const file of ['cejas-granollers','cejas-valles-oriental','micropigmentacion-cejas-granollers','micropigmentacion-cejas-barcelona','guia-tratamientos-nohuska','micropigmentacion-barcelona','nohuska-men-granollers']){
- const html=read('tratamientos/'+file+'.html');assert(!/\b(?:230|297|48|18)\s*€/.test(html),file+': no obsolete brow/moustache prices');
+ const html=read('tratamientos/'+file+'.html');
+ // Las únicas menciones de 297 € en la guía son los dos «desde» de rostro,
+ // en el nombre del enlace, su etiqueta accesible y su acción estructurada.
+ const facial=/(?:Blush|Camuflaje de ojeras|camuflaje en Barcelona) · [Dd]esde 297 €/g;
+ const guide=file==='guia-tratamientos-nohuska';
+ if(guide)assert.equal((html.match(facial)||[]).length,6);
+ assert(!/\b(?:230|297|48|18)\s*€/.test(guide?html.replace(facial,''):html),file+': no obsolete brow/moustache prices');
 }
 const graph=html=>[...html.matchAll(/type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].flatMap(m=>{const data=JSON.parse(m[1]);return data['@graph']||[data]});
 for(const [slug,price] of [['camuflaje-ojeras-granollers','297'],['facial-contouring-granollers','350'],['micropigmentacion-blush-granollers','297']]){

@@ -375,7 +375,7 @@ function format(file,h){
    return open+JSON.stringify(j)+close;
  });
  h=freckleProfile.format(file,pmuProfile.format(file,browProfile.format(file,require('./rate_contacts.cjs').format(file,h))));
- return direct.format(file,market.format(file,scalpProfile.format(file,h)));
+ return require('./expansion_profile.cjs').format(file,direct.format(file,market.format(file,scalpProfile.format(file,h))));
 }
 function sitemap(xml){
  const dated=xml.replace(/<url><loc>https:\/\/nohuska\.com\/([^<]*)<\/loc>(?:<lastmod>[^<]+<\/lastmod>)?<\/url>/g,(m,path)=>{
@@ -386,6 +386,6 @@ function sitemap(xml){
    if(browProfile.pages.has(file))return '<url><loc>'+home+path+'</loc><lastmod>'+browProfile.updated+'</lastmod></url>';
    return info(file).length||['index.html','valentina.html','navidad-2026.html','tratamientos/guia-tratamientos-nohuska.html'].includes(file)?'<url><loc>'+home+path+'</loc><lastmod>2026-12-14</lastmod></url>':m;
  });
- return direct.sitemap(market.sitemap(scalpProfile.sitemap(freckleProfile.sitemap(pmuProfile.sitemap(browProfile.imageSitemap(dated))))));
+ return require('./expansion_profile.cjs').sitemap(direct.sitemap(market.sitemap(scalpProfile.sitemap(freckleProfile.sitemap(pmuProfile.sitemap(browProfile.imageSitemap(dated)))))));
 }
 module.exports={format,sitemap,updateCount,info,reviews,source};
