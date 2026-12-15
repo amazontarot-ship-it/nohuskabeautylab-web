@@ -159,7 +159,38 @@ for(const file of files){
      expected.push(name==='Dark Lips'?[undefined,undefined,price.toFixed(2),'EUR']:[name,price.toFixed(2),undefined,'EUR']);
    });
    assert.equal(svc.availableChannel.serviceUrl,url+'#reservar');
-   assert.deepEqual(svc.potentialAction.map(a=>a.target),[url+'#valoracion-gratuita',url+'#reservar']);
+   assert.deepEqual(svc.potentialAction.map(a=>a.url),[url+'#valoracion-gratuita',url+'#reservar']);
+   const anchors=[...html.matchAll(/<a\s[^>]*>/g)].map(m=>m[0]);
+   const direct=(action,attribute)=>{
+     const target=anchors.find(t=>t.includes(' '+attribute));
+     assert(target&&target.includes('href="'+action.target+'"'),attribute+': visible WhatsApp link and service action differ');
+     const dest=new URL(action.target);
+     assert.equal(dest.origin+dest.pathname,'https://wa.me/34624011715');
+     return dest.searchParams.get('text');
+   };
+   const [advice,book]=svc.potentialAction;
+   assert.match(direct(advice,'data-cta-position="hero-labios-valuation"'),/valoración gratuita.*micropigmentación de labios/);
+   assert.match(direct(book,'data-cta-position="hero-labios-appointment"'),/reservar una cita.*micropigmentación de labios en Granollers/);
+   assert.deepEqual(anchors.filter(a=>a.includes('data-cta-position="faq-labios"')).map(a=>a.match(/href="([^"]+)"/)[1]),[advice.target,book.target]);
+   assert.deepEqual(svc.offers.itemOffered,offers.slice(0,3).map(o=>({'@id':o.itemOffered['@id']})));
+   for(const o of offers.slice(0,5)){
+     const text=direct(o.potentialAction,'id="'+new URL(o.url).hash.slice(1)+'"');
+     assert(text.includes(o.name)&&text.includes(o.price?Number(o.price)+' €':'desde 350 €'));
+     assert(!text.includes('Hydra'));
+   }
+   const salon=graphs(read('index.html'))[0];
+   const lip=salon.hasOfferCatalog.itemListElement.find(c=>c.url===url);
+   assert.equal(lip['@id'],svc.hasOfferCatalog['@id']);
+   assert.deepEqual(lip.itemListElement,offers.map(o=>({'@id':o['@id']})));
+   const guide=read('tratamientos/guia-tratamientos-nohuska.html');
+   for(const id of ['hydra-lips','precios','labios-3d','dark-lips','repaso-labios','reservar','valoracion-gratuita']){
+     assert(guide.includes('href="/'+file+'#'+id+'"')&&html.includes(' id="'+id+'"'),id);
+   }
+   for(const f of ['index.html','valentina.html','resultados.html','tratamientos/micropigmentacion-valles-oriental.html']){
+     const page=graphs(read(f)).find(x=>['AboutPage','WebPage','CollectionPage'].includes(x['@type']));
+     assert(page.mentions.some(m=>m['@id']===svc['@id'])&&page.relatedLink.includes(url+'#reservar'),f);
+   }
+   for(const a of svc.potentialAction)assert(read('llms.txt').includes(']('+a.target+')'));
  }
  assert.deepEqual(prices(nodes),expected,file+': confirmed tariffs including minimum prices');
  assert(!/nuodermoestetica|Nuo Dermo|Plaça de la Porxada|931\s*41\s*48\s*60/i.test(html),file);

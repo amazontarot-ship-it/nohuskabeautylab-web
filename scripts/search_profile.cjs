@@ -367,7 +367,7 @@ function format(file,h){
 function sitemap(xml){
  const dated=xml.replace(/<url><loc>https:\/\/nohuska\.com\/([^<]*)<\/loc>(?:<lastmod>[^<]+<\/lastmod>)?<\/url>/g,(m,path)=>{
    const file=path||'index.html';
-   if(lipProfile.pages.has(file))return '<url><loc>'+home+path+'</loc><lastmod>'+lipProfile.updated+'</lastmod></url>';
+   if(lipProfile.pages.has(file)||lipProfile.connected.has(file))return '<url><loc>'+home+path+'</loc><lastmod>'+lipProfile.updated+'</lastmod></url>';
    if(skinProfile.updatedPages.has(file))return '<url><loc>'+home+path+'</loc><lastmod>'+skinProfile.updated+'</lastmod></url>';
    if(lashProfile.updatedPages.has(file))return '<url><loc>'+home+path+'</loc><lastmod>'+lashProfile.updated+'</lastmod></url>';
    if(browProfile.pages.has(file))return '<url><loc>'+home+path+'</loc><lastmod>'+browProfile.updated+'</lastmod></url>';

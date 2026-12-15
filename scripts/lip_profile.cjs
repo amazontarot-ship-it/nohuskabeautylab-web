@@ -5,7 +5,7 @@ const area='tratamientos/micropigmentacion-labios-barcelona.html', guide='guias/
 const url=home+file, path='/'+file, updated='2026-12-15', pages=new Set([file,area,guide]);
 const cards={
  [file]:['Micropigmentación de labios en Granollers | Nohuska',
- 'Micropigmentación labial en Granollers desde 285 €. Lip Blush, Candy Lips, Powder Lips, Labios 3D y Dark Lips. Valoración gratuita y cita por WhatsApp.']
+ 'Micropigmentación labial en Granollers: Lip Blush, Candy Lips y Powder Lips 285 €, Labios 3D 325 €, Dark Lips desde 350 €. Valoración gratuita por WhatsApp.']
 };
 const rates=[
  ['lip-blush','Lip Blush',285,'Un velo de color para labios pálidos y un acabado natural.'],
@@ -28,11 +28,15 @@ function contact(intent,text){
  const advice=intent==='valuation';
  return '<a class="btn '+(advice?'btn--ink':'btn--line')+'" data-fixed-consultation="" data-preserve-label="" data-service="micropigmentacion-labios" data-cta-position="hero-labios-'+intent+'" data-contact-intent="'+intent+'" href="'+wa(advice?consult:book)+'" target="_blank" rel="noopener noreferrer" aria-label="'+(advice?'Solicitar valoración gratuita de micropigmentación de labios':'Reservar micropigmentación de labios en Granollers')+' por WhatsApp (pestaña nueva)">'+text+'</a>';
 }
-function technique([id,name,price]){
+function techniqueContact([id,name,price]){
  const intent=id==='dark-lips'?'valuation':'appointment';
  const message=intent==='valuation'?'Hola, Nohuska. Quisiera una valoración gratuita de Dark Lips (desde 350 €) en Granollers. ¿Qué disponibilidad tenéis?':
   'Hola, Nohuska. Quiero reservar '+name+' ('+price+' €) en Granollers. ¿Qué disponibilidad tenéis?';
- return link(wa(message),name,' id="'+id+'" data-service="'+id+'" data-contact-intent="'+intent+'" data-fixed-consultation="" data-cta-position="tecnica-labios" target="_blank" rel="noopener noreferrer" aria-label="'+(intent==='valuation'?'Solicitar valoración de ':'Reservar ')+name+' por WhatsApp (pestaña nueva)"');
+ return {intent,href:wa(message)};
+}
+function technique(rate){
+ const [id,name]=rate, {intent,href}=techniqueContact(rate);
+ return link(href,name,' id="'+id+'" data-service="'+id+'" data-contact-intent="'+intent+'" data-fixed-consultation="" data-cta-position="tecnica-labios" target="_blank" rel="noopener noreferrer" aria-label="'+(intent==='valuation'?'Solicitar valoración de ':'Reservar ')+name+' por WhatsApp (pestaña nueva)"');
 }
 function faq(html,question,answer){
  const start='<summary>'+question+'</summary><p>', i=html.indexOf(start),end=html.indexOf('</p></details>',i);
@@ -71,14 +75,41 @@ function landing(html,reviews){
  html=faq(html,'¿Qué diferencia hay entre Hydra Lips y la micropigmentación?',
    'Para hidratar, elige '+link('#hydra-lips','Hydra Lips')+'. Para dar color durante más tiempo o redefinir el contorno sin relleno, consulta la micropigmentación labial. Si dudas, pide una '+link('#valoracion-gratuita','valoración gratuita')+'.');
  html=faq(html,'¿La valoración tiene algún coste?',
-   'Es gratuita y sin compromiso. Valentina te orienta sobre el tono y la técnica en Avinguda Sant Esteve, 40, Granollers. Si vienes del Vallès Oriental, '+link('#valoracion-gratuita','pide cita antes de desplazarte')+'.');
+   'Es gratuita y sin compromiso. Valentina te orienta sobre el tono y la técnica en Avinguda Sant Esteve, 40, Granollers. Si vienes del Vallès Oriental, '+inTextContact('valuation','pide cita antes de desplazarte')+'.');
  html=faq(html,'¿Cuánto cuesta la micropigmentación de labios?',
-   'En Nohuska Beauty Lab, Granollers, Lip Blush, Candy Lips y Powder Lips cuestan 285 €. Labios 3D: 325 €. Dark Lips: desde 350 €. Repaso no incluido: 60 € a las 6–8 semanas. '+link('#reservar','Reservar micropigmentación labial')+'.');
+   'En Nohuska Beauty Lab, Granollers, Lip Blush, Candy Lips y Powder Lips cuestan 285 €. Labios 3D: 325 €. Dark Lips: desde 350 €. Repaso no incluido: 60 € a las 6–8 semanas. '+inTextContact('appointment','Reservar micropigmentación labial')+'.');
  return html.replace('¿La valoración tiene algún coste?', '¿Dónde puedo pedir una valoración gratuita en Granollers?')
    .replace('Sí. En Nohuska, la tonalidad se selecciona mediante un estudio personalizado de colorimetría, teniendo en cuenta tu tono natural, tus facciones y tus preferencias.',
      'Sí. Valentina estudia tu tono natural y tus facciones contigo antes de elegir el color. Puedes ver '+link('#resultados','un trabajo real')+' y consultar las opiniones del estudio ('+reputation+', a '+reviews.checked+').');
 }
+const overview='tratamientos/guia-tratamientos-nohuska.html';
+const general='tratamientos/micropigmentacion-granollers.html';
+const province='tratamientos/micropigmentacion-barcelona.html';
+const region='tratamientos/micropigmentacion-valles-oriental.html';
+const connected=new Set(['index.html','valentina.html','resultados.html',overview,general,province,region]);
+function inTextContact(intent,text){
+ const label=intent==='valuation'?'Solicitar valoración gratuita de labios':'Pedir cita para micropigmentación labial';
+ return link(wa(intent==='valuation'?consult:book),text,' data-service="micropigmentacion-labios" data-contact-intent="'+intent+'" data-preserve-label="" data-fixed-consultation="" data-cta-position="faq-labios" target="_blank" rel="noopener noreferrer" aria-label="'+label+' por WhatsApp (pestaña nueva)"');
+}
+function overviewLinks(html){
+ const destinations=[
+   ['Hydra Lips','/index.html#labios','hydra-lips'],['Candy Lips / Powder Lips',path,'precios'],
+   ['Labios 3D',path,'labios-3d'],['Dark Lips',path,'dark-lips'],['Revisión y retoque de labios',path,'repaso-labios']
+ ];
+ for(const [label,old,id] of destinations){
+   html=html.replace('href="'+old+'">'+label+' →','href="'+path+'#'+id+'">'+label+' →');
+ }
+ return html
+   .replace('Micropigmentación de labios: tarifa de referencia de <strong>285 €</strong>. Confirma la técnica y el alcance del presupuesto antes de reservar.',
+     link(path+'#lip-blush','Lip Blush')+', Candy Lips o Powder Lips: <strong>285 €</strong> cada uno. Repaso aparte. '+link(path+'#reservar','Pide cita en Granollers')+' o solicita tu '+link(path+'#valoracion-gratuita','valoración gratuita')+'.')
+   .replace('Trabajo de matices para aportar dimensión visual respetando el volumen real.', 'Matices y degradados para definir el contorno sin añadir volumen. 325 €.')
+   .replace('Valoración específica para armonizar visualmente labios con pigmentación irregular u oscura.', 'Neutralización de labios oscuros desde 350 €. Valoramos tu tono antes de empezar.')
+   .replace('Revisión del color curado antes de decidir intensidad y zonas a refrescar.', 'Repaso a las 6–8 semanas: 60 €. '+link(path+'#retoque-anual-labios','Retoque anual')+': 175 €.');
+}
 function copy(f,html,reviews){
+ if(f===overview)return overviewLinks(html);
+ if(f===province)return html.replace('Tono, propuesta y condiciones según la valoración del labio y de trabajos anteriores.',
+   'Lip Blush, Candy Lips o Powder Lips. Citas en Granollers. Repaso aparte.');
  if(f===file)return landing(html,reviews);
  if(f===guide){
    html=html.replace('<h1>Micropigmentación de labios: curación y cuidados</h1>', '<h1>Labios: curación y cuidados</h1>')
@@ -87,7 +118,7 @@ function copy(f,html,reviews){
      .replace('una micropigmentación labial, qué decisiones','una '+link(path,'micropigmentación labial')+', qué decisiones')
      .replace('>Valoración gratuita de micropigmentación labial en Granollers.</p>','>Consulta tu tono o '+link(path+'#reservar','pide cita para micropigmentación labial en Granollers')+'.</p>');
    return faq(html,'¿Lip Blush, Candy Lips y Powder Lips son iguales?',
-    'No. Lip Blush busca un color natural, Candy Lips un tono vivo y Powder Lips un difuminado suave. '+link(path+'#precios','Consulta los acabados y precios en Granollers')+'.');
+    'No. Lip Blush aporta color natural, Candy Lips realza el tono y Powder Lips deja un acabado difuminado. En Granollers, '+link(path+'#precios','cada técnica cuesta 285 €')+', sin repaso. '+inTextContact('valuation','Pide una valoración gratuita')+'.');
  }
  if(f===area){
    html=html.replace('Guía completa de labios →','Micropigmentación labial en Granollers →')
@@ -101,15 +132,37 @@ function copy(f,html,reviews){
  if(f==='index.html')return html.replace('id="labios" href=', 'id="labios" aria-label="Labios · Micropigmentación de labios en Granollers y cuidado Hydra Lips" href=');
  if(f==='valentina.html')return html.replace('>Micropigmentación labial y facial.</span>', '>'+link(path,'Micropigmentación labial')+' y facial.</span>');
  if(f==='resultados.html')return html.replace('href="'+file+'">Ver tratamiento y precios', 'href="'+file+'" aria-label="Ver tratamiento y precios de micropigmentación de labios en Granollers">Ver tratamiento y precios');
- if(f==='tratamientos/micropigmentacion-granollers.html')return html.replace('Labios: 285 €; pecas:',link(path+'#precios','Labios')+': desde 285 €; pecas:');
+ if(f===general)return html.replace('Labios: 285 €; pecas:',link(path+'#precios','Labios')+': Lip Blush, Candy Lips o Powder Lips 285 €, Labios 3D 325 € y Dark Lips desde 350 €. '+link(path+'#reservar','Pedir cita de labios')+'. Pecas:');
  return html;
 }
 const ref=id=>({'@id':id});
 const company=home+'#business';
-const action=(name,id)=>({'@type':'CommunicateAction',name,target:url+'#'+id});
+const serviceId=url+'#service';
+const catalogId=url+'#precios';
+const action=(name,id,target)=>({'@type':'CommunicateAction',name,url:url+'#'+id,target});
+const list=value=>value?[].concat(value):[];
+// Las páginas de apoyo enlazan la misma entidad y las tarifas de la ficha.
+// No reproducir importes en páginas que no los muestran.
+function connect(f,nodes,web){
+ if(!connected.has(f))return;
+ web.mentions=[...list(web.mentions).filter(x=>x['@id']!==serviceId),ref(serviceId)];
+ web.relatedLink=[...new Set([...list(web.relatedLink),url,catalogId,url+'#reservar'])];
+ if(f==='index.html'){
+   const catalog=nodes.find(x=>x['@id']===company).hasOfferCatalog.itemListElement.find(c=>c.url===url);
+   catalog['@id']=catalogId;
+   catalog.itemListElement=rates.map(([id])=>ref(url+'#oferta-'+id));
+ }
+ if(f==='resultados.html'){
+   const examples=nodes.find(x=>x['@type']==='ItemList').itemListElement;
+   for(const e of examples.filter(x=>x.name==='Micropigmentación de labios')){
+     Object.assign(e.item,{'@id':e.item.contentUrl,about:ref(serviceId),url:e.url});
+   }
+ }
+}
 function enrich(page,nodes,web,html){
  const f=page.slice(home.length);
- if(!pages.has(f)&&f!=='tratamientos/micropigmentacion-granollers.html')return;
+ connect(page===home?'index.html':f,nodes,web);
+ if(!pages.has(f)&&f!==general)return;
  const faqNode=nodes.find(x=>x['@type']==='FAQPage');
  if(faqNode){
    const qas=[...html.matchAll(/<details\b[^>]*>\s*<summary[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)];
@@ -119,8 +172,10 @@ function enrich(page,nodes,web,html){
  if(!pages.has(f))return;
  web.dateModified=updated;
  if(f===guide){
-   nodes.find(x=>x['@type']==='Article').dateModified=updated;
-   web.relatedLink=[url,url+'#precios'];
+   const article=nodes.find(x=>x['@type']==='Article');
+   article.dateModified=updated;
+   Object.assign(article.about,ref(serviceId),{url,provider:ref(company)});
+   web.relatedLink=[url,catalogId,url+'#reservar'];
    return;
  }
  const main=nodes.find(x=>x['@id']===page+'#service');
@@ -130,25 +185,33 @@ function enrich(page,nodes,web,html){
  channel.serviceUrl=url+'#reservar';
  if(f===area){
    main.description='Consulta desde Barcelona y el Vallès Oriental. Las citas de micropigmentación labial son en Granollers.';
-   web.relatedLink=[url,url+'#valoracion-gratuita'];
+   main.isRelatedTo=ref(serviceId);
+   web.relatedLink=[url,catalogId,url+'#valoracion-gratuita',url+'#reservar'];
    return;
  }
  main.serviceType=['Micropigmentación de labios','Micropigmentación labial','Maquillaje semipermanente de labios'];
  main.alternateName.push('Micropigmentació de llavis a Granollers','Lip blush Granollers','Labios 3D','Dark Lips');
- main.potentialAction=[action('Solicitar valoración gratuita de labios','valoracion-gratuita'),action('Reservar micropigmentación de labios','reservar')];
+ main.potentialAction=[action('Solicitar valoración gratuita de labios','valoracion-gratuita',wa(consult)),
+   action('Pedir cita de micropigmentación labial en Granollers','reservar',wa(book))];
+ main.subjectOf=[ref(home+guide+'#article'),{'@type':'CollectionPage',url:home+'resultados.html#r-labios'}];
  main.description='En Granollers, Valentina personaliza el tono y el diseño de los labios. Valoración gratuita y solicitud de cita por WhatsApp.';
  main.image={'@type':'ImageObject',contentUrl:home+'assets/rediseno/img/micropigmentacion-labios-antes-recien-realizado-nohuska.png',caption:'Antes y recién realizado en Nohuska. No es el color cicatrizado.'};
  main.offers.description='Lip Blush, Candy Lips y Powder Lips: 285 € cada uno. Labios 3D: 325 €. Dark Lips: desde 350 €. Repaso aparte a las 6–8 semanas: 60 €.';
  main.offers.url=url+'#lip-blush';
  main.offers.seller=ref(company);
- const offers=rates.map(([id,name,price,description])=>{
+ main.offers.itemOffered=rates.slice(0,3).map(([id])=>ref(url+'#servicio-'+id));
+ const offers=rates.map(([id,name,price,description],i)=>{
    const offer={'@type':'Offer','@id':url+'#oferta-'+id,name,description,url:url+'#'+id,seller:ref(company),
      itemOffered:{'@type':'Service','@id':url+'#servicio-'+id,name,description,provider:ref(company)}};
+   if(i<5){
+     const {intent,href}=techniqueContact(rates[i]);
+     offer.potentialAction=action((intent==='valuation'?'Solicitar valoración de ':'Pedir cita para ')+name,id,href);
+   }else if(id==='valoracion-gratuita')offer.potentialAction=main.potentialAction[0];
    if(id==='dark-lips')offer.priceSpecification={'@type':'PriceSpecification',minPrice:price.toFixed(2),priceCurrency:'EUR'};
    else Object.assign(offer,{price:price.toFixed(2),priceCurrency:'EUR'});
    return offer;
  });
- main.hasOfferCatalog={'@type':'OfferCatalog','@id':url+'#precios',name:'Micropigmentación labial',url:url+'#precios',itemListElement:offers};
+ main.hasOfferCatalog={'@type':'OfferCatalog','@id':catalogId,name:'Micropigmentación labial',url:catalogId,itemListElement:offers};
  web.relatedLink=[home+guide,home+'resultados.html#r-labios',reviewURL];
 }
-module.exports={cards,pages,updated,copy,enrich};
+module.exports={cards,pages,updated,copy,enrich,connected};
