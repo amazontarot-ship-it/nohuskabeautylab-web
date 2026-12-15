@@ -36,6 +36,7 @@ function createPage(options = {}) {
     }
   }
   const wa = new Element("a", "https://wa.me/34624011715?text=" + encodeURIComponent(options.message || "Hola, quiero información de lifting."));
+  Object.assign(wa.dataset, options.waData);
   if (options.waService) wa.dataset.service = options.waService;
   if (options.browSelector) new Element("select").id = "consultation-choice";
   const phone = new Element("a", "tel:+34624011715");
@@ -344,6 +345,76 @@ for (const slug of ["nohuska-natural-brow-granollers","cejas-granollers","cejas-
   page.wa.dataset.contactIntent="valuation"; page.wa.click(); page.phone.click();
   assert.ok(page.events().every(e=>!("brow_type" in e[2])),slug);
 }
+const frecklesUrl = "https://nohuska.com/tratamientos/freckles-barcelona.html";
+const faceMenu = "https://nohuska.com/tratamientos/micropigmentacion-granollers.html";
+const frecklesCodes = [
+  "signature_freckles", "freckles_barcelona", "freckles_granollers", "pecas_nariz",
+  "pecas_mejillas", "pecas_full_face", "beauty_spot", "lunar_suerte",
+  "pack_duo", "pack_fortuna", "valoracion_pecas", "valoracion_lunares"
+];
+for (const type of frecklesCodes) {
+  const service = type.replaceAll("_","-");
+  const intent = type.startsWith("valoracion_") ? "valuation" : "appointment";
+  const city = type==="freckles_barcelona" ? "barcelona" : "granollers";
+  const url = city==="barcelona" ? faceMenu : frecklesUrl;
+  const waData = {service,freckleType:type,freckleLocation:city,contactIntent:intent,fixedConsultation:""};
+  const prefix = "Hola, Nohuska Beauty Lab. ¿Disponibilidad?\n\nReferencia: WEB-"+service.toUpperCase()+"-"+city.toUpperCase()+"-";
+  const page = createPage({url,inline:true,waData,referrer:"https://chatgpt.com/",
+    message:prefix+"DIRECTO-O-DESCONOCIDO"});
+  Object.assign(page.phone.dataset,{service,freckleType:type,freckleLocation:city});
+  assert.equal(new URL(page.wa.href).searchParams.get("text"),prefix+"CHATGPT");
+  page.wa.click(); page.phone.click(); page.choose("denied");
+  page.wa.click(); page.phone.click();
+  assert.equal(page.events().length,0);
+  assert.equal(page.scripts().length,0);
+  assert.equal(page.window.sessionStorage.writes,0);
+  page.reopen(); page.choose("granted"); page.run();
+  page.wa.click(); page.phone.click();
+  const expected = intent==="valuation" ? ["click_whatsapp","click_call"] : ["click_whatsapp","booking_start","click_call"];
+  assert.deepEqual(Array.from(page.events(),e=>e[1]),expected,type);
+  assert.ok(page.events().every(e=>e[2].freckle_type===type && e[2].service===service &&
+    e[2].location===city && e[2].source==="chatgpt" && !("brow_type" in e[2]) && !("extension_type" in e[2])),type);
+  assert.doesNotMatch(JSON.stringify(page.window.dataLayer),/Disponibilidad|Referencia: WEB-/);
+  page.reopen(); page.choose("denied"); page.wa.click(); page.phone.click();
+  assert.equal(page.events().length,expected.length);
+}
+for (const [rateId,code] of [["signature-freckles","signature_freckles"],["lunar","lunar_suerte"],
+  ["pack-duo","pack_duo"],["pack-fortuna","pack_fortuna"],["valoracion-facial",undefined],["blush",undefined]]) {
+  const page = createPage({url:faceMenu,consent:"granted",waData:{rateId}});
+  page.wa.click(); page.phone.click();
+  assert.deepEqual(Array.from(page.events(),e=>e[2].freckle_type),[code,undefined]);
+}
+const defaultRef = "Hola.\n\nReferencia: WEB-PACK-DUO-BARCELONA-DIRECTO-O-DESCONOCIDO";
+const fixedFreckles = {service:"pack-duo",freckleType:"pack_duo",freckleLocation:"barcelona",contactIntent:"appointment"};
+for (const file of ["pecas/","pecas/index.html","pecas/como-tener-pecas-naturales.html",
+  "guias/micropigmentacion-pecas-curacion-cuidados.html","tratamientos/freckles-espana.html"]) {
+  const url="https://nohuska.com/"+file;
+  const waData={service:"signature-freckles",freckleType:"signature_freckles",contactIntent:"appointment"};
+  const message="Hola, Nohuska Beauty Lab. Granollers o Barcelona ciudad.\n\nReferencia: WEB-SIGNATURE-FRECKLES-ESPANA-DIRECTO-O-DESCONOCIDO";
+  const page=createPage({url,consent:"granted",referrer:"https://chatgpt.com/",waData,message});
+  assert.equal(new URL(page.wa.href).searchParams.get("text"),message.replace("DIRECTO-O-DESCONOCIDO","CHATGPT"));
+  page.wa.click();
+  assert.deepEqual(Array.from(page.events(),e=>e[2].location),["espana","espana"],file);
+  const city=createPage({url,consent:"granted",waData:fixedFreckles});
+  city.wa.click();
+  assert.equal(city.events()[0][2].location,"barcelona");
+  assert.match(new URL(city.wa.href).searchParams.get("text"),/WEB-PACK-DUO-BARCELONA-/);
+}
+for (const [waData,message] of [[fixedFreckles,defaultRef.replace("DIRECTO-O-DESCONOCIDO","GOOGLE-MAPS")],
+  [fixedFreckles,defaultRef+"\nMás información."],[{rateId:"pack-duo"},defaultRef],[{},defaultRef],
+  [{freckleType:"unknown-private-value",freckleLocation:"unknown-private-value"},defaultRef]]) {
+  const page = createPage({url:frecklesUrl,consent:"granted",referrer:"https://chatgpt.com/",waData,message});
+  page.wa.click(); page.phone.click();
+  assert.equal(new URL(page.wa.href).searchParams.get("text"),message);
+  if(waData!==fixedFreckles) assert.ok(page.events().every(e=>!("freckle_type" in e[2])));
+  assert.doesNotMatch(JSON.stringify(page.window.dataLayer),/unknown-private-value/);
+}
+const frecklesQA = createPage({url:faceMenu+"?utm_source=internal-test&utm_medium=qa&utm_campaign=whatsapp-qa-20261022",
+  consent:"granted",waData:fixedFreckles});
+frecklesQA.wa.click();
+assert.match(new URL(frecklesQA.wa.href).searchParams.get("text"),/WEB-PACK-DUO-BARCELONA-INTERNAL-TEST-QA-WHATSAPP-QA-20261022$/);
+assert.ok(frecklesQA.events().every(e=>e[2].test_event && e[2].debug_mode && e[2].freckle_type==="pack_duo"));
+
 const extensionsUrl = "https://nohuska.com/tratamientos/extensiones-pestanas-granollers.html";
 const extensionOptions = [
   ["click-lash", {}, "click_lash", "click_lash"],

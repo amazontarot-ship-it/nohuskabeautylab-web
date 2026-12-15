@@ -77,14 +77,22 @@ for(const file of files){
      for(const image of service.subjectOf)assert(main.includes('href="'+image.url.slice('https://nohuska.com'.length)+'"'),image.url);
    }
    if(freckles){
-     for(const m of html.matchAll(/<title>.*?<\/title>|<meta [^>]+>/g))assert(!/€|EUR\b/.test(m[0]),file);
+     const local=city||file.endsWith('micropigmentacion-pecas-granollers.html');
+     for(const m of html.matchAll(/<title>.*?<\/title>|<meta [^>]+>/g)){
+       if(local&&/description"/.test(m[0]))assert.match(m[0],/desde 190 € según/,file);
+       else assert(!/€|EUR\b/.test(m[0]),file);
+     }
+     if(local)assert(!html.includes('data-nosnippet>190 €'),file);
      assert(html.includes('id="informacion"'));
    }
    for(const id of ['reservar','valoracion'])assert(html.includes('id="'+id+'"'));
    for(const [,value] of html.matchAll(/href="(https:\/\/wa\.me\/[^"]+)"/g)){
      const url=new URL(value),msg=url.searchParams.get('text');
      assert.equal(url.pathname,'/34624011715');
-     assert(freckles?/pecas|freckles/i.test(msg)&&!msg.includes('€'):/capilar/i.test(msg),file);
+     if(freckles){
+       assert(/pecas|freckles|lunar/i.test(msg)&&msg.includes('Nohuska Beauty Lab')&&msg.includes('Referencia: WEB-'),file);
+       if(!msg.includes('Me interesa Valoración gratuita de'))assert(/(?:[Dd]esde 190|65|110|150) €/.test(msg),file);
+     }else assert(/capilar/i.test(msg),file);
      if(city)assert(msg.includes('Barcelona')&&!msg.includes('Granollers'),file);
    }
  }
@@ -252,6 +260,12 @@ for(const file of files){
    }
    for(const a of svc.potentialAction)assert(read('llms.txt').includes(']('+a.target+')'));
  }
+ if(['tratamientos/freckles-barcelona.html','tratamientos/micropigmentacion-pecas-granollers.html'].includes(file))
+   expected.push([undefined,undefined,'190.00','EUR'],['Valoración gratuita de pecas','0.00',undefined,'EUR']);
+ if(['tratamientos/freckles-barcelona.html','tratamientos/micropigmentacion-granollers.html'].includes(file)){
+   for(const [name,price] of [['Lunar de la suerte · Beauty Spot','65.00'],['Pack Dúo · 2 lunares','110.00'],['Pack Fortuna · 3 lunares','150.00'],['Valoración gratuita de lunares','0.00']])
+     expected.push([name,price,undefined,'EUR']);
+ }
  assert.deepEqual(prices(nodes),expected,file+': confirmed tariffs including minimum prices');
  assert(!/nuodermoestetica|Nuo Dermo|Plaça de la Porxada|931\s*41\s*48\s*60/i.test(html),file);
  assert(!/openingHoursSpecification/.test(html),'No invented opening schedule');
@@ -407,10 +421,12 @@ assert(xml.includes('xmlns:image="http://www.google.com/schemas/sitemap-image/1.
 for(const [url,doc] of [[lam,page],['https://nohuska.com/resultados.html',results]]){
  const entry=xml.split('<loc>'+url+'</loc>')[1].split('</url>')[0];
  const images=[...entry.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)].map(m=>m[1]);
- assert.equal(new Set(images).size,3);
+ const cases=images.filter(img=>img.endsWith('/caso-micropigmentacion-pecas-nohuska-20261021.jpg'));
+ assert.equal(cases.length,url===lam?0:1);
+ assert.equal(new Set(images.filter(img=>!cases.includes(img))).size,3);
  for(const img of images){
    const path=new URL(img).pathname.slice(1);
-   assert(doc.includes(path)&&fs.existsSync(path),'Imagen de laminado ausente: '+path);
+   assert(doc.includes(path)&&fs.existsSync(path),'Imagen de resultado ausente: '+path);
  }
 }
 assert(page.includes('Por 10 € más, Natural Brow™ añade tinte híbrido (55 €)'));

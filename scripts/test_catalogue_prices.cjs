@@ -32,10 +32,9 @@ function checkRates(card,prices,men=false){
    assert(!rateIds.has(id)&&id===service&&/^[a-z0-9-]+$/.test(id),id);
    rateIds.add(id);
    assert(text.includes('Granollers')&&!/undefined|null/.test(text),id);
-   assert.equal(text.includes('Barcelona ciudad'),id==='signature-freckles'||/^(capilar-|valoracion-capilar|cicatrices-|densificacion-injerto)/.test(id),id);
+   assert.equal(text.includes('Barcelona ciudad'),/^(capilar-|valoracion-capilar|cicatrices-|densificacion-injerto)/.test(id),id);
    if(men)assert(text.includes('Nohuska Men'),id);
-   if(id==='signature-freckles')assert(!text.includes('€'));
-   else if(price!=='Tras valoración')assert(text.includes('('+price+')'),id);
+   if(price!=='Tras valoración')assert(text.includes('('+price+')'),id);
    if(/^(Desde |Tras valoración|Gratis)/.test(price)||/^dermapen-|skin-journey$|^men-diamond$|^capilar-/.test(id)){
      assert.equal(intent,'valuation',id);
      assert.match(text,/valoración/i);

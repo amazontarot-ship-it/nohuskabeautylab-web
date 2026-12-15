@@ -320,8 +320,8 @@
     return source === "internal-test-qa" && campaign === "whatsapp-qa-20261022";
   }
 
-  function buildReference(serviceName) {
-    var result = "WEB-" + serviceName.toUpperCase() + "-" + locationName.toUpperCase() + "-" + source.toUpperCase();
+  function buildReference(serviceName, contactLocation) {
+    var result = "WEB-" + serviceName.toUpperCase() + "-" + (contactLocation || locationName).toUpperCase() + "-" + source.toUpperCase();
     if (campaign !== "sin-campana") result += "-" + campaign.toUpperCase();
     return result;
   }
@@ -434,6 +434,31 @@
     }
     if (code && Object.values(extensionCodes).includes(code)) data.extension_type = code;
   }
+  // Pecas y lunares comparten páginas: ni el precio ni la URL definen la consulta.
+  var freckleTypes = [
+    "signature_freckles", "freckles_barcelona", "freckles_granollers", "pecas_nariz",
+    "pecas_mejillas", "pecas_full_face", "beauty_spot", "lunar_suerte",
+    "pack_duo", "pack_fortuna", "valoracion_pecas", "valoracion_lunares"
+  ];
+  var freckleRates = {
+    "signature-freckles": "signature_freckles", lunar: "lunar_suerte",
+    "pack-duo": "pack_duo", "pack-fortuna": "pack_fortuna"
+  };
+  function freckleType(link) {
+    var code = link.dataset.freckleType;
+    if (code === undefined && path === "/tratamientos/micropigmentacion-granollers.html") {
+      code = freckleRates[link.dataset.rateId];
+    }
+    return freckleTypes.includes(code) ? code : "";
+  }
+  function contactLocation(link) {
+    if (!freckleType(link)) return locationName;
+    var city = link.dataset.freckleLocation;
+    if (city === "granollers" || city === "barcelona") return city;
+    // Las guías ofrecen ambas ciudades. No atribuir una elección a Granollers sin indicación expresa.
+    if (/^\/(?:pecas\/(?:index\.html|como-tener-pecas-naturales\.html)?|guias\/micropigmentacion-pecas-curacion-cuidados\.html)$/.test(path)) return "espana";
+    return locationName;
+  }
   function selectedModality() {
     if (!serviceChoice) return "";
     if ((pmuPage || browMenu) && (serviceChoice.value === "micropigmentacion-cejas" || serviceChoice.value === "powder-brows")) {
@@ -502,8 +527,15 @@
       eventData.service = serviceChoice.value;
     }
     if (link.dataset.contactIntent) eventData.contact_intent = link.dataset.contactIntent;
-    if (eventName === "click_whatsapp" || eventName === "click_call") addExtensionType(eventData, link);
-    if (eventName === "click_whatsapp" || eventName === "click_call") addBrowType(eventData, link);
+    if (eventName === "click_whatsapp" || eventName === "click_call") {
+      addExtensionType(eventData, link);
+      addBrowType(eventData, link);
+      var type = freckleType(link);
+      if (type) {
+        eventData.freckle_type = type;
+        eventData.location = contactLocation(link);
+      }
+    }
     // Una única emisión por clic. No acredita conversación, lead ni reserva.
     window.gtag("event", eventName, eventData);
     // Inicio explícito de cita. Ni la valoración ni la reserva se confirman en la web.
@@ -517,8 +549,12 @@
       var url = new URL(link.href);
       var message = url.searchParams.get("text") || "Hola Nohuska, quiero información.";
       var linkService = normalizeService(link.dataset.service || service);
+      // Solo retirar el sufijo de reserva sin JS. Las referencias de otras fuentes se conservan.
+      if (freckleTypes.includes(link.dataset.freckleType)) {
+        message = message.replace(/\n\nReferencia: WEB-[A-Z0-9_-]+-(GRANOLLERS|BARCELONA|VALLES-ORIENTAL|ESPANA)-DIRECTO-O-DESCONOCIDO$/, "");
+      }
       if (message.indexOf("Referencia: WEB-") === -1) {
-        url.searchParams.set("text", message + "\n\nReferencia: " + buildReference(linkService));
+        url.searchParams.set("text", message + "\n\nReferencia: " + buildReference(linkService, contactLocation(link)));
         link.href = url.toString();
       }
       link.dataset.service = linkService;

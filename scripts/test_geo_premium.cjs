@@ -43,11 +43,18 @@ for(const file of files){
 for(const file of ['assets/rediseno/css/site.css','assets/rediseno/css/indexed.css','assets/rediseno/js/site.js','robots.txt'])assert.equal(read(file),before(file),file+': no design or indexing change');
 const journey='assets/nohuska-recorrido.js';
 assert.equal(read(journey),before(journey).replace('choice.value.toUpperCase()', '(option.dataset.referenceService || choice.value).toUpperCase()'),'Only maintenance reference varies');
-// All existing consent, attribution and contact code remains in order. Only additions allowed.
+// Preserve consent and attribution in order, accounting for the city override and shared click guard.
+const amendedLines=new Map([
+ ["  function buildReference(serviceName) {","  function buildReference(serviceName, contactLocation) {"],
+ ["    var result = \"WEB-\" + serviceName.toUpperCase() + \"-\" + locationName.toUpperCase() + \"-\" + source.toUpperCase();","    var result = \"WEB-\" + serviceName.toUpperCase() + \"-\" + (contactLocation || locationName).toUpperCase() + \"-\" + source.toUpperCase();"],
+ ["    if (eventName === \"click_whatsapp\" || eventName === \"click_call\") addExtensionType(eventData, link);","    if (eventName === \"click_whatsapp\" || eventName === \"click_call\") {"],
+ ["    if (eventName === \"click_whatsapp\" || eventName === \"click_call\") addBrowType(eventData, link);","      addExtensionType(eventData, link);"],
+ ["        url.searchParams.set(\"text\", message + \"\\n\\nReferencia: \" + buildReference(linkService));","        url.searchParams.set(\"text\", message + \"\\n\\nReferencia: \" + buildReference(linkService, contactLocation(link)));"]
+]);
 const tracking='assets/nohuska-conversiones.js',lines=read(tracking).split('\n');
 let line=-1;
 for(const original of before(tracking).split('\n')){
- line=lines.indexOf(original,line+1);
+ line=lines.indexOf(amendedLines.get(original)||original,line+1);
  assert(line!==-1,'Existing tracking line removed or changed: '+original);
 }
 let expectedSitemap=before('sitemap.xml');
