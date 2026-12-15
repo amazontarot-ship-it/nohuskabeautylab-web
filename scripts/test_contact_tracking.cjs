@@ -81,6 +81,7 @@ function createPage(options = {}) {
     }
   };
   const window = {
+    addEventListener() {},
     IntersectionObserver: options.observer,
     location,
     localStorage: storage({ nohuska_analytics_consent: options.consent, "nohuska-consent": options.prototypeConsent }, options.blockLocal),
@@ -257,14 +258,16 @@ for (const [slug, id, modality] of [
   assert.deepEqual(Array.from(test.events(),e=>[e[1],e[2].modality]),
     ["select_service","click_whatsapp","booking_start","click_call"].map(event=>[event,modality]));
 }
-for (const [service, option, modality] of [
-  ["click-lash", {}, "click_lash"],
-  ["extensiones-pelo-a-pelo", {}, "pelo_a_pelo"],
-  ["extensiones-volumen", {}, "volumen"],
-  ["extensiones-pestanas", {id:"opcion-relleno"}, "relleno"],
-  ["extensiones-pestanas", {textContent:"Retirada de extensiones · 15 €"}, "retirada"]
-]) {
-  const page = createPage({browSelector:true,inline:true,url:"https://nohuska.com/tratamientos/extensiones-pestanas-granollers.html"});
+const extensionsUrl = "https://nohuska.com/tratamientos/extensiones-pestanas-granollers.html";
+const extensionOptions = [
+  ["click-lash", {}, "click_lash", "click_lash"],
+  ["extensiones-pelo-a-pelo", {}, "pelo_a_pelo", "extensiones_pelo_a_pelo"],
+  ["extensiones-volumen", {}, "volumen", "extensiones_volumen"],
+  ["extensiones-pestanas", {id:"opcion-relleno"}, "relleno", "relleno_extensiones"],
+  ["extensiones-pestanas", {textContent:"Retirada de extensiones · 15 €"}, "retirada", "retirada_extensiones"]
+];
+for (const [service, option, modality, type] of extensionOptions) {
+  const page = createPage({browSelector:true,inline:true,url:extensionsUrl});
   const select = page.document.getElementById("consultation-choice");
   select.value = page.wa.dataset.service = service;
   select.options = [option];
@@ -274,15 +277,57 @@ for (const [service, option, modality] of [
   page.run(); act(); page.choose("denied"); act();
   assert.equal(page.events().length,0);
   page.reopen(); page.choose("granted"); act();
-  page.wa.dataset.fixedConsultation = "";
   page.wa.dataset.contactIntent = "valuation";
   page.wa.click();
+  page.wa.dataset.fixedConsultation = "";
+  page.wa.dataset.extensionType = "valoracion_extensiones";
+  page.wa.click();
   page.reopen(); page.choose("denied"); act();
-  assert.deepEqual(Array.from(page.events(),e=>[e[1],e[2].service,e[2].modality]),[
-    ...["select_service","click_whatsapp","booking_start","click_call"].map(event=>[event,service,modality]),
-    ["click_whatsapp",service,undefined]
+  assert.deepEqual(Array.from(page.events(),e=>[e[1],e[2].service,e[2].modality,e[2].extension_type]),[
+    ...["select_service","click_whatsapp","booking_start","click_call","click_whatsapp"].map(event=>[event,service,modality,type]),
+    ["click_whatsapp",service,undefined,"valoracion_extensiones"]
   ]);
 }
+for (const type of [...extensionOptions.map(row=>row[3]), "valoracion_extensiones"]) {
+  const page = createPage({inline:true,url:extensionsUrl});
+  const intent = type === "valoracion_extensiones" ? "valuation" : "appointment";
+  Object.assign(page.wa.dataset, {fixedConsultation:"",extensionType:type,contactIntent:intent});
+  page.wa.click(); page.choose("denied"); page.wa.click();
+  assert.equal(page.events().length,0);
+  assert.equal(page.scripts().length,0);
+  page.reopen(); page.choose("granted"); page.wa.click();
+  page.reopen(); page.choose("denied"); page.wa.click();
+  assert.deepEqual(Array.from(page.events(),e=>[e[1],e[2].extension_type,e[2].contact_intent]),
+    (intent === "appointment" ? ["click_whatsapp","booking_start"] : ["click_whatsapp"]).map(name=>[name,type,intent]));
+}
+const extDefault = createPage({url:extensionsUrl,consent:"granted"});
+extDefault.wa.dataset.contactIntent="appointment"; extDefault.wa.click(); extDefault.phone.click();
+extDefault.wa.dataset.contactIntent="valuation"; extDefault.wa.click();
+extDefault.wa.dataset.extensionType="unknown-private-value"; extDefault.wa.click();
+assert.deepEqual(Array.from(extDefault.events(),e=>e[2].extension_type),
+  [undefined,undefined,undefined,"valoracion_extensiones",undefined]);
+assert.doesNotMatch(JSON.stringify(extDefault.window.dataLayer),/unknown-private-value/);
+for (const [rateId, type] of [
+  ["click-lash","click_lash"], ["relleno","relleno_extensiones"], ["primera-puesta",undefined],
+  ["lifting-con-tinte",undefined], ["lifting-sin-tinte",undefined], ["tinte-pestanas",undefined], ["korean-gaze",undefined]
+]) {
+  const page = createPage({inline:true,url:"https://nohuska.com/tratamientos/pestanas-granollers.html"});
+  Object.assign(page.wa.dataset,{rateId,service:rateId,contactIntent:"appointment",fixedConsultation:""});
+  page.choose("denied"); page.wa.click(); page.phone.click();
+  assert.equal(page.events().length,0);
+  page.reopen(); page.choose("granted"); page.wa.click(); page.phone.click();
+  assert.deepEqual(Array.from(page.events(),e=>[e[1],e[2].extension_type]),[
+    ["click_whatsapp",type],["booking_start",type],["click_call",undefined]
+  ]);
+}
+const mixedGuide = createPage({consent:"granted",url:"https://nohuska.com/guias/lifting-o-extensiones-pestanas.html"});
+Object.assign(mixedGuide.wa.dataset,{contactIntent:"valuation",service:"extensiones-pestanas"});
+mixedGuide.wa.click(); mixedGuide.phone.click();
+assert.ok(mixedGuide.events().every(e=>!("extension_type" in e[2])));
+const extQa = createPage({consent:"granted",url:extensionsUrl+"?utm_source=internal-test&utm_medium=qa&utm_campaign=whatsapp-qa-20261022"});
+Object.assign(extQa.wa.dataset,{fixedConsultation:"",extensionType:"click_lash",contactIntent:"appointment"});
+extQa.wa.click();
+assert.ok(extQa.events().every(e=>e[2].test_event && e[2].debug_mode && e[2].extension_type==="click_lash"));
 for (const [id, modality] of [["opcion-lifting-con-tinte","con_tinte_vegano"],["opcion-lifting-sin-tinte","sin_tinte"]]) {
   const page = createPage({browSelector:true,inline:true});
   const select = page.document.getElementById("consultation-choice");
@@ -298,6 +343,7 @@ for (const [id, modality] of [["opcion-lifting-con-tinte","con_tinte_vegano"],["
   page.reopen();page.choose("denied");change();page.phone.click();
   assert.deepEqual(Array.from(page.events(),e=>e[1]),["select_service","click_whatsapp","click_call","click_whatsapp","booking_start"]);
   assert.ok(page.events().every(e=>e[2].service==="lifting-pestanas"&&e[2].modality===modality));
+  assert.ok(page.events().every(e=>!("extension_type" in e[2])));
   assert.equal(page.events()[1][2].contact_intent,"valuation");
 }
 const gazePage=createPage({consent:"granted",url:"https://nohuska.com/tratamientos/nohuska-korean-gaze-granollers.html"});

@@ -3,6 +3,7 @@ const skinProfile=require('./skin_profile.cjs');
 const lipProfile=require('./lip_profile.cjs');
 const browProfile=require('./brow_profile.cjs');
 const lashProfile=require('./lash_profile.cjs');
+const extensions=require('./extension_profile.cjs');
 // Fuente de las fichas de búsqueda; genera HTML estático, sin peticiones del navegador.
 const home='https://nohuska.com/', business=home+'#business', website=home+'#website', founder=home+'#valentina';
 const reviews={count:55,score:'5,0',checked:'14 de diciembre de 2026'};
@@ -26,7 +27,7 @@ const cards={
  'tinte-hibrido-cejas-granollers':['Tinte híbrido de cejas en Granollers | Nohuska','Tinte híbrido de cejas con visagismo por 35 € en Granollers. Color temporal sin laminado. Consulta el tono y la intensidad con Nohuska antes de tu cita.'],
  'nohuska-men-granollers':['Estética masculina en Granollers | Cejas y limpieza facial · Nohuska Men','Cejas para hombre: mantenimiento 15 €, diseño Premium 25 €. Limpieza facial masculina K-Beauty 50 € · 60 min aprox. Ritual Men Essential con diseño 72 €.'],
  'lifting-o-extensiones-pestanas':[null,'¿Curvatura sin fibras o más longitud? Compara lifting coreano, Click Lash y extensiones pelo a pelo o de volumen en Granollers. Valoración gratuita.'],
- 'extensiones-pestanas-granollers':[null,'Extensiones de pestañas en Granollers con Valentina. Pelo a pelo o volumen: 55 € en 90 min. Click Lash: 35 € en 30 min. Relleno: 35 €. Valoración gratuita.'],
+ 'extensiones-pestanas-granollers':['Extensiones de pestañas en Granollers desde 35 € | Nohuska','Click Lash por 35 € en unos 30 min. Extensiones de pestañas pelo a pelo o volumen por 55 € en Granollers. Valoración gratuita y reserva directa por WhatsApp.'],
  'nohuska-natural-brow-granollers':['Laminado de cejas en Granollers | Natural Brow™ · Nohuska','Laminado de cejas en Granollers con visagismo, diseño y depilación. Compara resultados reales sin tinte (45 €) y con tinte híbrido Natural Brow™ (55 €).'],
  'lifting-pestanas-granollers':[null,'Lifting de pestañas en Granollers: coreano sin tinte 45 € o con tinte vegano 55 €. Curva a medida e hidratación en ambos. 1 h aprox. Reserva por WhatsApp.'],
  'nohuska-korean-gaze-granollers':['Korean Gaze™ en Granollers | Natural Brow™ y lifting coreano','Korean Gaze™ combina Natural Brow™ y lifting coreano de pestañas con tinte vegano. Una cita de 90 minutos aprox. en Nohuska, Granollers. Pack: 85 €.'],
@@ -232,6 +233,7 @@ function enrich(nodes,url,title,description,image,html){
  signatureProfile.enrich(url,nodes,web,html);
  require('./choice_profile.cjs').enrich(nodes,web,url);
  lipProfile.enrich(url,nodes,web,html);
+ extensions.enrich(url,nodes,web,html);
  if(!page)nodes.push(web);
  if(url===pmu||key==='limpieza-facial-coreana-granollers'){
    const extra=url===pmu?['powder-brows','tecnica-mixta','correccion']:['dermapen','dermaplaning','rutina','programas'];
@@ -312,6 +314,10 @@ function format(file,h){
  h=signatureProfile.copy(file,h);
  h=require('./choice_profile.cjs').copy(file,h);
  h=h.replace(/<main\b[\s\S]*?<\/main>/,body=>lipProfile.copy(file,body,{...reviews,checked:'15 de diciembre de 2026'}));
+ h=h.replace(/<main\b[\s\S]*?<\/main>/,body=>extensions.copy(file,body,reviews));
+ if(file===extensions.file){
+   h=h.replace('</head>','<noscript><style>#reservar label,#reservar select{display:none}</style></noscript></head>');
+ }
  const [newTitle,newDesc]=info(file),title=newTitle||h.match(/<title>(.*?)<\/title>/)[1],desc=newDesc||meta(h,'description');
  const hero=h.match(/<img [^>]+>/i)?.[0],src=attr(hero,'src');
  const heroURL=src&&new URL(src,url).href;
@@ -369,7 +375,7 @@ function sitemap(xml){
    const file=path||'index.html';
    if(lipProfile.pages.has(file)||lipProfile.connected.has(file))return '<url><loc>'+home+path+'</loc><lastmod>'+lipProfile.updated+'</lastmod></url>';
    if(skinProfile.updatedPages.has(file))return '<url><loc>'+home+path+'</loc><lastmod>'+skinProfile.updated+'</lastmod></url>';
-   if(lashProfile.updatedPages.has(file))return '<url><loc>'+home+path+'</loc><lastmod>'+lashProfile.updated+'</lastmod></url>';
+   if(file===extensions.file||lashProfile.updatedPages.has(file))return '<url><loc>'+home+path+'</loc><lastmod>'+lashProfile.updated+'</lastmod></url>';
    if(browProfile.pages.has(file))return '<url><loc>'+home+path+'</loc><lastmod>'+browProfile.updated+'</lastmod></url>';
    return info(file).length||['index.html','valentina.html','navidad-2026.html','tratamientos/guia-tratamientos-nohuska.html'].includes(file)?'<url><loc>'+home+path+'</loc><lastmod>2026-12-14</lastmod></url>':m;
  });

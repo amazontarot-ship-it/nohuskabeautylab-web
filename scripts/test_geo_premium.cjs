@@ -40,7 +40,9 @@ for(const file of files){
  if(!visibleChanges.has(file))assert.equal(body(h),expectedBody,file+': entire visible body unchanged except exact confirmed facial FAQ');
  if(!['smile.html','tratamientos/lifting-pestanas-granollers.html'].includes(file))assert.equal(h.match(/<title>(.*?)<\/title>/)[1],old.match(/<title>(.*?)<\/title>/)[1],file+': established title unchanged');
 }
-for(const file of ['assets/rediseno/css/site.css','assets/rediseno/css/indexed.css','assets/rediseno/js/site.js','assets/nohuska-recorrido.js','robots.txt'])assert.equal(read(file),before(file),file+': no design or indexing change');
+for(const file of ['assets/rediseno/css/site.css','assets/rediseno/css/indexed.css','assets/rediseno/js/site.js','robots.txt'])assert.equal(read(file),before(file),file+': no design or indexing change');
+const journey='assets/nohuska-recorrido.js';
+assert.equal(read(journey),before(journey).replace('choice.value.toUpperCase()', '(option.dataset.referenceService || choice.value).toUpperCase()'),'Only maintenance reference varies');
 // All existing consent, attribution and contact code remains in order. Only additions allowed.
 const tracking='assets/nohuska-conversiones.js',lines=read(tracking).split('\n');
 let line=-1;

@@ -109,8 +109,33 @@ for(const file of files){
    assert(approved.includes('Retirada de extensiones · 15 €')&&html.includes('Retirada de extensiones · 15 €'));
    assert.equal(removal.offers.itemOffered['@id'],removal['@id']);
    assert.equal(removal.offers.seller['@id'],'https://nohuska.com/#business');
-   assert.equal(removal.offers.url,url);
-   expected.push(['Retirada de extensiones','15.00',undefined,'EUR']);
+   assert.equal(removal.offers.url,url+'#retirada');
+   assert.deepEqual(expected.map(row=>row[1]),['55.00','35.00','35.00']);
+   const checks=[['pelo-a-pelo','Extensiones pelo a pelo',55],['click-lash','Click Lash',35],['volumen','Extensiones de volumen',55],
+    ['relleno','Relleno de extensiones',35],['retirada','Retirada de extensiones',15],['valoracion-gratuita','Valoración gratuita',0]];
+   const cat=nodes.find(x=>x['@type']==='WebPage').mainEntity;
+   assert.equal(cat['@type'],'OfferCatalog');
+   assert.equal(new Set(cat.itemListElement.map(o=>o['@id'])).size,checks.length);
+   expected.length=0; // Check the two standard modes separately and retain every approved price.
+   for(const [id,name,amount] of checks){
+     const svc=nodes.find(n=>n.url===url+'#'+id&&n['@type']==='Service');
+     const price=amount.toFixed(2),label=amount?name+' · '+amount+' €':name;
+     expected.push([name,price,undefined,'EUR']);
+     assert.equal(svc.offers.url,svc.availableChannel.serviceUrl);
+     assert.equal(svc.offers.url,svc.url);
+     assert.equal(svc.offers.itemOffered['@id'],svc['@id']);
+     assert.equal(svc.offers.seller['@id'],'https://nohuska.com/#business');
+     assert(cat.itemListElement.some(o=>o['@id']===svc.offers['@id']));
+     assert(html.includes('id="'+id+'"'));
+     const wa=new URL(svc.potentialAction.target);
+     assert.equal(wa.origin+wa.pathname,'https://wa.me/34624011715');
+     assert(wa.searchParams.get('text').toLowerCase().includes(label.toLowerCase()));
+     assert(html.includes('href="'+wa.href+'" data-fixed-consultation'));
+     assert(html.includes('data-cta-position="alternativa-'+id+'"')&&html.includes('data-cta-position="faq-'+id+'"'));
+   }
+   for(const id of ['reservar','precios','resultados'])assert(html.includes('id="'+id+'"'));
+   assert.equal(nodes.find(n=>n['@type']==='FAQPage').mainEntity.length,12);
+   assert(html.includes('<title>Extensiones de pestañas en Granollers desde 35 € | Nohuska</title>'));
  }
  if(file==='tratamientos/limpieza-facial-coreana-granollers.html'){
    const k=expected.find(row=>row[0]===undefined&&row[1]==='50.00');

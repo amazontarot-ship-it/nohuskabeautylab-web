@@ -367,6 +367,33 @@
   // Solo elecciones explícitas del selector: no enviar el texto libre del acabado.
   var serviceChoice = /^\/tratamientos\/(cejas|nohuska-men|nohuska-natural-brow|lifting-pestanas|extensiones-pestanas)-granollers\.html$/.test(path)
     ? document.getElementById("consultation-choice") : null;
+  var extensionPage = path === "/tratamientos/extensiones-pestanas-granollers.html";
+  var extensionCodes = {
+    click_lash: "click_lash",
+    pelo_a_pelo: "extensiones_pelo_a_pelo",
+    volumen: "extensiones_volumen",
+    relleno: "relleno_extensiones",
+    retirada: "retirada_extensiones",
+    valoracion: "valoracion_extensiones"
+  };
+  // El precio, el texto del mensaje y la URL por sí solos no identifican una técnica.
+  function addExtensionType(data, link) {
+    var code;
+    if (extensionPage) {
+      if (link && link.dataset.extensionType !== undefined) {
+        code = link.dataset.extensionType;
+      } else if (data.modality) {
+        code = extensionCodes[data.modality];
+      } else if (data.service === "extensiones-pestanas" && data.contact_intent === "valuation") {
+        code = extensionCodes.valoracion;
+      }
+    } else if (link && path === "/tratamientos/pestanas-granollers.html") {
+      // La primera puesta de 55 € agrupa pelo a pelo y volumen.
+      if (link.dataset.rateId === "click-lash") code = extensionCodes.click_lash;
+      if (link.dataset.rateId === "relleno") code = extensionCodes.relleno;
+    }
+    if (code && Object.values(extensionCodes).includes(code)) data.extension_type = code;
+  }
   function selectedModality() {
     if (!serviceChoice) return "";
     if (serviceChoice.value === "limpieza-facial" && path === "/tratamientos/nohuska-men-granollers.html") return "kbeauty_men";
@@ -377,6 +404,7 @@
       if (serviceChoice.value === "extensiones-pestanas") {
         var option = serviceChoice.options[serviceChoice.selectedIndex];
         if (option.id === "opcion-relleno") return "relleno";
+        if (option.id === "opcion-retirada") return "retirada";
         if (option.textContent.startsWith("Retirada de extensiones")) return "retirada";
       }
       return "";
@@ -403,6 +431,7 @@
     if (analyticsConsent !== "granted" || !window.nohuskaAnalyticsLoaded || !selectedModality()) return;
     var data = {service: serviceChoice.value, modality: selectedModality(), page_path: path,
       source: source, campaign: campaign, location: locationName};
+    addExtensionType(data);
     if (isContactQa()) { data.debug_mode = true; data.test_event = true; }
     window.gtag("event", "select_service", data);
   });
@@ -422,12 +451,13 @@
       eventData.debug_mode = true;
       eventData.test_event = true;
     }
-    if (selectedModality() && (eventName === "click_call" ||
+    if (selectedModality() && (eventName === "click_call" && (!extensionPage || link.dataset.fixedConsultation === undefined) ||
         (eventName === "click_whatsapp" && eventData.service === serviceChoice.value && link.dataset.fixedConsultation === undefined))) {
       eventData.modality = selectedModality();
       eventData.service = serviceChoice.value;
     }
     if (link.dataset.contactIntent) eventData.contact_intent = link.dataset.contactIntent;
+    if (eventName === "click_whatsapp" || eventName === "click_call") addExtensionType(eventData, link);
     // Una única emisión por clic. No acredita conversación, lead ni reserva.
     window.gtag("event", eventName, eventData);
     // Inicio explícito de cita. Ni la valoración ni la reserva se confirman en la web.

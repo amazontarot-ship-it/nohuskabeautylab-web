@@ -33,7 +33,7 @@
       var url = new URL(original.href);
       var message = url.searchParams.get("text") || "";
       var reference = message.match(/\n\nReferencia: WEB-[^\n]+/);
-      var suffix = reference ? reference[0].replace("WEB-" + original.service.toUpperCase() + "-", "WEB-" + choice.value.toUpperCase() + "-") : "";
+      var suffix = reference ? reference[0].replace("WEB-" + original.service.toUpperCase() + "-", "WEB-" + (option.dataset.referenceService || choice.value).toUpperCase() + "-") : "";
       var request = original.intent === "appointment" ? "solicitar cita para " : original.intent === "valuation" ? "una valoración gratuita de " : "consultar ";
       var keepMessage = link.dataset.keepMessage !== undefined;
       var selectedMessage = keepMessage

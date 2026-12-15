@@ -43,19 +43,19 @@ const answers={
   '¿Cuánto dura el lifting coreano de pestañas?':'La cita dura aproximadamente 1 hora, '+link(lift+'#lifting-sin-tinte','sin tinte (45 €)')+' o '+link(lift+'#lifting-con-tinte','con tinte vegano (55 €)')+'. La curva suele durar 5–6 semanas, según el ciclo de tus pestañas y los cuidados. Si también quieres definir tus cejas, '+link(gaze,'Korean Gaze™')+' incluye Natural Brow™ y lifting con tinte (85 €, unos 90 minutos).'
  },
  [local]:{
-  '¿Realizáis Click Lash y extensiones pelo a pelo?':'Sí, en nuestro estudio de Granollers. '+link(click,'Click Lash')+': 35 €, unos 30 minutos y un resultado orientativo de dos semanas. Primera puesta '+link(classic,'pelo a pelo')+' o de '+link(volume,'volumen')+': 55 € y unos 90 minutos. Relleno: 35 €.',
+  '¿Realizáis Click Lash y extensiones pelo a pelo?':'Sí, en nuestro estudio de Granollers. '+link(click,'Click Lash')+': 35 €, unos 30 minutos y un resultado orientativo de dos semanas. Primera puesta '+link(classic,'pelo a pelo')+' o de '+link(volume,'volumen')+': 55 € y unos 90 minutos. Relleno: 35 €. <span lang="ca">'+link(ext+'#reservar','Demana cita per a extensions de pestanyes a Granollers')+'.</span>',
   '¿El lifting coreano incluye tinte?':'El '+link(lift+'#lifting-sin-tinte','lifting coreano sin tinte')+' cuesta 45 € y '+link(lift+'#lifting-con-tinte','con tinte vegano')+', 55 €. Ambas citas duran aproximadamente 1 hora en Granollers e incluyen hidratación y curvatura personalizada. Hay varios tonos de tinte.',
   '¿Qué incluye Korean Gaze™?':'Natural Brow™, lifting coreano y tinte vegano de pestañas en una cita de unos 90 minutos por 85 €.'
  },
  [bcn]:{
-  [timeQuestion]:'Reserva aproximadamente 1 hora para el lifting coreano en Granollers: '+link(lift+'#lifting-sin-tinte','45 € sin tinte')+' o '+link(lift+'#lifting-con-tinte','55 € con tinte vegano')+'. Click Lash: unos 30 minutos (35 €). Primera puesta pelo a pelo o volumen: unos 90 minutos (55 €).',
+  [timeQuestion]:'Reserva aproximadamente 1 hora para el lifting coreano en Granollers: '+link(lift+'#lifting-sin-tinte','45 € sin tinte')+' o '+link(lift+'#lifting-con-tinte','55 € con tinte vegano')+'. '+link(click,'Click Lash')+': unos 30 minutos (35 €). Primera puesta '+link(classic,'pelo a pelo')+' o '+link(volume,'volumen')+': unos 90 minutos (55 €).',
   [newQuestion]:'Sí. El '+link(dye,'tinte de pestañas')+' cuesta 10 € y da color sin cambiar la curva. Puedes elegir entre varios tonos. Si buscas cejas y pestañas en una sola visita, '+link(gaze,'Korean Gaze™')+' combina Natural Brow™ y lifting con tinte por 85 € en unos 90 minutos.'
  },
  [gaze]:{
   '¿Qué incluye el protocolo?':'Korean Gaze™ es el tratamiento firma de Nohuska para cejas y pestañas. Valentina combina Natural Brow™ (diseño, laminado y tinte de cejas) con lifting coreano e hidratación durante el tratamiento. El tinte vegano de pestañas está incluido y se elige entre varios tonos.'
  },
  [compare]:{
-  '¿Realizáis Click Lash y extensiones actualmente?':'Sí, en Granollers. Si solo tienes media hora, '+link(click,'Click Lash')+' cuesta 35 € y suele durar unas dos semanas. Para una primera puesta '+link(classic,'pelo a pelo')+' o de '+link(volume,'volumen')+', reserva unos 90 minutos. Cuesta 55 € en ambos casos.'
+  '¿Realizáis Click Lash y extensiones actualmente?':'Sí, en Granollers. Si solo tienes media hora, '+link(click,'Click Lash')+' cuesta 35 € y suele durar unas dos semanas. Para una primera puesta '+link(classic,'pelo a pelo')+' o de '+link(volume,'volumen')+', reserva unos 90 minutos. Cuesta 55 € en ambos casos. '+link(ext+'#reservar','Pide cita directamente en Nohuska')+'.'
  },
  [ext]:{
   '¿Realizáis Click Lash en Granollers?':'Sí. En Nohuska Beauty Lab, Click Lash cuesta 35 € y la cita dura unos 30 minutos. Es una opción para una ocasión especial o si quieres probar un cambio de mirada durante unas dos semanas.',
@@ -218,4 +218,4 @@ function enrich(url,nodes,web,rating){
    web.relatedLink=[...new Set([].concat(web.relatedLink||[],lift))];
  }
 }
-module.exports={copy,enrich,updated,updatedPages:new Set([lift,lashes].map(url=>url.slice(base.length)))};
+module.exports={copy,enrich,updated,updatedPages:new Set([lift,lashes,local,bcn,compare].map(url=>url.slice(base.length)))};

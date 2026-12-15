@@ -14,7 +14,7 @@ const pages=['cejas-granollers','extensiones-pestanas-granollers','micropigmenta
 let cases=0;
 for(const name of pages){
  const file='tratamientos/'+name+'.html',html=read(file),before=old(file);
- assert.deepEqual(getOptions(html).map(o=>[o.attributes.id,o.attributes.value]),getOptions(before).map(o=>[o.attributes.id,o.attributes.value]),name+': technique identifiers and destinations unchanged; current prices validated by catalogue test');
+ assert.deepEqual(getOptions(html).map(o=>[o.attributes.id,o.attributes.value]),getOptions(before).map(o=>[name==='extensiones-pestanas-granollers'&&o.textContent.startsWith('Retirada de extensiones')?'opcion-retirada':o.attributes.id,o.attributes.value]),name+': technique identifiers and destinations unchanged; current prices validated by catalogue test');
  assert.equal(/data-consultation-finish/.test(html),/data-consultation-finish/.test(before));
  const closing=html.match(/<section\b[^>]*class="cta"[^>]*>([\s\S]*?)<\/section>/)?.[1];assert(closing,name+': closing contact');
  const closingWa=[...closing.matchAll(/<a\b[^>]*href="https:\/\/wa\.me\/[^\"]+"[^>]*>/g)];assert(closingWa.length,name+': closing valuation');
@@ -52,7 +52,7 @@ for(const name of pages){
     assert.equal(link.dataset.contactIntent,intent==='appointment'&&quote?'quote':intent);
     if(original.dataset.preserveLabel!==undefined)assert.equal(link.textContent,original.textContent,'Compact menu and fixed bar labels stay intact');
     assert.equal(link.dataset.service,opt.value);
-    if(reference)assert(u.searchParams.get('text').endsWith('Referencia: WEB-'+opt.value.toUpperCase()+'-GRANOLLERS-INSTAGRAM-SOCIAL'));
+    if(reference)assert(u.searchParams.get('text').endsWith('Referencia: WEB-'+(opt.dataset.referenceService||opt.value).toUpperCase()+'-GRANOLLERS-INSTAGRAM-SOCIAL'));
    });cases++;
   }
   if(finish){
