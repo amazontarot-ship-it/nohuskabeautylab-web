@@ -241,6 +241,12 @@ assert(info.includes('tiene estudio en Barcelona ciudad y en Granollers'));
 assert(!/se desplaza a Barcelona|no en Barcelona ciudad/i.test(info));
 assert(read('tratamientos/micropigmentacion-barcelona.html').includes('id="estudio-barcelona"'));
 const home=read('index.html'),business=graphs(home)[0];
+for(const f of ['tratamientos/extensiones-pestanas-granollers.html','tratamientos/pestanas-granollers.html',
+ 'tratamientos/pestanas-valles-oriental.html','tratamientos/pestanas-barcelona.html','guias/lifting-o-extensiones-pestanas.html']){
+ const salon=graphs(read(f)).find(x=>x['@id']===business['@id']);
+ for(const k of ['@type','name','url','address','telephone','priceRange'])assert.deepEqual(salon[k],business[k],f+': same studio: '+k);
+ assert(business.image.includes(salon.image));
+}
 const pmu='https://nohuska.com/tratamientos/micropigmentacion-cejas-granollers.html';
 const browPage=read(new URL(pmu).pathname.slice(1)),services=graphs(browPage).filter(n=>n['@type']==='Service');
 const catalog=services.find(s=>s.url===pmu).hasOfferCatalog;

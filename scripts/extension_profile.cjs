@@ -87,6 +87,16 @@ function enrich(url,nodes,web,html){
    cat.name='Extensiones de pestañas en Granollers: Click Lash, pelo a pelo y volumen';
    return;
  }
+ // Resolver las referencias de ubicación y autoría sin tener que descargar la portada.
+ if([file,'tratamientos/pestanas-granollers.html','tratamientos/pestanas-valles-oriental.html',
+     'tratamientos/pestanas-barcelona.html','guias/lifting-o-extensiones-pestanas.html'].includes(url.slice(base.length))){
+   const studio=nodes.find(x=>x['@id']===business['@id'])||{...business};
+   if(!nodes.includes(studio))nodes.push(studio);
+   Object.assign(studio,{'@type':['BeautySalon','LocalBusiness'],name:'Nohuska Beauty Lab',url:base,
+     telephone:'+34624011715',priceRange:'€€',image:base+'assets/espacio-nohuska-beauty-lab.webp',
+     address:{'@type':'PostalAddress',streetAddress:'Avinguda Sant Esteve, 40',postalCode:'08402',
+       addressLocality:'Granollers',addressRegion:'Barcelona',addressCountry:'ES'}});
+ }
  if(url!==page)return;
  const by=id=>nodes.find(n=>n['@id']===page+'#'+id);
  const consult={'@type':'Service',...ref('servicio-valoracion'),name:'Valoración gratuita de extensiones de pestañas',
