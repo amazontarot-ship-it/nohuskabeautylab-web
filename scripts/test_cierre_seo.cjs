@@ -22,7 +22,10 @@ assert.equal(pages.size,12);
 for (const file of pages) {
   const prior = execFileSync('git',['show',before+':'+file],{cwd:root,encoding:'utf8'}).replace(/\r/g,'');
   const expected = format(file,prior);
-  const actual = read(file);
+  const actual = execFileSync('git',['show','0e2557a:'+file],{cwd:root,encoding:'utf8'}).replace(/\r/g,'');
+  const currentPage = read(file);
+  assert.equal(require('./local17.cjs').format(file,actual),currentPage,'Integración en versión actual '+file);
+  assert.deepEqual(protectedContent(currentPage),protectedContent(prior),'Se mantienen medios y controles '+file);
   assert.equal(format(file,expected),expected,'Idempotencia '+file);
   assert.equal(main(actual),main(expected),'Integración '+file);
   assert.deepEqual(protectedContent(actual),protectedContent(prior),'Medios y controles '+file);

@@ -28,6 +28,7 @@ for(const f of files){
    assert.equal(now.split(portrait).length-1,4,'Foto en portada, Open Graph, Twitter y JSON-LD');
    assert(read('nohuska-partners.html').includes('<img src="assets/rediseno/img/valentina-academy-diciembre.webp"'));
  }
+ expected=require('./local17.cjs').metadata(f,expected);
  assert.deepEqual(now.match(protectedTags),expected.match(protectedTags),f);
  assert.deepEqual(contacts(now).filter(t=>!attr(t,'id')?.startsWith('bcn-')),contacts(old),f);
  for(const tag of contacts(old)){

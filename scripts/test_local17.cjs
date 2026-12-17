@@ -1,0 +1,79 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const {execFileSync} = require('node:child_process');
+const local = require('./local17.cjs');
+const root = path.resolve(__dirname,'..');
+const read = f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r/g,'');
+const site = 'https://nohuska.com/';
+const guide = 'tratamientos/guia-tratamientos-nohuska.html';
+const graph = f=>[...read(f).matchAll(/<script type="application\/ld\+json"[^>]*>([^]*?)<\/script>/g)]
+  .map(m=>JSON.parse(m[1])).flatMap(j=>j['@graph']||[j]);
+const baseline = '0e2557a8f147d1e61acfd90abc6204058f101095';
+const urls = [...read('sitemap.xml').matchAll(/<loc>https:\/\/nohuska\.com\/([^<]*)<\/loc>/g)]
+  .map(m=>m[1]||'index.html');
+const files = urls.concat('sitemap.xml');
+const batch = execFileSync('git',['cat-file','--batch'],{
+  cwd:root,input:files.map(f=>baseline+':'+f+'\n').join(''),maxBuffer:20e6
+});
+const fixed = /<(?:link|img|video|source|script src|select|option|button|input)\b[^>]*>|<(nav|h1|style|title)\b[^>]*>[^]*?<\/\1>|<a [^>]*href="(?:tel:|https:\/\/wa\.me\/)[^"]*"[^>]*>/g;
+let offset=0;
+function checkLink(href) {
+  const url = new URL(href,site);
+  assert.equal(url.origin,'https://nohuska.com');
+  const target=url.pathname.slice(1);
+  assert(urls.includes(target),target);
+  if (url.hash) assert.equal(read(target).split(' id="'+url.hash.slice(1)+'"').length,2,href);
+}
+for (const file of files) {
+  const end=batch.indexOf(10,offset);
+  const size=Number(batch.subarray(offset,end).toString().split(' ')[2]);
+  assert(size,file);
+  const prior=batch.subarray(end+1,end+size+1).toString().replace(/\r/g,'');
+  offset=end+size+2;
+  const h=read(file);
+  if (file==='sitemap.xml') {
+    assert.equal(h,local.sitemap(prior));
+    assert.equal(h.split('<lastmod>2026-12-17</lastmod>').length-1,local.pages.size);
+    continue;
+  }
+  assert.equal(h,local.format(file,prior),file);
+  assert.equal(h,local.format(file,h),'Idempotencia '+file);
+  assert.deepEqual(h.match(fixed),prior.match(fixed),file);
+  assert(h.split('<footer class="footer">').at(-1).includes('en Granollers y Barcelona ciudad.'),file);
+  assert.deepEqual(h.match(/"streetAddress":"[^"]+"|"latitude":[^,}]+|"longitude":[^,}]+/g),
+    prior.match(/"streetAddress":"[^"]+"|"latitude":[^,}]+|"longitude":[^,}]+/g),file);
+  for(const [,href] of h.matchAll(/<a [^>]*href="(\/[^"]+)"/g)) {
+    if (!prior.includes('href="'+href+'"')) checkLink(href);
+  }
+}
+
+const section = read('llms.txt').split('## Consultas por tratamiento y estudio')[1].split('## ')[0];
+const destinations = [...section.matchAll(/\]\((https:\/\/nohuska\.com\/[^)]+)\)/g)].map(m=>m[1]);
+assert.equal(destinations.length,8);
+destinations.forEach(checkLink);
+const nodes=graph(guide);
+for (const [id,price,code] of [['bcn-diseno-cejas',15,'DISENO-CEJAS'],['higiene-barcelona',50,'LIMPIEZA-FACIAL']]) {
+  const url=site+guide+'#'+id;
+  const service=nodes.find(n=>n['@type']==='Service'&&n.url===url);
+  assert.deepEqual(service.areaServed,{'@type':'City',name:'Barcelona'});
+  assert.equal(service.offers.availableAtOrFrom['@id'],site+'tratamientos/micropigmentacion-barcelona.html#estudio-barcelona');
+  assert.equal(service.offers.price,price+'.00');
+  const action=service.potentialAction.target?service.potentialAction:nodes.find(n=>n['@type']==='CollectionPage')
+    .potentialAction.find(a=>a['@id']===service.potentialAction['@id']);
+  assert(new URL(action.target).searchParams.get('text').includes('WEB-'+code+'-BARCELONA-'));
+  assert(read(guide).split('id="'+id+'"')[1].split('>')[0].includes('href="'+action.target+'"'));
+}
+const lashes=graph('tratamientos/extensiones-pestanas-granollers.html');
+for(const [id,price,label] of [['pelo-a-pelo',55,'Primera puesta'],['volumen',55,'Primera puesta'],
+  ['click-lash',35,'Colocación rápida'],['relleno',35,'Mantenimiento'],['retirada',15,'Retirada']]){
+  const offer=lashes.find(n=>n['@type']==='Service'&&n.url.endsWith('#'+id)).offers;
+  assert.equal(offer.price,price+'.00');
+  assert.equal(offer.category,label);
+}
+const freckles=graph('tratamientos/freckles-barcelona.html');
+const answer=freckles.find(n=>n['@type']==='FAQPage').mainEntity.find(q=>q.name==='¿Dónde hacerme pecas semipermanentes en Barcelona?');
+assert.match(answer.acceptedAnswer.text,/estudio de Nohuska Beauty Lab en Barcelona ciudad/);
+assert(!answer.acceptedAnswer.text.includes('Granollers'));
+console.log('PASS:',urls.length,'URL, tarifas, dos estudios, 8 rutas y destinos de contacto.');

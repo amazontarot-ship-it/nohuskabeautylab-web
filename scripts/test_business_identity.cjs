@@ -334,6 +334,10 @@ for(const file of files){
    for(const [name,price] of [['Lunar de la suerte · Beauty Spot','65.00'],['Pack Dúo · 2 lunares','110.00'],['Pack Fortuna · 3 lunares','150.00'],['Valoración gratuita de lunares','0.00']])
      expected.push([name,price,undefined,'EUR']);
  }
+ if(file==='tratamientos/guia-tratamientos-nohuska.html'){
+   expected.push(['Diseño de cejas en Barcelona ciudad','15.00',undefined,'EUR'],
+                 ['Limpieza facial en Barcelona ciudad · K-Beauty Luxury Facial','50.00',undefined,'EUR']);
+ }
  assert.deepEqual(prices(nodes),expected,file+': confirmed tariffs including minimum prices');
  assert(!/nuodermoestetica|Nuo Dermo|Plaça de la Porxada|931\s*41\s*48\s*60/i.test(html),file);
  assert(!/openingHoursSpecification/.test(html),'No invented opening schedule');
