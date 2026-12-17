@@ -6,6 +6,7 @@ const path = require('node:path');
 const {execFileSync} = require('node:child_process');
 const {format, pages} = require('./cierre_seo.cjs');
 const reserva = require('./reserva_estudio.cjs');
+const micro = require('./microblading.cjs');
 const root = path.resolve(__dirname, '..');
 const read = f => fs.readFileSync(path.join(root,f),'utf8').replace(/\r/g,'');
 const main = h => h.match(/<main\b[^]*?<\/main>/)[0];
@@ -27,7 +28,7 @@ for (const file of pages) {
   const currentPage = read(file);
   const local = require('./local17.cjs').format(file,actual);
   assert.deepEqual(protectedContent(local),protectedContent(prior),'Se mantienen medios y controles '+file);
-  assert.equal(reserva.format(file,local),currentPage,'Integración en versión actual '+file);
+  assert.equal(micro.format(file,reserva.format(file,local)),currentPage,'Integración en versión actual '+file);
   assert.deepEqual(protectedContent(currentPage),protectedContent(prior),'Se mantienen medios y controles en la versión actual '+file);
   assert.equal(format(file,expected),expected,'Idempotencia '+file);
   assert.equal(main(actual),main(expected),'Integración '+file);

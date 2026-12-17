@@ -387,7 +387,7 @@ function format(file,h){
  h=freckleProfile.format(file,pmuProfile.format(file,browProfile.format(file,require('./rate_contacts.cjs').format(file,h))));
  const expanded=require('./expansion_profile.cjs').format(file,direct.format(file,market.format(file,scalpProfile.format(file,h))));
  const local=require('./local17.cjs').format(file,require('./cierre_seo.cjs').format(file,expanded));
- return require('./reserva_estudio.cjs').format(file,local);
+ return require('./microblading.cjs').format(file,require('./reserva_estudio.cjs').format(file,local));
 }
 function sitemap(xml){
  const dated=xml.replace(/<url><loc>https:\/\/nohuska\.com\/([^<]*)<\/loc>(?:<lastmod>[^<]+<\/lastmod>)?<\/url>/g,(m,path)=>{
@@ -400,6 +400,6 @@ function sitemap(xml){
  });
  const expanded=require('./expansion_profile.cjs').sitemap(direct.sitemap(market.sitemap(scalpProfile.sitemap(freckleProfile.sitemap(pmuProfile.sitemap(browProfile.imageSitemap(dated)))))));
  const local=require('./local17.cjs').sitemap(require('./partner_profile.cjs').sitemap(expanded));
- return require('./reserva_estudio.cjs').sitemap(local);
+ return require('./microblading.cjs').sitemap(require('./reserva_estudio.cjs').sitemap(local));
 }
 module.exports={format,sitemap,updateCount,info,reviews,source};

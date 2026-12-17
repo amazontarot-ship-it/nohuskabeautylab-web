@@ -5,11 +5,13 @@ const assert = require('node:assert/strict');
 const {execFileSync} = require('node:child_process');
 const local = require('./local17.cjs');
 const reserva = require('./reserva_estudio.cjs');
+const micro = require('./microblading.cjs');
 const facial = require('./facial_barcelona.cjs');
 const root = path.resolve(__dirname,'..');
 const read = f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r/g,'');
 const site = 'https://nohuska.com/';
 const guide = 'tratamientos/guia-tratamientos-nohuska.html';
+const pmu = 'tratamientos/micropigmentacion-cejas-granollers.html';
 const graph = (f,html=read(f))=>[...html.matchAll(/<script type="application\/ld\+json"[^>]*>([^]*?)<\/script>/g)]
   .map(m=>JSON.parse(m[1])).flatMap(j=>j['@graph']||[j]);
 const baseline = '0e2557a8f147d1e61acfd90abc6204058f101095';
@@ -18,9 +20,8 @@ const urls = [...read('sitemap.xml').matchAll(/<loc>https:\/\/nohuska\.com\/([^<
 assert.equal(urls.length,54);
 assert.equal(new Set(urls).size,54);
 assert(urls.includes(facial.file));
-assert.equal(read(facial.file),facial.render());
 const files = urls.filter(f=>f!==facial.file).concat('sitemap.xml');
-// Verificar el lote previo contra lo publicado y, aparte, todas las modificaciones nuevas.
+// Verificar cada lote contra la versión publicada antes de aplicar el siguiente.
 function snapshot(revision,paths) {
   const batch = execFileSync('git',['cat-file','--batch'],{
     cwd:root,input:paths.map(f=>revision+':'+f+'\n').join(''),maxBuffer:20e6
@@ -37,6 +38,8 @@ function snapshot(revision,paths) {
 }
 const original=snapshot(baseline,files);
 const published=snapshot('c65223a434a73345f4b947bd1d11d5a5e79c6728',files.concat('llms.txt'));
+const bookings=snapshot('5387f12d04df25d03b00e15dbef655c93330a053',files.concat(facial.file,'llms.txt'));
+assert.equal(bookings.get(facial.file),facial.render());
 const fixed = /<(?:link|img|video|source|script src|select|option|button|input)\b[^>]*>|<(nav|h1|style|title)\b[^>]*>[^]*?<\/\1>|<a [^>]*href="(?:tel:|https:\/\/wa\.me\/)[^"]*"[^>]*>/g;
 // test_expansion comprueba el importe exacto de las tres reservas de Barcelona.
 const controls=doc=>(doc.match(fixed)||[]).filter(tag=>!tag.includes('data-cta-position="directo-'))
@@ -50,22 +53,24 @@ function checkLink(href) {
   if (url.hash) assert.equal(read(target).split(' id="'+url.hash.slice(1)+'"').length,2,href);
 }
 for (const file of files) {
-  const prior=original.get(file), h=published.get(file), current=read(file);
+  const prior=original.get(file), h=published.get(file), previous=bookings.get(file), current=read(file);
   if (file==='sitemap.xml') {
     assert.equal(h,local.sitemap(prior));
     assert.equal(h.split('<lastmod>2026-12-17</lastmod>').length-1,local.pages.size);
-    assert.equal(current,reserva.sitemap(h));
-    assert.equal(current,reserva.sitemap(current),'Idempotencia sitemap');
+    assert.equal(previous,reserva.sitemap(h));
+    assert.equal(previous,reserva.sitemap(previous),'Idempotencia sitemap de reservas');
+    assert.equal(current,micro.sitemap(previous));
+    assert.equal(current,micro.sitemap(current),'Idempotencia sitemap de microblading');
     continue;
   }
   assert.equal(h,local.format(file,prior),file);
   assert.equal(h,local.format(file,h),'Idempotencia '+file);
   assert.deepEqual(h.match(fixed),prior.match(fixed),file);
-  assert.equal(current,reserva.format(file,h),file);
-  assert.equal(current,reserva.format(file,current),'Idempotencia de reservas '+file);
-  assert.equal(current!==h,reserva.pages.has(file),'Alcance de reservas '+file);
-  assert.deepEqual(controls(current),controls(h),file);
-  for(const html of [h,current]){
+  assert.equal(previous,reserva.format(file,h),file);
+  assert.equal(previous,reserva.format(file,previous),'Idempotencia de reservas '+file);
+  assert.equal(previous!==h,reserva.pages.has(file),'Alcance de reservas '+file);
+  assert.deepEqual(controls(previous),controls(h),file);
+  for(const html of [h,previous,current]){
     assert(html.split('<footer class="footer">').at(-1).includes('en Granollers y Barcelona ciudad.'),file);
     assert.deepEqual(html.match(/"streetAddress":"[^"]+"|"latitude":[^,}]+|"longitude":[^,}]+/g),
       prior.match(/"streetAddress":"[^"]+"|"latitude":[^,}]+|"longitude":[^,}]+/g),file);
@@ -75,7 +80,44 @@ for (const file of files) {
   }
 }
 
-assert.equal(read('llms.txt'),reserva.llms(published.get('llms.txt')));
+const changed = new Set();
+for (const file of urls) {
+  const previous=bookings.get(file), current=read(file);
+  assert.equal(current,micro.format(file,previous),file);
+  assert.equal(current,micro.format(file,current),'Idempotencia de microblading '+file);
+  if(current!==previous) changed.add(file);
+  // El nuevo lote conserva incluso los enlaces directos y sus importes de WhatsApp.
+  const expected=file===pmu ? previous.replace(
+    '<h1>Micropigmentación de cejas en Granollers y Vallès Oriental: compara las técnicas</h1>',
+    '<h1>Microblading de cejas en Granollers</h1>') : previous;
+  assert.deepEqual(current.match(fixed),expected.match(fixed),'Controles de microblading '+file);
+}
+assert.deepEqual(changed,micro.pages,'Alcance de microblading');
+for (const city of ['granollers','barcelona']) {
+  const file='tratamientos/micropigmentacion-cejas-'+city+'.html';
+  const html=read(file), main=html.match(/<main\b[^]*?<\/main>/)[0];
+  const nodes=graph(file);
+  const service=nodes.find(n=>n['@id']===site+file+'#microblading');
+  const booking=main.match(/<a data-cta-position="directo-microblading"[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/);
+  assert.match(main,/<h1>Microblading[^<]+<\/h1>/);
+  assert(main.indexOf(booking[0])<main.indexOf('277 €'),file);
+  assert.match(booking[2],/microblading.+257 €/);
+  assert.equal(booking[1],service.potentialAction.target);
+  const text=new URL(booking[1]).searchParams.get('text');
+  assert.match(text,/Microblading manual \(257 €\)/);
+  assert(text.includes('WEB-MICROBLADING-'+city.toUpperCase()+'-'));
+  const localAnchor=city==='barcelona' ? 'bcn-correccion' : 'cita-microblading';
+  assert(main.includes('href="#'+localAnchor+'"'));
+  assert.equal(main.split(' id="'+localAnchor+'"').length,2);
+  assert.equal(main.includes('href="/'+pmu+'#correcciones"'),city==='granollers');
+  const faq=nodes.find(n=>n['@type']==='FAQPage');
+  assert.deepEqual(faq.mainEntity.map(q=>[q.name,q.acceptedAnswer.text]),
+    [...main.matchAll(/<details><summary>(.*?)<\/summary><p>(.*?)<\/p><\/details>/g)]
+      .map(([,name,body])=>[name,body.replace(/<[^>]+>/g,'')]));
+  assert(faq.mainEntity.some(q=>/microblading/.test(q.name)&&/50 €/.test(q.acceptedAnswer.text)));
+}
+assert.equal(bookings.get('llms.txt'),reserva.llms(published.get('llms.txt')));
+assert.equal(read('llms.txt'),bookings.get('llms.txt'),'Sin cambios en llms.txt');
 assert.equal(read('llms.txt'),reserva.llms(read('llms.txt')),'Idempotencia llms.txt');
 const routes = doc=>doc.split('## Consultas por tratamiento y estudio')[1].split('## ')[0];
 const links = section=>[...section.matchAll(/\]\((https:\/\/nohuska\.com\/[^)]+)\)/g)].map(m=>m[1]);
