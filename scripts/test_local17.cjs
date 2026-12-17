@@ -4,56 +4,89 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const {execFileSync} = require('node:child_process');
 const local = require('./local17.cjs');
+const reserva = require('./reserva_estudio.cjs');
+const facial = require('./facial_barcelona.cjs');
 const root = path.resolve(__dirname,'..');
 const read = f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r/g,'');
 const site = 'https://nohuska.com/';
 const guide = 'tratamientos/guia-tratamientos-nohuska.html';
-const graph = f=>[...read(f).matchAll(/<script type="application\/ld\+json"[^>]*>([^]*?)<\/script>/g)]
+const graph = (f,html=read(f))=>[...html.matchAll(/<script type="application\/ld\+json"[^>]*>([^]*?)<\/script>/g)]
   .map(m=>JSON.parse(m[1])).flatMap(j=>j['@graph']||[j]);
 const baseline = '0e2557a8f147d1e61acfd90abc6204058f101095';
 const urls = [...read('sitemap.xml').matchAll(/<loc>https:\/\/nohuska\.com\/([^<]*)<\/loc>/g)]
   .map(m=>m[1]||'index.html');
-const files = urls.concat('sitemap.xml');
-const batch = execFileSync('git',['cat-file','--batch'],{
-  cwd:root,input:files.map(f=>baseline+':'+f+'\n').join(''),maxBuffer:20e6
-});
+assert.equal(urls.length,54);
+assert.equal(new Set(urls).size,54);
+assert(urls.includes(facial.file));
+assert.equal(read(facial.file),facial.render());
+const files = urls.filter(f=>f!==facial.file).concat('sitemap.xml');
+// Verificar el lote previo contra lo publicado y, aparte, todas las modificaciones nuevas.
+function snapshot(revision,paths) {
+  const batch = execFileSync('git',['cat-file','--batch'],{
+    cwd:root,input:paths.map(f=>revision+':'+f+'\n').join(''),maxBuffer:20e6
+  });
+  let offset=0;
+  return new Map(paths.map(file=>{
+    const end=batch.indexOf(10,offset);
+    const size=Number(batch.subarray(offset,end).toString().split(' ')[2]);
+    assert(size,revision+':'+file);
+    const html=batch.subarray(end+1,end+size+1).toString().replace(/\r/g,'');
+    offset=end+size+2;
+    return [file,html];
+  }));
+}
+const original=snapshot(baseline,files);
+const published=snapshot('c65223a434a73345f4b947bd1d11d5a5e79c6728',files.concat('llms.txt'));
 const fixed = /<(?:link|img|video|source|script src|select|option|button|input)\b[^>]*>|<(nav|h1|style|title)\b[^>]*>[^]*?<\/\1>|<a [^>]*href="(?:tel:|https:\/\/wa\.me\/)[^"]*"[^>]*>/g;
-let offset=0;
+// test_expansion comprueba el importe exacto de las tres reservas de Barcelona.
+const controls=doc=>(doc.match(fixed)||[]).filter(tag=>!tag.includes('data-cta-position="directo-'))
+  .map(tag=>/data-cta-position="sede-(microblading|pelo-a-pelo|volumen)"/.test(tag)
+    ? tag.replace(/href="https:\/\/wa\.me\/[^"]+"/,'href="whatsapp"') : tag);
 function checkLink(href) {
   const url = new URL(href,site);
   assert.equal(url.origin,'https://nohuska.com');
-  const target=url.pathname.slice(1);
+  const target=url.pathname.slice(1)||'index.html';
   assert(urls.includes(target),target);
   if (url.hash) assert.equal(read(target).split(' id="'+url.hash.slice(1)+'"').length,2,href);
 }
 for (const file of files) {
-  const end=batch.indexOf(10,offset);
-  const size=Number(batch.subarray(offset,end).toString().split(' ')[2]);
-  assert(size,file);
-  const prior=batch.subarray(end+1,end+size+1).toString().replace(/\r/g,'');
-  offset=end+size+2;
-  const h=read(file);
+  const prior=original.get(file), h=published.get(file), current=read(file);
   if (file==='sitemap.xml') {
     assert.equal(h,local.sitemap(prior));
     assert.equal(h.split('<lastmod>2026-12-17</lastmod>').length-1,local.pages.size);
+    assert.equal(current,reserva.sitemap(h));
+    assert.equal(current,reserva.sitemap(current),'Idempotencia sitemap');
     continue;
   }
   assert.equal(h,local.format(file,prior),file);
   assert.equal(h,local.format(file,h),'Idempotencia '+file);
   assert.deepEqual(h.match(fixed),prior.match(fixed),file);
-  assert(h.split('<footer class="footer">').at(-1).includes('en Granollers y Barcelona ciudad.'),file);
-  assert.deepEqual(h.match(/"streetAddress":"[^"]+"|"latitude":[^,}]+|"longitude":[^,}]+/g),
-    prior.match(/"streetAddress":"[^"]+"|"latitude":[^,}]+|"longitude":[^,}]+/g),file);
-  for(const [,href] of h.matchAll(/<a [^>]*href="(\/[^"]+)"/g)) {
-    if (!prior.includes('href="'+href+'"')) checkLink(href);
+  assert.equal(current,reserva.format(file,h),file);
+  assert.equal(current,reserva.format(file,current),'Idempotencia de reservas '+file);
+  assert.equal(current!==h,reserva.pages.has(file),'Alcance de reservas '+file);
+  assert.deepEqual(controls(current),controls(h),file);
+  for(const html of [h,current]){
+    assert(html.split('<footer class="footer">').at(-1).includes('en Granollers y Barcelona ciudad.'),file);
+    assert.deepEqual(html.match(/"streetAddress":"[^"]+"|"latitude":[^,}]+|"longitude":[^,}]+/g),
+      prior.match(/"streetAddress":"[^"]+"|"latitude":[^,}]+|"longitude":[^,}]+/g),file);
+    for(const [,href] of html.matchAll(/<a [^>]*href="(\/[^"]+)"/g)) {
+      if (!prior.includes('href="'+href+'"')) checkLink(href);
+    }
   }
 }
 
-const section = read('llms.txt').split('## Consultas por tratamiento y estudio')[1].split('## ')[0];
-const destinations = [...section.matchAll(/\]\((https:\/\/nohuska\.com\/[^)]+)\)/g)].map(m=>m[1]);
+assert.equal(read('llms.txt'),reserva.llms(published.get('llms.txt')));
+assert.equal(read('llms.txt'),reserva.llms(read('llms.txt')),'Idempotencia llms.txt');
+const routes = doc=>doc.split('## Consultas por tratamiento y estudio')[1].split('## ')[0];
+const links = section=>[...section.matchAll(/\]\((https:\/\/nohuska\.com\/[^)]+)\)/g)].map(m=>m[1]);
+const section = routes(read('llms.txt'));
+const destinations = links(section);
 assert.equal(destinations.length,8);
+assert.deepEqual(destinations,links(routes(published.get('llms.txt'))).map(url=>
+  url===site+guide+'#higiene-barcelona'?site+facial.file+'#reservar':url));
+assert.equal(section.match(/\]\(https:\/\/wa\.me\/34624011715\?text=[^)]+\)/g).length,8);
 destinations.forEach(checkLink);
-const nodes=graph(guide);
+const originalGuide=published.get(guide),nodes=graph(guide,originalGuide);
 for (const [id,price,code] of [['bcn-diseno-cejas',15,'DISENO-CEJAS'],['higiene-barcelona',50,'LIMPIEZA-FACIAL']]) {
   const url=site+guide+'#'+id;
   const service=nodes.find(n=>n['@type']==='Service'&&n.url===url);
@@ -63,8 +96,20 @@ for (const [id,price,code] of [['bcn-diseno-cejas',15,'DISENO-CEJAS'],['higiene-
   const action=service.potentialAction.target?service.potentialAction:nodes.find(n=>n['@type']==='CollectionPage')
     .potentialAction.find(a=>a['@id']===service.potentialAction['@id']);
   assert(new URL(action.target).searchParams.get('text').includes('WEB-'+code+'-BARCELONA-'));
-  assert(read(guide).split('id="'+id+'"')[1].split('>')[0].includes('href="'+action.target+'"'));
+  for(const html of [originalGuide,read(guide)])
+    assert(html.split('id="'+id+'"')[1].split('>')[0].includes('href="'+action.target+'"'));
 }
+// La valoración histórica permanece en la guía; la cita de 50 € ahora tiene ficha propia.
+const catalogue=graph(guide);
+const designId=site+guide+'#bcn-diseno-cejas-servicio';
+assert.deepEqual(catalogue.find(n=>n['@id']===designId),nodes.find(n=>n['@id']===designId));
+const facialService=graph(facial.file).find(n=>n['@id']===site+facial.file+'#service');
+assert.equal(facialService.offers.price,'50.00');
+assert.deepEqual(facialService.areaServed,[{'@type':'City',name:'Barcelona'}]);
+assert.equal(facialService.offers.availableAtOrFrom['@id'],site+'tratamientos/micropigmentacion-barcelona.html#estudio-barcelona');
+assert.deepEqual(catalogue.find(n=>n['@id']===facialService['@id']),facialService);
+assert(destinations.includes(site+facial.file+'#reservar'));
+assert(section.includes(']('+facialService.potentialAction.target+')'));
 const lashes=graph('tratamientos/extensiones-pestanas-granollers.html');
 for(const [id,price,label] of [['pelo-a-pelo',55,'Primera puesta'],['volumen',55,'Primera puesta'],
   ['click-lash',35,'Colocación rápida'],['relleno',35,'Mantenimiento'],['retirada',15,'Retirada']]){

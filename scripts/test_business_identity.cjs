@@ -4,6 +4,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {execFileSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const profile=require('./search_profile.cjs');
+const facial=require('./facial_barcelona.cjs');
 const baseline=p=>{
  const original=execFileSync('git',['show',profile.source+':'+p],{cwd:root,encoding:'utf8'});
  return p.endsWith('.html')?profile.format(p,original):original;
@@ -13,6 +14,7 @@ const walk=(v,fn)=>{if(Array.isArray(v))v.forEach(x=>walk(x,fn));else if(v&&type
 const plain=s=>s.replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/&nbsp;/g,' ').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/\s+/g,' ').replace(/\s+([.,;:!?])/g,'$1').trim();
 // The approved Dec 9 snapshot already contains the corrected prices and Smile offers.
 const files=['','tratamientos','guias','pecas'].flatMap(d=>fs.readdirSync(path.join(root,d)).filter(n=>n.endsWith('.html')).map(n=>path.posix.join(d,n)));
+assert(files.includes(facial.file));
 // Barcelona: el catálogo autorizado se valida sin tomar importes del generador ni de otros canales.
 const barcelonaRates=new Map([
  ['tratamientos/micropigmentacion-cejas-barcelona.html',[
@@ -52,10 +54,14 @@ for(const file of files){
    assert(!html.includes('€'));
    continue;
  }
- const html=read(file),before=baseline(file),nodes=graphs(html);
+ const html=read(file),before=file===facial.file?facial.render():baseline(file),nodes=graphs(html);
  assert.deepEqual(nodes,graphs(before),file+': exact business, pages, images, offers and FAQ');
- const approved=execFileSync('git',['show',profile.source+':'+file],{cwd:root,encoding:'utf8'});
- const expected=prices(graphs(approved));
+ // La ficha facial de Barcelona no existía en el histórico; confirmar sus dos importes de forma independiente.
+ const approved=file===facial.file?null:execFileSync('git',['show',profile.source+':'+file],{cwd:root,encoding:'utf8'});
+ const expected=file===facial.file?[
+   ['Limpieza facial en Barcelona ciudad · K-Beauty Luxury Facial','50.00',undefined,'EUR'],
+   ['Valoración gratuita de la piel en Barcelona ciudad','0.00',undefined,'EUR']
+ ]:prices(graphs(approved));
  if(file==='tratamientos/micropigmentacion-cejas-granollers.html'){
    assert.deepEqual(expected.slice(-2).map(row=>row[1]),['277.00','257.00']);
    expected.at(-2)[0]='Nanoblading manual';
@@ -527,4 +533,4 @@ assert.equal(read('smile.html').slice(read('smile.html').indexOf('<header')).rep
 const desktopMenu='a#dark-lips[data-fixed-consultation],a#korean-gaze[data-fixed-consultation]{scroll-margin-top:var(--header-h,76px)}\n@media (min-width:1281px){\n  .nav>a,.nav-item>button{white-space:nowrap;padding-inline:clamp(4px,calc(5vw - 60px),14px)}\n}\n';
 assert.equal(read('assets/rediseno/css/site.css').replace(/\r/g,''),baseline('assets/rediseno/css/site.css').replace(/\r/g,'').replace('@media (max-width:1280px){',desktopMenu+'@media (max-width:1280px){'));
 assert.equal(read('assets/rediseno/js/site.js').replace(/\r/g,''),baseline('assets/rediseno/js/site.js').replace(/\r/g,''));
-console.log('PASS: 57 pages preserve business identity, structured service facts/prices, authentic Maps links and visible FAQ; approved identity pages/CSS/JS unchanged.');
+console.log('PASS: '+files.length+' pages checked for business identity, structured service facts/prices, authentic Maps links and visible FAQ; approved identity pages/CSS/JS unchanged.');

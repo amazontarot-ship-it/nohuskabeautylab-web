@@ -25,10 +25,16 @@ function checkUrl(value,file){
 }
 let serviceCount=0,offerCount=0;
 const partners='nohuska-partners.html';
-assert(files.includes(partners)&&files.length===58,'57 established pages plus Partners');
+const facial=require('./facial_barcelona.cjs');
+assert(files.includes(partners)&&files.includes(facial.file)&&files.length===59,'57 established pages plus Partners and Barcelona facial');
 for(const file of files){
  const html=read(file),blocks=[...html.matchAll(block)];
  assert.equal(blocks.length,expected[file]?1:0,file+': exact schema scope');
+ if(file===facial.file){
+   assert.equal(html,facial.render(),file);
+   for(const id of ['reservar','valoracion'])checkUrl('https://nohuska.com/'+file+'#'+id,file);
+   continue; // This page did not exist in the baseline commit.
+ }
  if(file===partners){
    assert.equal(require('./partner_profile.cjs').format(file,html),html,'Partner navigation is complete');
    assert(html.includes('<link rel="canonical" href="https://nohuska.com/'+file+'">'));
@@ -65,5 +71,5 @@ for(const m of llms.matchAll(/\]\((https:\/\/nohuska\.com\/tratamientos\/limpiez
 for(const id of ['ritual','dermapen','dermaplaning','rutina','programas'])assert(llms.includes('https://nohuska.com/'+skin+'#'+id));
 let sitemap=before('sitemap.xml');
 for(const file of [pmu,skin])sitemap=sitemap.replace('https://nohuska.com/'+file+'</loc><lastmod>2026-12-08','https://nohuska.com/'+file+'</loc><lastmod>2026-12-09');
-assert.equal(read('sitemap.xml'),require('./search_profile.cjs').sitemap(sitemap),'No URLs or unrelated dates change');
-console.log('PASS: 7 services, 12 confirmed offers and existing anchor destinations; 57 HTML pages match approved transformations; Partners has no tariff block.');
+assert.equal(read('sitemap.xml'),require('./search_profile.cjs').sitemap(sitemap),'Only approved URLs and dates change');
+console.log('PASS: 7 catalogue services, 12 confirmed offers and existing anchor destinations; 57 HTML pages match approved transformations; Partners and Barcelona facial have no catalogue block.');

@@ -271,6 +271,8 @@ function originalPhoto(file, html) {
 }
 
 function format(file,h){
+ const facial=require('./facial_barcelona.cjs');
+ if(file===facial.file)return facial.render();
  h=require('./partner_profile.cjs').format(file,h);
  if(file==='nohuska-partners.html')return require('./local17.cjs').format(file,h);
  if(file==='formacion.html'){
@@ -384,7 +386,8 @@ function format(file,h){
  });
  h=freckleProfile.format(file,pmuProfile.format(file,browProfile.format(file,require('./rate_contacts.cjs').format(file,h))));
  const expanded=require('./expansion_profile.cjs').format(file,direct.format(file,market.format(file,scalpProfile.format(file,h))));
- return require('./local17.cjs').format(file,require('./cierre_seo.cjs').format(file,expanded));
+ const local=require('./local17.cjs').format(file,require('./cierre_seo.cjs').format(file,expanded));
+ return require('./reserva_estudio.cjs').format(file,local);
 }
 function sitemap(xml){
  const dated=xml.replace(/<url><loc>https:\/\/nohuska\.com\/([^<]*)<\/loc>(?:<lastmod>[^<]+<\/lastmod>)?<\/url>/g,(m,path)=>{
@@ -396,6 +399,7 @@ function sitemap(xml){
    return info(file).length||['index.html','valentina.html','navidad-2026.html','tratamientos/guia-tratamientos-nohuska.html'].includes(file)?'<url><loc>'+home+path+'</loc><lastmod>2026-12-14</lastmod></url>':m;
  });
  const expanded=require('./expansion_profile.cjs').sitemap(direct.sitemap(market.sitemap(scalpProfile.sitemap(freckleProfile.sitemap(pmuProfile.sitemap(browProfile.imageSitemap(dated)))))));
- return require('./local17.cjs').sitemap(require('./partner_profile.cjs').sitemap(expanded));
+ const local=require('./local17.cjs').sitemap(require('./partner_profile.cjs').sitemap(expanded));
+ return require('./reserva_estudio.cjs').sitemap(local);
 }
 module.exports={format,sitemap,updateCount,info,reviews,source};

@@ -3,8 +3,10 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..'),before='5e42f6e9879b6b9ddff00ea06d17ad8b855ead29';
 const read=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r/g,'');
+const facial=require('./facial_barcelona.cjs').file;
 const files=['','tratamientos','guias','pecas'].flatMap(dir=>fs.readdirSync(path.join(root,dir))
- .filter(n=>n.endsWith('.html') && n!=='nohuska-partners.html').map(n=>path.posix.join(dir,n)));
+ .filter(n=>n.endsWith('.html') && n!=='nohuska-partners.html').map(n=>path.posix.join(dir,n))).filter(f=>f!==facial);
+assert(fs.existsSync(path.join(root,facial)));
 assert.equal(files.length,57);
 const batch=require('node:child_process').execFileSync('git',['cat-file','--batch'],
  {cwd:root,input:files.map(f=>before+':'+f+'\n').join(''),maxBuffer:20e6});
@@ -12,6 +14,23 @@ const llms=read('llms.txt'),rates=new Map(),additions=new Map();
 const protectedTags=/<(?:img|video|source|option|select|button|script src|link|meta)\b[^>]*>|<(nav|h1|title|style)\b[^>]*>[^]*?<\/\1>/g;
 const contacts=doc=>doc.match(/<a [^>]*href="(?:tel:|https:\/\/wa.me\/)[^"]*"[^>]*>/g)||[];
 const attr=(tag,name)=>tag.match(new RegExp(' '+name+'="([^"]*)"'))?.[1];
+// Los tres mensajes originales de Barcelona solo añaden el importe de la cita.
+const quoted=new Map([
+ ['tratamientos/micropigmentacion-cejas-barcelona.html#microblading',257],
+ ['tratamientos/pestanas-barcelona.html#pelo-a-pelo',55],
+ ['tratamientos/pestanas-barcelona.html#volumen',55]
+]);
+function withPrice(file,tag){
+ const key=file+'#'+attr(tag,'id');
+ if(!quoted.has(key))return tag;
+ const href=attr(tag,'href'),text=new URL(href).searchParams.get('text');
+ const priced=text.replace(' en Barcelona ciudad',' ('+quoted.get(key)+' €) en Barcelona ciudad');
+ assert.notEqual(priced,text,key);
+ quoted.delete(key);
+ // Los paréntesis también se codifican para que el mismo enlace sea válido en llms.txt.
+ const encoded=encodeURIComponent(priced).replaceAll('(','%28').replaceAll(')','%29');
+ return tag.replace(href,'https://wa.me/34624011715?text='+encoded);
+}
 let offset=0,original=0;
 for(const f of files){
  const end=batch.indexOf(10,offset),size=Number(batch.subarray(offset,end).toString().split(' ')[2]);
@@ -30,7 +49,8 @@ for(const f of files){
  }
  expected=require('./local17.cjs').metadata(f,expected);
  assert.deepEqual(now.match(protectedTags),expected.match(protectedTags),f);
- assert.deepEqual(contacts(now).filter(t=>!attr(t,'id')?.startsWith('bcn-')),contacts(old),f);
+ const established=contacts(now).filter(t=>!attr(t,'id')?.startsWith('bcn-')&&!attr(t,'data-cta-position')?.startsWith('directo-'));
+ assert.deepEqual(established,contacts(old).map(tag=>withPrice(f,tag)),f);
  for(const tag of contacts(old)){
    if(f!=='opina.html'&&attr(tag,'href').startsWith('https:'))original++;
    if(attr(tag,'data-rate-id'))rates.set(attr(tag,'data-rate-id'),tag);
@@ -51,6 +71,7 @@ for(const f of files){
  }
 }
 assert.equal(original,654);
+assert.equal(quoted.size,0,'Falta un mensaje de reserva con importe');
 assert.equal(rates.size,88);
 assert.equal(additions.size,18);
 for(const [code,tag] of additions){
@@ -60,4 +81,4 @@ for(const [code,tag] of additions){
  const text=t=>new URL(attr(t,'href')).searchParams.get('text');
  assert.equal(text(tag),text(original).replace('Granollers','Barcelona ciudad').replace('-GRANOLLERS-','-BARCELONA-'),code);
 }
-console.log('PASS: 654 contactos intactos, 88 tarifas, 18 enlaces BCN · HTML, acción, ficha e intención.');
+console.log('PASS: 654 contactos históricos (3 con importe añadido), 88 tarifas, 18 enlaces BCN · HTML, acción, ficha e intención.');

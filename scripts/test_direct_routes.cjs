@@ -14,8 +14,11 @@ const cards=new Map([
 const towns=['barcelona','granollers'];
 const markets=['GRANOLLERS','BARCELONA','SIN-ESPECIFICAR','VALLES-ORIENTAL','ESPANA'];
 const allRates=new Set();
+const facial=require('./facial_barcelona.cjs').file;
 let total=0,withRoutes=0,cityLinks=0,feedback=0;
-assert.equal(files.length,58);
+assert(files.includes(facial));
+assert.equal(files.length,59);
+let direct=0,facialLinks=0;
 let professional=0;
 for(const file of cards.keys())assert(files.includes(file),file);
 
@@ -58,6 +61,19 @@ for(const file of files){
     const market=markets.find(m=>ref===service.toUpperCase()+'-'+m+'-DIRECTO-O-DESCONOCIDO');
     assert(market,label+': servicio, mercado u origen no válidos');
     if(city)assert.equal(market,city.toUpperCase(),label+': ciudad de atribución');
+    if(file===facial){
+      assert.equal(city,'barcelona',label);
+      assert.match(body,/Barcelona ciudad/);
+      assert.doesNotMatch(body,/Granollers/i);
+      facialLinks++;
+    }else if(attr(tag,'data-cta-position')?.startsWith('directo-')){
+      assert.equal(attr(tag,'data-fixed-consultation'),'',label);
+      assert.equal(attr(tag,'data-contact-intent'),'appointment',label);
+      assert(towns.includes(city),label);
+      assert(body.includes(city==='barcelona'?'Barcelona ciudad':'Granollers'),label);
+      assert.match(body,/\d+ €/);
+      direct++;
+    }
     if(rate!==undefined){
       assert(cards.has(file),label+': tarifa fuera de carta');
       assert.equal(service,rate,label+': servicio distinto de la tarifa');
@@ -97,8 +113,10 @@ for(const file of files){
 }
 assert.equal(allRates.size,88);
 assert.equal(professional,4);
-assert.equal(total-feedback-professional,672);
+assert.equal(direct,6);
+assert.equal(facialLinks,8);
+assert.equal(total-feedback-professional-direct-facialLinks,672);
 assert.equal(cityLinks,16);
-assert(feedback<=1);
-assert(withRoutes>=53,'Han desaparecido enlaces de contacto de una página');
+assert.equal(feedback,1);
+assert(withRoutes>=54,'Han desaparecido enlaces de contacto de una página');
 console.log('PASS: '+files.length+' HTML, '+(total-feedback-professional)+' WhatsApp con referencia, '+professional+' profesionales, '+feedback+' posvisita; '+cards.size+' cartas, '+allRates.size+' anclas de tarifa en llms.txt y '+cityLinks+' contactos por estudio.');

@@ -28,5 +28,6 @@ for(const file of files){
   if(html.includes('data-consultation-choice'))assert(html.includes('nohuska-recorrido.js?v=20261208-diseno-indexadas'),file+': current selector version');
  }
 }
-assert.equal(migrated,45);
-console.log('PASS: 45 new-layout routes, shared menu/consent controls, all local fragments and '+contacts+' WhatsApp/telephone destinations. Selector intent/labels are covered by test_iris_journey.');
+assert.equal(migrated,46);
+assert(read(require('./facial_barcelona.cjs').file).includes('indexed.css'));
+console.log('PASS: '+migrated+' new-layout routes, shared menu/consent controls, all local fragments and '+contacts+' WhatsApp/telephone destinations. Selector intent/labels are covered by test_iris_journey.');

@@ -14,8 +14,16 @@ const confirmedFacialFaq={
  'tratamientos/micropigmentacion-blush-granollers.html':['El precio es a valoración, según la zona y la intensidad. La valoración es gratuita y te damos el presupuesto antes de reservar.','La micropigmentación Blush tiene un precio desde 297 €, según la zona y la intensidad. La valoración es gratuita y confirmamos el presupuesto antes de reservar.']
 };
 const partners='nohuska-partners.html';
-assert(files.includes(partners)&&files.length===58,'57 established pages plus Partners');
+const facial=require('./facial_barcelona.cjs');
+assert(files.includes(partners)&&files.includes(facial.file)&&files.length===59,'57 established pages plus Partners and Barcelona facial');
 for(const file of files){
+ if(file===facial.file){
+   const page=read(file);
+   assert.equal(page,facial.render(),file);
+   assert.deepEqual(matches(page,/<h1\b[^>]*>[^]*?<\/h1>/g),['<h1>Limpieza facial en Barcelona</h1>']);
+   assert(page.includes('href="https://nohuska.com/'+file+'" rel="canonical"'));
+   continue; // This page has no historic source.
+ }
  if(file===partners){
    const page=read(file);
    assert.equal(require('./partner_profile.cjs').format(file,page),page,'Partner navigation is complete');
@@ -115,4 +123,4 @@ assert(!service.offers.some(o=>o.name==='Signature Smile'));assert(service.descr
 for(const offer of service.offers){assert.equal(offer.url,'https://nohuska.com/smile.html#carta');assert.equal(offer.priceCurrency||offer.priceSpecification.priceCurrency,'EUR')}
 assert(!JSON.stringify(nodes).includes('AggregateRating'));assert(!JSON.stringify(nodes).includes('Review'));
 const llms=read('llms.txt');assert(llms.includes('Fundadora: Valentina'));assert(!llms.includes('Tina y Valentina'));assert(!llms.includes('R8'));assert(llms.includes('https://nohuska.com/resultados.html'));assert(llms.includes('https://nohuska.com/smile.html'));
-console.log('PASS: 57 pages preserve design/media/H1/canonicals/prices/contacts; only exact premium, facial FAQ and owner-confirmed lifting copy changes; metadata, evidence links and Smile Service verified.');
+console.log('PASS: 57 established pages, Partners and Barcelona facial; approved copy, design, media, metadata, prices, contacts and Smile Service verified.');
