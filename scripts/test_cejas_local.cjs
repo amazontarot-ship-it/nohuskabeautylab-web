@@ -15,19 +15,22 @@ for(const file of pages){
   assert.deepEqual(h.match(protectedElements),before.match(protectedElements),file);
   const local=file.includes('-barcelona.');
   const expected=local?before.replaceAll('Nanoblading%20manual%20en%20Barcelona%20ciudad.', 'Nanoblading%20manual%20%28277%20%E2%82%AC%29%20en%20Barcelona%20ciudad.'):before;
-  assert.deepEqual(contacts(h),contacts(expected),file);
+  const added=contacts(h).filter(tag=>/data-cta-position="directo-(faq-microblading|nanoblading)"/.test(tag));
+  assert.equal(added.length,file.includes('micropigmentacion-cejas-')?1:0,file);
+  assert.deepEqual(contacts(h).filter(tag=>!added.includes(tag)),contacts(expected),file);
   const nodes=[...h.matchAll(/<script type="application\/ld\+json">([^]*?)<\/script>/g)].flatMap(([,raw])=>{
     const d=JSON.parse(raw);
     return d['@graph']||[d];
   });
   const faq=nodes.find(x=>x['@type']==='FAQPage');
   if(faq){
-    const visible=[...h.matchAll(/<details><summary>([^<]+)<\/summary><p>([^]*?)<\/p><\/details>/g)].map(([,q,a])=>[q,a.replace(/<[^>]+>/g,'')]);
+    const visible=[...h.matchAll(/<details><summary>([^<]+)<\/summary><p>([^]*?)<\/p><\/details>/g)].map(([,q,a])=>[q,a.replaceAll('</p><p>',' ').replace(/<[^>]+>/g,'')]);
     assert.deepEqual(faq.mainEntity.map(q=>[q.name,q.acceptedAnswer.text]),visible);
     faqs+=visible.length;
   }
   if(!file.includes('micropigmentacion-cejas-')){
-    assert(h.includes('href="/tratamientos/micropigmentacion-cejas-granollers.html#microblading"'));
+    const fragment=local?'barcelona.html#nanoblading':'granollers.html#microblading';
+    assert(h.includes('href="/tratamientos/micropigmentacion-cejas-'+fragment+'"'));
     continue;
   }
   assert(!/Les Corts|El Clot|Passeig de Gràcia|Sagrada Família|Sagrada Familia/i.test(h));
@@ -35,6 +38,16 @@ for(const file of pages){
   for(const key of ['microblading','nanoblading']){
     const svc=nodes.find(n=>n['@id']==='https://nohuska.com/'+file+'#'+key);
     const target=svc.potentialAction.target;
+    if(key===(local?'nanoblading':'microblading')){
+      assert(added[0].includes('href="'+target+'"'));
+      const section=local?h.match(/<p class="lead">.*?<\/p>/)[0]:h.match(/<details><summary>¿Qué incluyen los 277[^]*?<\/details>/)[0];
+      assert(section.includes(added[0]));
+      assert(section.includes('WhatsApp')&&section.includes('277 €')&&section.includes('50 €'));
+      const actions=nodes.find(x=>x['@type']==='WebPage').potentialAction;
+      assert.equal(actions.filter(a=>a.object?.['@id']===svc['@id']&&a.target===target).length,1);
+      const md=fs.readFileSync(path.join(root,'llms.txt'),'utf8');
+      assert(md.includes(']('+target.replaceAll('(','%28').replaceAll(')','%29')+')'));
+    }
     assert(contacts(h).some(tag=>tag.includes('href="'+target+'"')),key+' '+file);
     const url=new URL(target),msg=url.searchParams.get('text');
     assert.equal(url.origin+url.pathname,'https://wa.me/34624011715');

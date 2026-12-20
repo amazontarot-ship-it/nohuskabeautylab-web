@@ -135,7 +135,9 @@ for (const city of ['granollers','barcelona']) {
   assert(faq.mainEntity.some(q=>/microblading/.test(q.name)&&/50 €/.test(q.acceptedAnswer.text)));
 }
 assert.equal(bookings.get('llms.txt'),reserva.llms(published.get('llms.txt'),f=>bookings.get(f)));
-assert.equal(read('llms.txt'),extensions.llms(lift.llms(updated.microbladingRate('llms.txt',bookings.get('llms.txt')))),'Tarifa de microblading y reservas de lifting en llms.txt');
+const priorDirectory=extensions.llms(lift.llms(updated.microbladingRate('llms.txt',bookings.get('llms.txt'))));
+assert.equal(read('llms.txt'),brows.llms(priorDirectory,read),'Tarifas y citas directas por ciudad en llms.txt');
+assert.equal(read('llms.txt'),brows.llms(read('llms.txt'),read),'Idempotencia del directorio de cejas');
 assert.equal(read('llms.txt'),reserva.llms(read('llms.txt')),'Idempotencia llms.txt');
 const routes = doc=>doc.split('## Consultas por tratamiento y estudio')[1].split('## ')[0];
 const links = section=>[...section.matchAll(/\]\((https:\/\/nohuska\.com\/[^)]+)\)/g)].map(m=>m[1]);

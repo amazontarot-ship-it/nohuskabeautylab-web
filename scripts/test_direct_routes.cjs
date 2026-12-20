@@ -113,7 +113,7 @@ for(const file of files){
 }
 assert.equal(allRates.size,87);
 assert.equal(professional,4);
-assert.equal(direct,10);
+assert.equal(direct,12);
 assert.equal(facialLinks,9);
 assert.equal(total-feedback-professional-direct-facialLinks,673);
 assert.equal(cityLinks,16);

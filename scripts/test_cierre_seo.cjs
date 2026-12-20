@@ -29,7 +29,8 @@ for (const file of pages) {
   const local = require('./local17.cjs').format(file,actual);
   assert.deepEqual(protectedContent(local),protectedContent(prior),'Se mantienen medios y controles '+file);
   const updated=require('./refuerzo_local.cjs').format(file,micro.format(file,reserva.format(file,local)));
-  assert.equal(require('./extensiones_local.cjs').format(file,updated),currentPage,'Integración en versión actual '+file);
+  const withExtensions=require('./extensiones_local.cjs').format(file,updated);
+  assert.equal(require('./cejas_local.cjs').format(file,withExtensions),currentPage,'Integración en versión actual '+file);
   const repriced=require('./refuerzo_local.cjs').microbladingRate(file,prior);
   assert.deepEqual(protectedContent(currentPage).filter(t=>!t.includes('data-cta-position="reserva-local-')),protectedContent(repriced),'Se mantienen medios y controles en la versión actual '+file);
   assert.equal(format(file,expected),expected,'Idempotencia '+file);
