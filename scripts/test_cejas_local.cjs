@@ -12,11 +12,16 @@ for(const file of pages){
   const h=fs.readFileSync(path.join(root,file),'utf8').replace(/\r/g,'');
   assert.equal(format(file,before),h,file);
   assert.equal(format(file,h),h,'Idempotencia '+file);
-  assert.deepEqual(h.match(protectedElements),before.match(protectedElements),file);
+  const manual=file.includes('micropigmentacion-cejas-');
+  const preserved=manual?before
+    .replace(/nohuska-conversiones\.js\?v=20261215-(directo|sedes)/,'nohuska-conversiones.js?v=20261220-cejas')
+    .replace('<title>Microblading y nanoblading en Barcelona | Nohuska</title>','<title>Nanoblading en Barcelona | Microblading · Nohuska</title>'):before;
+  assert.deepEqual(h.match(protectedElements),preserved.match(protectedElements),file);
+  assert(!/href="[^"]*(?:booksy|treatwell)|\b257(?:[,.]00)?(?:\s*€|%20%E2%82%AC|")/i.test(h),file);
   const local=file.includes('-barcelona.');
   const expected=local?before.replaceAll('Nanoblading%20manual%20en%20Barcelona%20ciudad.', 'Nanoblading%20manual%20%28277%20%E2%82%AC%29%20en%20Barcelona%20ciudad.'):before;
-  const added=contacts(h).filter(tag=>/data-cta-position="directo-(faq-microblading|nanoblading)"/.test(tag));
-  assert.equal(added.length,file.includes('micropigmentacion-cejas-')?1:0,file);
+  const added=contacts(h).filter(tag=>/data-cta-position="directo-(faq-microblading|caso-microblading|nanoblading|cita-nanoblading)"/.test(tag));
+  assert.equal(added.length,manual?2:0,file);
   assert.deepEqual(contacts(h).filter(tag=>!added.includes(tag)),contacts(expected),file);
   const nodes=[...h.matchAll(/<script type="application\/ld\+json">([^]*?)<\/script>/g)].flatMap(([,raw])=>{
     const d=JSON.parse(raw);
@@ -28,7 +33,10 @@ for(const file of pages){
     assert.deepEqual(faq.mainEntity.map(q=>[q.name,q.acceptedAnswer.text]),visible);
     faqs+=visible.length;
   }
-  if(!file.includes('micropigmentacion-cejas-')){
+  if(file==='index.html'||file.endsWith('cejas-granollers.html')){
+    assert(h.includes('href="/tratamientos/micropigmentacion-cejas-barcelona.html#nanoblading"'));
+  }
+  if(!manual){
     const fragment=local?'barcelona.html#nanoblading':'granollers.html#microblading';
     assert(h.includes('href="/tratamientos/micropigmentacion-cejas-'+fragment+'"'));
     continue;
@@ -39,9 +47,16 @@ for(const file of pages){
     const svc=nodes.find(n=>n['@id']==='https://nohuska.com/'+file+'#'+key);
     const target=svc.potentialAction.target;
     if(key===(local?'nanoblading':'microblading')){
-      assert(added[0].includes('href="'+target+'"'));
+      assert(added.every(tag=>tag.includes('href="'+target+'"')));
+      const page=nodes.find(x=>x['@type']==='WebPage');
+      assert.equal(page.name,h.match(/<title>([^<]+)<\/title>/)[1]);
+      if(local){
+        assert(page.contentLocation['@id'].endsWith('/micropigmentacion-barcelona.html#estudio-barcelona'));
+        const offer=nodes.find(n=>n['@id']?.endsWith('#service')).offers.find(o=>o.itemOffered['@id']===svc['@id']);
+        assert.equal(offer.potentialAction['@id'],svc.potentialAction['@id']);
+      }else assert.equal(svc.offers.potentialAction.target,target);
       const section=local?h.match(/<p class="lead">.*?<\/p>/)[0]:h.match(/<details><summary>¿Qué incluyen los 277[^]*?<\/details>/)[0];
-      assert(section.includes(added[0]));
+      assert(added.some(tag=>section.includes(tag)));
       assert(section.includes('WhatsApp')&&section.includes('277 €')&&section.includes('50 €'));
       const actions=nodes.find(x=>x['@type']==='WebPage').potentialAction;
       assert.equal(actions.filter(a=>a.object?.['@id']===svc['@id']&&a.target===target).length,1);

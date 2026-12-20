@@ -404,6 +404,7 @@
     } else if (link && link.dataset.rateId) {
       code = browCode(link.dataset.rateId);
     } else if (link && !code && data.method === "whatsapp" && data.contact_intent) {
+      if (pmuPage && /^(microblading|nanoblading)$/.test(data.service)) code = data.service;
       if (powderPage && data.service === "powder-brows") code = browCodes["powder-brows"];
       if (pmuPage && data.service === "micropigmentacion-cejas" && !(serviceChoice && serviceChoice.value)) {
         code = data.contact_intent === "valuation" ? "valoracion_cejas" : "micropigmentacion_cejas";
@@ -639,13 +640,18 @@
 
   // Solo los contactos persistentes siguen un enlace profundo. Los precios y mensajes
   // provienen de la tarifa ya publicada, con su referencia y sin copiar texto del hash.
-  if (smpPage || /^\/tratamientos\/(freckles-barcelona|micropigmentacion(-pecas)?-granollers)\.html$/.test(path)) {
+  var barcelonaBrows = path === "/tratamientos/micropigmentacion-cejas-barcelona.html";
+  if (barcelonaBrows || smpPage || /^\/tratamientos\/(freckles-barcelona|micropigmentacion(-pecas)?-granollers)\.html$/.test(path)) {
     var barcelonaFreckles = path === "/tratamientos/freckles-barcelona.html";
     var facialMenu = path === "/tratamientos/micropigmentacion-granollers.html";
     var contactObserver = null;
     var contactFields = ["service", "freckleType", "freckleLocation", "smpType", "smpLocation", "contactIntent"];
     var sticky = Array.from(document.querySelectorAll(".header-cta a, .mobile-bar a, a.wa-float"))
-      .filter(function (a) { return /^(tel:|https:\/\/wa\.me\/34624011715\?)/.test(a.href); })
+      .filter(function (a) {
+        // En cejas solo cambia «Reservar»: la valoración gratuita y el teléfono son independientes.
+        if (barcelonaBrows) return a.dataset.contactIntent === "appointment" && a.href.startsWith("https://wa.me/34624011715?");
+        return /^(tel:|https:\/\/wa\.me\/34624011715\?)/.test(a.href);
+      })
       .map(function (a) { return {link:a, href:a.href, original:Object.assign({}, a.dataset)}; });
 
     function restoreStickyContacts() {
@@ -666,7 +672,11 @@
       var anchor = id && document.getElementById(id);
       if (!anchor) return;
       var target;
-      if (smpPage) {
+      if (barcelonaBrows) {
+        if (!/^(microblading|nanoblading)$/.test(id) || anchor.dataset.service !== id ||
+            anchor.dataset.contactIntent !== "appointment" || studioCity(anchor) !== "barcelona") return;
+        target = anchor;
+      } else if (smpPage) {
         if (!/^(entradas|coronilla|densidad|efecto-rapado|cicatrices|cicatrices-fue|cicatriz-fut|post-injerto|mantenimiento|densidad-femenina|micropigmentacion-femenina|micropigmentacion-masculina)$/.test(id)) return;
         var targetId = id === "densidad-femenina" ? "micropigmentacion-femenina" : id;
         target = document.querySelector('main a[data-smp-target="' + targetId + '"]');
@@ -681,13 +691,18 @@
             document.querySelector('#lunares a[data-freckle-type="lunar_suerte"]');
         }
       }
-      if (!target || !(smpPage ? smpType(target) : freckleType(target)) || !/^https:\/\/wa\.me\/34624011715\?/.test(target.href)) return;
+      if (!target || !/^https:\/\/wa\.me\/34624011715\?/.test(target.href)) return;
+      if (!barcelonaBrows && !(smpPage ? smpType(target) : freckleType(target))) return;
       var template = new URL(target.href);
       var text = template.searchParams.get("text");
       if (!text) return;
       sticky.forEach(function (item) {
         var a = item.link;
         a.dataset.service = target.dataset.service;
+        if (barcelonaBrows) {
+          a.href = target.href;
+          return;
+        }
         if (smpPage) {
           a.dataset.smpType = target.dataset.smpType;
           a.dataset.smpLocation = target.dataset.smpLocation;
@@ -711,9 +726,9 @@
       // En Barcelona pecas y lunares comparten sección, pero no párrafo. Esperar al
       // primer encuadre del destino para no anularlo durante el salto inicial.
       if (!window.IntersectionObserver) return;
-      // Varias tarifas SMP comparten una sección larga: no arrastrar la del primer enlace
+      // Varias tarifas comparten una sección larga: no arrastrar la del primer enlace
       // hasta el final de la carta. En las introducciones sí se sigue la sección completa.
-      var block = smpPage && anchor === target ? anchor : anchor.closest(barcelonaFreckles ? "p" : "section") || anchor;
+      var block = (barcelonaBrows || (smpPage && anchor === target)) ? anchor : anchor.closest(barcelonaFreckles ? "p" : "section") || anchor;
       var reached = false;
       contactObserver = new window.IntersectionObserver(function (entries, observer) {
         if (observer !== contactObserver) return;

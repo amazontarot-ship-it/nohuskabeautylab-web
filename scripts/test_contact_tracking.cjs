@@ -462,6 +462,55 @@ function contactFixture(Element,loc) {
 const granFreckles="https://nohuska.com/tratamientos/micropigmentacion-pecas-granollers.html";
 const paramsOf=a=>new URL(a.href).searchParams.get("text");
 const contactSnapshot=links=>links.map(a=>[a.href,{...a.dataset}]);
+// La tarifa real, no el hash ni el importe compartido, identifica la técnica que se reserva.
+const barcelonaPmuUrl=treatmentUrl("micropigmentacion-cejas-barcelona");
+for (const url of [pmuUrl,barcelonaPmuUrl]) {
+  const page=createPage({url,fixture:contactFixture,consent:"granted"});
+  const direct=page.fixture.wa.filter(a=>/^directo-(microblading|nanoblading)$/.test(a.dataset.ctaPosition));
+  assert.ok(direct.length,url);
+  for (const a of direct) {
+    const count=page.events().length;
+    a.click();
+    assert.deepEqual(Array.from(page.events().slice(count),e=>[e[1],e[2].brow_type]),
+      [["click_whatsapp",a.dataset.service],["booking_start",a.dataset.service]]);
+  }
+}
+for (const technique of ["nanoblading","microblading"]) {
+  const opts={fixture:contactFixture,inline:true,referrer:"https://chatgpt.com/",observer:TestObserver};
+  const page=createPage({...opts,url:barcelonaPmuUrl});
+  const {wa,tel,sticky}=page.fixture;
+  const bookings=sticky.filter(a=>a.dataset.contactIntent==="appointment");
+  const other=[...wa,...tel].filter(a=>!bookings.includes(a));
+  assert.equal(bookings.length,2);
+  const baseline=contactSnapshot(bookings), fixed=contactSnapshot(other);
+  page.choose("denied");
+  page.hash(technique);
+  const route=observer, rate=page.document.getElementById(technique);
+  assert.ok(route.elements.has(rate));
+  const initial=createPage({...opts,url:barcelonaPmuUrl+"#"+technique});
+  assert.deepEqual(contactSnapshot(sticky),contactSnapshot(initial.fixture.sticky));
+  assert.deepEqual(contactSnapshot(other),fixed);
+  for (const a of bookings) {
+    assert.equal(a.href,rate.href);
+    assert.match(paramsOf(a),new RegExp(technique+" manual \\(277 €\\) en Barcelona ciudad","i"));
+    assert.ok(paramsOf(a).endsWith("WEB-"+technique.toUpperCase()+"-BARCELONA-CHATGPT"));
+    a.click();
+  }
+  assert.equal(page.events().length,0);
+  page.reopen(); page.choose("granted");
+  bookings[0].click();
+  assert.deepEqual(Array.from(page.events(),e=>[e[1],e[2].brow_type,e[2].location]),
+    [["click_whatsapp",technique,"barcelona"],["booking_start",technique,"barcelona"]]);
+  route.show(1);
+  route.callback([{target:rate,isIntersecting:false}],route);
+  assert.deepEqual(contactSnapshot(bookings),baseline);
+  for (const id of ["bcn-powder-brows","precios-cejas-barcelona",""]) {
+    page.hash(technique);
+    page.hash(id);
+    assert.deepEqual(contactSnapshot(bookings),baseline);
+    assert.deepEqual(contactSnapshot(other),fixed);
+  }
+}
 const zonesFreckles=[["pecas-nariz","pecas_nariz",/nariz/i],["pecas-mejillas","pecas_mejillas",/nariz y mejillas/i],
   ["pecas-full-face","pecas_full_face",/Full Face/i]];
 for (const url of [frecklesUrl,faceMenu,granFreckles]) {

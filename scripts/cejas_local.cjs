@@ -1,11 +1,13 @@
 'use strict';
-// Última etapa editorial: las páginas líderes conservan título, H1 y canónica.
+// Última etapa editorial. Conserva el H1 y la canónica de cada ficha.
 // Las tarifas y los enlaces salen de las propias fichas, no de un directorio.
 const home='index.html', gr='tratamientos/micropigmentacion-cejas-granollers.html';
 const bcn='tratamientos/micropigmentacion-cejas-barcelona.html', region='tratamientos/cejas-valles-oriental.html';
 const hub='tratamientos/micropigmentacion-barcelona.html';
 const pages=new Set([home, gr, bcn, region, hub]);
 const base='https://nohuska.com/', date='2026-12-20';
+const bcnTitle='Nanoblading en Barcelona | Microblading · Nohuska';
+const nanoLink=(text='nanoblading')=>'<a href="/'+bcn+'#nanoblading" style="color:inherit;text-decoration:inherit">'+text+'</a>';
 const link=(anchor,text)=>'<a href="/'+gr+'#'+anchor+'" style="color:inherit;text-decoration:inherit">'+text+'</a>';
 const regionBefore='¿Buscas dónde hacerte las cejas en el Vallès Oriental? Compara diseño, laminado y nanoblading. Consulta tu caso antes de venir al estudio de Granollers.';
 const regionAfter='Microblading y nanoblading en el Vallès Oriental: 277 € por técnica. Compara diseño, laminado y pelo a pelo. Valoración gratuita en Granollers.';
@@ -15,6 +17,8 @@ const descriptions=new Map([
 ]);
 function metadata(file,h){
   if(file===region)return h.replaceAll(regionBefore,regionAfter);
+  if(file===gr||file===bcn)h=h.replace(/nohuska-conversiones\.js\?v=20261215-(directo|sedes)/,'nohuska-conversiones.js?v=20261220-cejas');
+  if(file===bcn)h=h.replaceAll('Microblading y nanoblading en Barcelona | Nohuska',bcnTitle);
   if(!descriptions.has(file))return h;
   return h.replace(/<meta [^>]*(?:name="(?:twitter:)?description"|property="og:description")[^>]*>/g,
     tag=>tag.replace(/content="[^"]*"/,'content="'+descriptions.get(file)+'"'));
@@ -45,10 +49,16 @@ function content(file,h){
     h=h.replace(before,()=>after);
   };
   if(file===home){
-    edit('Un propósito: que te mires y te reconozcas, en tu mejor versión.',
-      'Del '+link('microblading','microblading')+' al cuidado facial, para que te mires y te reconozcas.');
+    const previous='Del '+link('microblading','microblading')+' al cuidado facial, para que te mires y te reconozcas.';
+    edit(h.includes(previous)?previous:'Un propósito: que te mires y te reconozcas, en tu mejor versión.',
+      link('microblading','Microblading en Granollers')+' y '+nanoLink('nanoblading en Barcelona')+': 277 € por técnica.');
   }
   if(file===gr){
+    edit('¿Prefieres Barcelona ciudad? Pide cita para <a href="/'+bcn+'#microblading">microblading</a> o compara',
+      '¿Prefieres Barcelona ciudad? Elige <a href="/'+bcn+'#microblading">microblading</a> o <a href="/'+bcn+'#nanoblading">nanoblading</a> y compara');
+    edit('Tú decides qué parte quieres definir y qué prefieres dejar intacto.',
+      'Tú decides qué parte quieres definir y qué prefieres dejar intacto. '+
+      book(h,'microblading','granollers','caso-microblading','Reservar microblading en Granollers por WhatsApp · 277 €')+'.');
     edit('Valentina te muestra el diseño antes de empezar. Incluye la elección del tono, los trazos manuales pelo a pelo y las pautas de cuidado por escrito.',
       'La valoración es gratuita. Antes de empezar, Valentina dibuja la forma para que puedas verla y ajustar el grosor. El precio incluye visagismo, elección del tono, trazos manuales pelo a pelo y cuidados por escrito.');
     edit('Si te falta la cola de la ceja o quieres dejar de dibujarla a diario, Valentina estudia el pelo que conservas y su dirección. El microblading define la forma. El nanoblading de Nohuska recrea trazos ultrafinos a mano, sin dermógrafo. La primera sesión de nanoblading dura unas 2 horas.',
@@ -59,6 +69,8 @@ function content(file,h){
       book(h,'microblading','granollers','faq-microblading','pedir cita de microblading por WhatsApp')+'.');
   }
   if(file===hub){
+    edit('En el estudio de Barcelona ciudad, Valentina realiza <a href="/tratamientos/freckles-barcelona.html">',
+      'En el estudio de Barcelona ciudad, Valentina realiza '+nanoLink()+' de cejas (277 € la primera sesión, unas 2 horas), <a href="/tratamientos/freckles-barcelona.html">');
     edit('Nanoblading: 277 €, sin repaso.', '<a href="/'+bcn+'#nanoblading" style="color:inherit;text-decoration:inherit">Nanoblading</a>: 277 €, sin repaso.');
   }
   if(file===region){
@@ -72,13 +84,22 @@ function content(file,h){
       'Ambos incluyen visagismo y depilación. <span lang="ca">Si et falten pèls, pots demanar una valoració de microblading o nanoblading a Granollers abans de desplaçar-te.</span></p></details>');
   }
   if(file===bcn){
-    edit('Sí. En el <a href="/tratamientos/micropigmentacion-barcelona.html">estudio de Barcelona ciudad</a> puedes realizar la valoración, el diseño y la sesión con cita previa. Te facilitamos la dirección por privado.',
-      'Sí. En el <a href="/tratamientos/micropigmentacion-barcelona.html">estudio de Barcelona ciudad</a> atendemos exclusivamente con cita previa. Consulta la disponibilidad por WhatsApp para tu técnica. Te indicamos cómo llegar por privado.');
+    edit('Nanoblading%20manual%20en%20Barcelona%20ciudad.', 'Nanoblading%20manual%20%28277%20%E2%82%AC%29%20en%20Barcelona%20ciudad.');
+    edit('<h2>Microblading en Barcelona: cejas pelo a pelo</h2>','<h2>Nanoblading en Barcelona: cejas pelo a pelo</h2>');
+    edit('¿Te dibujas la cola de la ceja cada mañana? En <strong>Nohuska Beauty Lab</strong>, Valentina estudia la dirección de tu pelo y te enseña el diseño en el espejo.',
+      '¿Dónde se nota más el hueco: en la cola o al inicio de la ceja? En <strong>Nohuska Beauty Lab</strong>, Valentina te muestra el diseño en el espejo. Para un efecto hiperrealista, dibuja los trazos del nanoblading a mano, siguiendo la inclinación de tu pelo.');
+    edit('pedir cita para microblading en Barcelona por WhatsApp</a>. Si ya llevas pigmento,',
+      'pedir cita para microblading en Barcelona por WhatsApp</a> o '+
+      book(h,'nanoblading','barcelona','cita-nanoblading','reservar nanoblading en Barcelona por WhatsApp · 277 €')+'. Si ya llevas pigmento,');
+    const studio='Sí. En el <a href="/'+hub+'">estudio de Barcelona ciudad</a> ';
+    const appointmentOnly='atendemos exclusivamente con cita previa. Consulta la disponibilidad por WhatsApp';
+    const previous=studio+appointmentOnly+' para tu técnica. Te indicamos cómo llegar por privado.';
+    edit(h.includes(previous)?previous:studio+'puedes realizar la valoración, el diseño y la sesión con cita previa. Te facilitamos la dirección por privado.',
+      studio+appointmentOnly+'. Si eliges Barcelona, tanto la valoración como el nanoblading y el repaso se realizan aquí. Te indicamos cómo llegar por privado.');
     edit('Ambas son técnicas manuales de trazos. Elegimos según piel, pelo y trabajos anteriores; el nombre no garantiza por sí solo un resultado más fino o duradero.',
       'El microblading permite perfilar una cola poco definida con trazos manuales. En Nanoblading Firma, Valentina sigue la inclinación y el espacio entre los pelos para dibujar trazos ultrafinos a mano. Si ya llevas un sombreado, primero revisamos el pigmento: puede que los trazos no se distingan. La elección depende de tu piel y del diseño.');
     edit('Sí, y es gratuita. Envía fotos por WhatsApp para una primera orientación; la técnica se confirma en persona.',
       'Sí. Puedes pedir una valoración gratuita con o sin fotos y consultar fechas en Barcelona. La técnica se confirma en persona. <span lang="ca">Vols fer-te les celles pèl a pèl a Barcelona? Consulta la disponibilitat per WhatsApp i explica’ns quina zona vols definir.</span>');
-    edit('Nanoblading%20manual%20en%20Barcelona%20ciudad.', 'Nanoblading%20manual%20%28277%20%E2%82%AC%29%20en%20Barcelona%20ciudad.');
     edit('Si prefieres nanoblading manual, la sesión inicial cuesta 277 € y dura unas 2 horas.',
       book(h,'nanoblading','barcelona','nanoblading','Reservar nanoblading manual por WhatsApp · 277 €')+' · unas 2 horas.');
     edit('La sesión inicial de nanoblading dura aproximadamente 2 horas. Este tiempo corresponde a la cita de tratamiento, no a la duración del resultado ni al repaso, que no está incluido en los 277 €.',
@@ -92,6 +113,7 @@ function format(file,original){
   const h=metadata(file,original).replace(/<main\b[^]*?<\/main>/,m=>content(file,m));
   const questions=[...h.matchAll(/<details><summary>([^<]*)<\/summary><p>([^]*?)<\/p><\/details>/g)];
   const relations=file===hub?[base+bcn+'#nanoblading']:[base+gr+'#microblading'];
+  if(file===home||file===gr)relations.push(base+bcn+'#nanoblading');
   if(file===region)relations.push(base+gr+'#nanoblading');
   return h.replace(/(<script type="application\/ld\+json">)([^]*?)(<\/script>)/g,(block,open,raw,close)=>{
     const data=JSON.parse(raw);
@@ -100,27 +122,40 @@ function format(file,original){
         node.dateModified=date;
         if(descriptions.has(file))node.description=descriptions.get(file);
         if(file===bcn){
+          node.name=bcnTitle;
+          node.author={'@id':base+'#valentina'};
+          node.contentLocation={'@id':base+hub+'#estudio-barcelona'};
           const request=nanoRequest(h);
           const actions=node.potentialAction.filter(a=>a['@id']!==request['@id']);
           actions.splice(1,0,request);
           node.potentialAction=actions;
         }
-        if(file===home||file===region||file===hub){
+        if(file===home||file===region||file===hub||file===gr){
           const mentions=node.mentions||[];
           for(const url of relations)if(!mentions.some(x=>x['@id']===url))mentions.push({'@id':url});
           node.mentions=mentions;
           node.relatedLink=[...new Set([...(node.relatedLink||[]), ...relations])];
         }
       }
-      if(node['@type']==='FAQPage'&&file!==hub){
+      if(node['@type']==='FAQPage'){
         if(node.mainEntity.length!==questions.length)throw Error('FAQ '+file);
         questions.forEach(([,q,a],i)=>{
           const item=node.mainEntity[i];
           if(item.name!==q)throw Error('Pregunta no alineada: '+q);
-          item.acceptedAnswer.text=a.replace(/<[^>]+>/g,'');
+          item.acceptedAnswer.text=a.replaceAll('</p><p>',' ').replace(/<[^>]+>/g,'');
         });
       }
       if(node['@type']!=='Service')continue;
+      if(file===gr&&node['@id']===base+gr+'#microblading'){
+        node.description='Microblading en Granollers con Valentina: 277 € la primera sesión, con diseño y trazos manuales pelo a pelo. Valoración gratuita. Repaso aparte a las 6-8 semanas: 50 €.';
+        node.offers.description=node.description;
+        node.offers.potentialAction=node.potentialAction;
+      }
+      if(file===bcn&&node['@id']===base+bcn+'#service'){
+        const offer=node.offers.find(x=>x.itemOffered['@id']===base+bcn+'#nanoblading');
+        offer.description='Nanoblading manual en Barcelona ciudad: 277 € la primera sesión, unas 2 horas. Repaso aparte a las 6–8 semanas: 50 €.';
+        offer.potentialAction={'@id':base+bcn+'#solicitud-nanoblading'};
+      }
       if(file===bcn&&node['@id']===base+bcn+'#nanoblading'){
         node.description='Nanoblading Firma en Barcelona ciudad con Valentina. Trazos manuales ultrafinos. Primera sesión: 277 €, unas 2 horas. Repaso aparte a las 6–8 semanas: 50 €. Valoración gratuita.';
         node.potentialAction=nanoRequest(h);
