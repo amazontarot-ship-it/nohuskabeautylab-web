@@ -707,7 +707,6 @@ assert.equal(paramsOf(preservedCity.wa),customRef);
 
 const extensionsUrl = "https://nohuska.com/tratamientos/extensiones-pestanas-granollers.html";
 const extensionOptions = [
-  ["click-lash", {}, "click_lash", "click_lash"],
   ["extensiones-pelo-a-pelo", {}, "pelo_a_pelo", "extensiones_pelo_a_pelo"],
   ["extensiones-volumen", {}, "volumen", "extensiones_volumen"],
   ["extensiones-pestanas", {id:"opcion-relleno"}, "relleno", "relleno_extensiones"],
@@ -735,7 +734,7 @@ for (const [service, option, modality, type] of extensionOptions) {
     ["click_whatsapp",service,undefined,"valoracion_extensiones"]
   ]);
 }
-for (const type of [...extensionOptions.map(row=>row[3]), "valoracion_extensiones"]) {
+for (const type of [...extensionOptions.map(row=>row[3]), "extensiones_primera_puesta","extensiones_natural","extensiones_fox_eye","extensiones_cat_eye","extensiones_anime","extensiones_medusa", "valoracion_extensiones"]) {
   const page = createPage({inline:true,url:extensionsUrl});
   const intent = type === "valoracion_extensiones" ? "valuation" : "appointment";
   Object.assign(page.wa.dataset, {fixedConsultation:"",extensionType:type,contactIntent:intent});
@@ -755,7 +754,7 @@ assert.deepEqual(Array.from(extDefault.events(),e=>e[2].extension_type),
   [undefined,undefined,undefined,"valoracion_extensiones",undefined]);
 assert.doesNotMatch(JSON.stringify(extDefault.window.dataLayer),/unknown-private-value/);
 for (const [rateId, type] of [
-  ["click-lash","click_lash"], ["relleno","relleno_extensiones"], ["primera-puesta",undefined],
+  ["relleno","relleno_extensiones"], ["primera-puesta","extensiones_primera_puesta"],
   ["lifting-con-tinte",undefined], ["lifting-sin-tinte",undefined], ["tinte-pestanas",undefined], ["korean-gaze",undefined]
 ]) {
   const page = createPage({inline:true,url:"https://nohuska.com/tratamientos/pestanas-granollers.html"});
@@ -772,9 +771,9 @@ Object.assign(mixedGuide.wa.dataset,{contactIntent:"valuation",service:"extensio
 mixedGuide.wa.click(); mixedGuide.phone.click();
 assert.ok(mixedGuide.events().every(e=>!("extension_type" in e[2])));
 const extQa = createPage({consent:"granted",url:extensionsUrl+"?utm_source=internal-test&utm_medium=qa&utm_campaign=whatsapp-qa-20261022"});
-Object.assign(extQa.wa.dataset,{fixedConsultation:"",extensionType:"click_lash",contactIntent:"appointment"});
+Object.assign(extQa.wa.dataset,{fixedConsultation:"",extensionType:"extensiones_natural",contactIntent:"appointment"});
 extQa.wa.click();
-assert.ok(extQa.events().every(e=>e[2].test_event && e[2].debug_mode && e[2].extension_type==="click_lash"));
+assert.ok(extQa.events().every(e=>e[2].test_event && e[2].debug_mode && e[2].extension_type==="extensiones_natural"));
 for (const [id, modality] of [["opcion-lifting-con-tinte","con_tinte_vegano"],["opcion-lifting-sin-tinte","sin_tinte"]]) {
   const page = createPage({browSelector:true,inline:true});
   const select = page.document.getElementById("consultation-choice");

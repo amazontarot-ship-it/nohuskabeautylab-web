@@ -281,7 +281,7 @@ function format(file,h){
       .replace('alt="Valentina, formadora de Nohuska Academy, con guantes negros y traje marrón"',
                'width="1086" height="1448" alt="Valentina, formadora de Nohuska Academy, muestra el perfil de Instagram de Nohuska en su móvil"');
  }
- if(!h.includes('application/ld+json'))return h;
+ if(!h.includes('application/ld+json'))return require('./extensiones_local.cjs').format(file,h);
  if(/\/(henna-lips|ritual-nohuska-masaje)-/.test(file)){
    const legacy=require('./local17.cjs').format(file,direct.format(file,h));
    return require('./refuerzo_local.cjs').format(file,legacy);
@@ -391,7 +391,7 @@ function format(file,h){
  const expanded=require('./expansion_profile.cjs').format(file,direct.format(file,market.format(file,scalpProfile.format(file,h))));
  const local=require('./local17.cjs').format(file,require('./cierre_seo.cjs').format(file,expanded));
  const manual=require('./microblading.cjs').format(file,require('./reserva_estudio.cjs').format(file,local));
- return require('./lifting_local.cjs').format(file,require('./refuerzo_local.cjs').format(file,manual));
+ return require('./extensiones_local.cjs').format(file,require('./lifting_local.cjs').format(file,require('./refuerzo_local.cjs').format(file,manual)));
 }
 function sitemap(xml){
  const dated=xml.replace(/<url><loc>https:\/\/nohuska\.com\/([^<]*)<\/loc>(?:<lastmod>[^<]+<\/lastmod>)?<\/url>/g,(m,path)=>{
@@ -404,6 +404,6 @@ function sitemap(xml){
  });
  const expanded=require('./expansion_profile.cjs').sitemap(direct.sitemap(market.sitemap(scalpProfile.sitemap(freckleProfile.sitemap(pmuProfile.sitemap(browProfile.imageSitemap(dated)))))));
  const local=require('./local17.cjs').sitemap(require('./partner_profile.cjs').sitemap(expanded));
- return require('./lifting_local.cjs').sitemap(require('./refuerzo_local.cjs').sitemap(require('./microblading.cjs').sitemap(require('./reserva_estudio.cjs').sitemap(local))));
+ return require('./extensiones_local.cjs').sitemap(require('./lifting_local.cjs').sitemap(require('./refuerzo_local.cjs').sitemap(require('./microblading.cjs').sitemap(require('./reserva_estudio.cjs').sitemap(local)))));
 }
 module.exports={format,sitemap,updateCount,info,reviews,source};

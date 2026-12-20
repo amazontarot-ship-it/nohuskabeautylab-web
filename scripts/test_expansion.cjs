@@ -51,13 +51,26 @@ for(const f of files){
  expected=require('./local17.cjs').metadata(f,expected);
  expected=require('./refuerzo_local.cjs').metadata(f,expected);
  expected=require('./lifting_local.cjs').metadata(f,expected);
+ const extensions=require('./extensiones_local.cjs');
+ expected=extensions.metadata(f,expected)
+   .replaceAll('pelo%20a%20pelo%2C%20volumen%20o%20Click%20Lash','pelo%20a%20pelo%20o%20volumen%20%2855%20%E2%82%AC%29')
+   .replaceAll('pelo%20a%20pelo%2C%20volumen%20y%20Click%20Lash','pelo%20a%20pelo%20y%20volumen')
+   .replaceAll('coreano%2C%20Click%20Lash%20y','coreano%20y')
+   .replace(/<option value="click-lash"[^>]*>[^<]+<\/option>/,'')
+   .replace('alt="Extensiones de pestañas realizadas en Nohuska"','alt="Resultado de extensiones de pestañas de volumen realizadas en Nohuska"');
  if(f==='tratamientos/micropigmentacion-cejas-granollers.html'){
    expected=expected.replace('<h1>Micropigmentación de cejas en Granollers y Vallès Oriental: compara las técnicas</h1>',
      '<h1>Microblading de cejas en Granollers</h1>');
  }
  assert.deepEqual(now.match(protectedTags),expected.match(protectedTags),f);
  const established=contacts(now).filter(t=>!attr(t,'id')?.startsWith('bcn-')&&!/^(directo-|reserva-local-)/.test(attr(t,'data-cta-position')));
- assert.deepEqual(established,contacts(old).map(tag=>withPrice(f,tag)),f);
+ const historical=contacts(old).map(tag=>withPrice(f,tag));
+ if (extensions.pages.has(f)) {
+   const priorBatch=require('node:child_process').execFileSync('git',['show','86b1380f6ae681bc948e11e87ee8a5a9005ef768:'+f],{cwd:root,encoding:'utf8'}).replace(/\r/g,'');
+   const priorContacts=contacts(priorBatch).filter(t=>!attr(t,'id')?.startsWith('bcn-')&&!/^(directo-|reserva-local-)/.test(attr(t,'data-cta-position')));
+   assert.deepEqual(priorContacts,historical,f);
+   assert.equal(now,extensions.format(f,priorBatch),f+': sólo cambios de extensiones aprobados');
+ } else assert.deepEqual(established,historical,f);
  for(const tag of contacts(old)){
    if(f!=='opina.html'&&attr(tag,'href').startsWith('https:'))original++;
    if(attr(tag,'data-rate-id'))rates.set(attr(tag,'data-rate-id'),tag);
@@ -79,7 +92,9 @@ for(const f of files){
 }
 assert.equal(original,654);
 assert.equal(quoted.size,0,'Falta un mensaje de reserva con importe');
-assert.equal(rates.size,88);
+assert.equal(rates.size,88); // Histórico del 15 de diciembre.
+assert(rates.delete('click-lash'));
+assert.equal(rates.size,87);
 assert.equal(additions.size,18);
 for(const [code,tag] of additions){
  const original=rates.get(code);
@@ -88,4 +103,4 @@ for(const [code,tag] of additions){
  const text=t=>new URL(attr(t,'href')).searchParams.get('text');
  assert.equal(text(tag),text(original).replace('Granollers','Barcelona ciudad').replace('-GRANOLLERS-','-BARCELONA-'),code);
 }
-console.log('PASS: 654 contactos históricos (3 con importe añadido), 88 tarifas, 18 enlaces BCN · HTML, acción, ficha e intención.');
+console.log('PASS: 654 contactos históricos (3 con importe añadido), 87 tarifas activas, 18 enlaces BCN · HTML, acción, ficha e intención.');

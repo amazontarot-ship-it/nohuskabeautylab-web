@@ -26,7 +26,7 @@ const barcelonaRates=new Map([
  ]],
  ['tratamientos/pestanas-barcelona.html',[
    ['lifting-sin-tinte','Lifting coreano sin tinte',45],['lifting-con-tinte','Lifting coreano con tinte vegano',55],
-   ['click-lash','Click Lash',35],['pelo-a-pelo','Extensiones pelo a pelo',55],['volumen','Extensiones de volumen',55],
+   ['pelo-a-pelo','Extensiones pelo a pelo',55],['volumen','Extensiones de volumen',55],
    ['tinte-pestanas','Tinte de pestañas',10],['korean-gaze','Korean Gaze™',85]
  ]]
 ]);
@@ -202,9 +202,9 @@ for(const file of files){
    const placements=graph=>graph.find(n=>n['@type']==='WebPage').mentions.find(x=>x['@id']===url+'#catalogo-colocacion');
    const choices=placements(nodes);
    assert.equal(choices.url,url+'#reservar');
-   assert.equal(choices.itemListElement.length,3);
+   assert.equal(choices.itemListElement.length,2);
    assert.deepEqual(choices.itemListElement.map(o=>o['@id']),placements(source).itemListElement.map(o=>o['@id']));
-   const rates=[['click-lash','Click Lash','35.00'],['pelo-a-pelo','Extensiones pelo a pelo','55.00'],['volumen','Extensiones de volumen','55.00']];
+   const rates=[['pelo-a-pelo','Extensiones pelo a pelo','55.00'],['volumen','Extensiones de volumen','55.00']];
    for(const [i,[id,name,amount]] of rates.entries()){
      const option=choices.itemListElement[i];
      assert.deepEqual(option,source.find(n=>n['@id']===url+'#'+id).offers);
@@ -212,7 +212,7 @@ for(const file of files){
      expected.push([name,amount,undefined,'EUR']);
    }
    const rows=[...html.matchAll(/<span class="name">([^]*?)<\/span>/g)].map(m=>m[1]).join(' ');
-   for(const id of ['click-lash','pelo-a-pelo','volumen','relleno']){
+   for(const id of ['pelo-a-pelo','volumen','relleno']){
      assert(rows.includes('href="/'+detail+'#'+id+'"'),id);
      assert(read('tratamientos/guia-tratamientos-nohuska.html').includes('href="/'+detail+'#'+id+'"'));
    }
@@ -227,7 +227,7 @@ for(const file of files){
    assert.equal(removal.offers.seller['@id'],'https://nohuska.com/#business');
    assert.equal(removal.offers.url,url+'#retirada');
    assert.deepEqual(expected.map(row=>row[1]),['55.00','35.00','35.00']);
-   const checks=[['pelo-a-pelo','Extensiones pelo a pelo',55],['click-lash','Click Lash',35],['volumen','Extensiones de volumen',55],
+   const checks=[['pelo-a-pelo','Extensiones pelo a pelo',55],['volumen','Extensiones de volumen',55],
     ['relleno','Relleno de extensiones',35],['retirada','Retirada de extensiones',15],['valoracion-gratuita','Valoración gratuita',0]];
    const image=nodes.find(x=>x['@type']==='WebPage').primaryImageOfPage;
    assert.deepEqual(image.creator,{'@id':'https://nohuska.com/#business','@type':'Organization',name:'Nohuska Beauty Lab'});
@@ -258,7 +258,7 @@ for(const file of files){
    }
    for(const id of ['reservar','precios','resultados'])assert(html.includes('id="'+id+'"'));
    assert.equal(nodes.find(n=>n['@type']==='FAQPage').mainEntity.length,12);
-   assert(html.includes('<title>Extensiones de pestañas en Granollers desde 35 € | Nohuska</title>'));
+   assert(html.includes('<title>Extensiones de pestañas en Granollers · 55 € | Nohuska</title>'));
  }
  if(file==='tratamientos/limpieza-facial-coreana-granollers.html'){
    const k=expected.find(row=>row[0]===undefined&&row[1]==='50.00');

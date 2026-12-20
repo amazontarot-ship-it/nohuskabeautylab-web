@@ -41,17 +41,18 @@ const published=snapshot('c65223a434a73345f4b947bd1d11d5a5e79c6728',files.concat
 const bookings=snapshot('5387f12d04df25d03b00e15dbef655c93330a053',files.concat(facial.file,'llms.txt'));
 const manual=snapshot('3ada89821e7c2f34b7069e4b70406d224b50a2e5',files.concat(facial.file));
 const updated=require('./refuerzo_local.cjs');
+const extensions=require('./extensiones_local.cjs');
 const lift=require('./lifting_local.cjs');
 const liftBefore=snapshot('804bbfd026c62d22028fac9f35a9e69d6edebe8b',[...lift.pages]);
 for(const [file,before] of liftBefore){
   const bodyWithoutAnswers=h=>h.slice(h.indexOf('<body')).replace(/(<details><summary>[^<]+<\/summary><p>)[^]*?(<\/p><\/details>)/g,'$1$2');
-  assert.equal(bodyWithoutAnswers(read(file)),bodyWithoutAnswers(before),'Misma interfaz: '+file);
+  assert.equal(bodyWithoutAnswers(read(file)),bodyWithoutAnswers(extensions.format(file,before)),'Misma interfaz: '+file);
   const contacts=h=>h.match(/<a [^>]+href="(?:tel:|https:\/\/wa.me\/)[^>]+>[^]*?<\/a>/g);
-  assert.deepEqual(contacts(read(file)),contacts(before),'Mismas reservas: '+file);
+  assert.deepEqual(contacts(read(file)),contacts(extensions.format(file,before)),'Mismas reservas: '+file);
 }
 assert.equal(bookings.get(facial.file),facial.renderBase());
 for(const [file,previous] of manual){
-  const apply=file==='sitemap.xml'?xml=>lift.sitemap(updated.sitemap(xml)):html=>lift.format(file,updated.format(file,html));
+  const apply=file==='sitemap.xml'?xml=>extensions.sitemap(lift.sitemap(updated.sitemap(xml))):html=>extensions.format(file,lift.format(file,updated.format(file,html)));
   assert.equal(read(file),apply(previous),'Integración de las rutas locales '+file);
   assert.equal(read(file),apply(read(file)),'Idempotencia de las rutas locales '+file);
 }
@@ -133,7 +134,7 @@ for (const city of ['granollers','barcelona']) {
   assert(faq.mainEntity.some(q=>/microblading/.test(q.name)&&/50 €/.test(q.acceptedAnswer.text)));
 }
 assert.equal(bookings.get('llms.txt'),reserva.llms(published.get('llms.txt'),f=>bookings.get(f)));
-assert.equal(read('llms.txt'),lift.llms(updated.microbladingRate('llms.txt',bookings.get('llms.txt'))),'Tarifa de microblading y reservas de lifting en llms.txt');
+assert.equal(read('llms.txt'),extensions.llms(lift.llms(updated.microbladingRate('llms.txt',bookings.get('llms.txt')))),'Tarifa de microblading y reservas de lifting en llms.txt');
 assert.equal(read('llms.txt'),reserva.llms(read('llms.txt')),'Idempotencia llms.txt');
 const routes = doc=>doc.split('## Consultas por tratamiento y estudio')[1].split('## ')[0];
 const links = section=>[...section.matchAll(/\]\((https:\/\/nohuska\.com\/[^)]+)\)/g)].map(m=>m[1]);
@@ -170,7 +171,7 @@ assert(destinations.includes(site+facial.file+'#reservar'));
 assert(section.includes(']('+facialService.potentialAction.target+')'));
 const lashes=graph('tratamientos/extensiones-pestanas-granollers.html');
 for(const [id,price,label] of [['pelo-a-pelo',55,'Primera puesta'],['volumen',55,'Primera puesta'],
-  ['click-lash',35,'Colocación rápida'],['relleno',35,'Mantenimiento'],['retirada',15,'Retirada']]){
+  ['relleno',35,'Mantenimiento'],['retirada',15,'Retirada']]){
   const offer=lashes.find(n=>n['@type']==='Service'&&n.url.endsWith('#'+id)).offers;
   assert.equal(offer.price,price+'.00');
   assert.equal(offer.category,label);

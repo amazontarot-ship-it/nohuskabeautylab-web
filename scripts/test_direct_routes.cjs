@@ -6,9 +6,9 @@ const root=path.resolve(__dirname,'..'),read=file=>fs.readFileSync(path.join(roo
 const files=['','tratamientos','guias','pecas'].flatMap(dir=>fs.readdirSync(path.join(root,dir))
   .filter(name=>name.endsWith('.html')).map(name=>path.posix.join(dir,name)));
 const attr=(tag,name)=>tag.match(new RegExp('\\s'+name+'="([^"]*)"'))?.[1];
-const llms=read('llms.txt'),base='https://nohuska.com/';
+const llms=read('llms.txt').replace(/\r/g,''),base='https://nohuska.com/';
 const cards=new Map([
-  ['cejas',13],['pestanas',7],['micropigmentacion-labios',11],['micropigmentacion',8],
+  ['cejas',13],['pestanas',6],['micropigmentacion-labios',11],['micropigmentacion',8],
   ['micropigmentacion-capilar',11],['limpieza-facial-coreana',12],['nohuska-men',17],['smile',9]
 ].map(([key,n])=>[key==='smile'?'smile.html':'tratamientos/'+key+'-granollers.html',n]));
 const towns=['barcelona','granollers'];
@@ -111,11 +111,11 @@ for(const file of files){
   if(count)withRoutes++;
   total+=count;
 }
-assert.equal(allRates.size,88);
+assert.equal(allRates.size,87);
 assert.equal(professional,4);
-assert.equal(direct,9);
+assert.equal(direct,10);
 assert.equal(facialLinks,9);
-assert.equal(total-feedback-professional-direct-facialLinks,672);
+assert.equal(total-feedback-professional-direct-facialLinks,673);
 assert.equal(cityLinks,16);
 assert.equal(feedback,1);
 assert(withRoutes>=54,'Han desaparecido enlaces de contacto de una página');

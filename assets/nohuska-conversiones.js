@@ -413,7 +413,12 @@
   }
   var extensionPage = path === "/tratamientos/extensiones-pestanas-granollers.html";
   var extensionCodes = {
-    click_lash: "click_lash",
+    primera_puesta: "extensiones_primera_puesta",
+    natural: "extensiones_natural",
+    fox_eye: "extensiones_fox_eye",
+    cat_eye: "extensiones_cat_eye",
+    anime: "extensiones_anime",
+    medusa: "extensiones_medusa",
     pelo_a_pelo: "extensiones_pelo_a_pelo",
     volumen: "extensiones_volumen",
     relleno: "relleno_extensiones",
@@ -433,7 +438,7 @@
       }
     } else if (link && path === "/tratamientos/pestanas-granollers.html") {
       // La primera puesta de 55 € agrupa pelo a pelo y volumen.
-      if (link.dataset.rateId === "click-lash") code = extensionCodes.click_lash;
+      if (link.dataset.rateId === "primera-puesta") code = extensionCodes.primera_puesta;
       if (link.dataset.rateId === "relleno") code = extensionCodes.relleno;
     }
     if (code && Object.values(extensionCodes).includes(code)) data.extension_type = code;
@@ -499,7 +504,6 @@
     }
     if (serviceChoice.value === "limpieza-facial" && path === "/tratamientos/nohuska-men-granollers.html") return "kbeauty_men";
     if (path === "/tratamientos/extensiones-pestanas-granollers.html") {
-      if (serviceChoice.value === "click-lash") return "click_lash";
       if (serviceChoice.value === "extensiones-pelo-a-pelo") return "pelo_a_pelo";
       if (serviceChoice.value === "extensiones-volumen") return "volumen";
       if (serviceChoice.value === "extensiones-pestanas") {

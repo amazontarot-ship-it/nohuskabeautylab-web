@@ -8,7 +8,7 @@ const expected={
   ['Mantenimiento de cejas con depilación','10 €'],['Diseño de cejas personalizado con depilación','15 €'],['Tinte híbrido de cejas con visagismo','35 €'],['Laminado de cejas sin tinte','45 €'],['Natural Brow™ Firma','55 €'],
   ['Microblading','277 €'],['Nanoblading Firma','277 €'],['Powder Brows','287 €'],['Técnica mixta','327 €'],['Corrección de trabajos antiguos','Desde 350 €'],['Repaso a las 6-8 semanas','50 €'],['Retoque anual','177 €'],['Valoración personalizada','Gratis']],
  'pestanas-granollers':[
-  ['Tinte de pestañas','10 €'],['Lifting coreano sin tinte','45 €'],['Lifting coreano con tinte vegano','55 €'],['Korean Gaze™ Firma','85 €'],['Click Lash','35 €'],['Primera puesta pelo a pelo o volumen','55 €'],['Relleno','35 €']],
+  ['Tinte de pestañas','10 €'],['Lifting coreano sin tinte','45 €'],['Lifting coreano con tinte vegano','55 €'],['Korean Gaze™ Firma','85 €'],['Primera puesta pelo a pelo o volumen','55 €'],['Relleno','35 €']],
  'micropigmentacion-labios-granollers':[
   ['Lip Blush · Candy Lips · Powder Lips','285 €'],['Labios 3D','325 €'],['Dark Lips · Neutralización','Desde 350 €'],['Repaso a las 6-8 semanas','60 €'],['Sesión adicional de neutralización','150 €'],['Retoque anual de labios','175 €'],['Valoración personalizada','Gratis'],['Hydra Lips','55 €'],['Hydra Lips Color','65 €'],['Bono Hydra Lips · 3 sesiones','145 €'],['Bono Hydra Lips Color · 3 sesiones','175 €']],
  'micropigmentacion-granollers':[
@@ -54,7 +54,7 @@ for(const [file,rows] of Object.entries(expected)){
 const smile=read('smile.html'),smilePrices=['55 €','80 €','105 €','125 €','65 €','85 €','95 €','Desde 125 €','Tras valoración'];
 assert.deepEqual([...smile.matchAll(/class="pack-price">([^<]+)<\/span>/g)].map(m=>m[1]),smilePrices);count+=smilePrices.length;
 checkRates(smile,smilePrices);
-assert.equal(rateIds.size,88);
+assert.equal(rateIds.size,87);
 const general=read('tratamientos/micropigmentacion-cejas-granollers.html'),men=read('tratamientos/nohuska-men-granollers.html');
 // El mínimo de la primera sesión también aparece fuera de las cartas de precios.
 for(const file of ['llms.txt','navidad-2026.html',...['cejas-granollers','cejas-valles-oriental',
@@ -93,5 +93,24 @@ for(const file of ['tratamientos/lifting-pestanas-granollers.html','tratamientos
  const html=read(file);assert(!/45 (?:minutos|min aprox)/.test(html),file+': lifting appointment now 1 hour');
  assert(/1 hora|1 h aprox/.test(html),file+': appointment duration');
  if(/(?:lifting|pestanas)-granollers/.test(file))assert(html.includes('5–6 semanas'),file+': indicative result');
+}
+// Retirada selectiva: mantener el historial, nunca proponer el servicio en el catálogo activo.
+const publicFiles=['','tratamientos','guias','pecas'].flatMap(dir=>fs.readdirSync(path.join(root,dir))
+  .filter(n=>n.endsWith('.html')).map(n=>path.posix.join(dir,n)));
+for(const f of [...publicFiles,'llms.txt','sitemap.xml','assets/nohuska-conversiones.js']){
+  const doc=read(f);
+  assert(!/click(?:[-+ _]|%20|%2d)*lash/i.test(doc),f+': oferta retirada');
+  assert(!/extensiones de pestañas (?:en Granollers )?desde 35 €/i.test(doc),f+': precio de mantenimiento como primera puesta');
+}
+const extPage=read('tratamientos/extensiones-pestanas-granollers.html');
+for(const code of ['primera-puesta','fox-eye','cat-eye','anime','medusa','natural']){
+  const service='extensiones-'+code;
+  const tags=[...extPage.matchAll(/<a [^>]+>/g)].map(m=>m[0]).filter(tag=>tag.includes('data-service="'+service+'"'));
+  assert.equal(tags.length,1,service);
+  assert(tags[0].includes('data-extension-type="'+service.replaceAll('-','_')+'"'));
+  const u=new URL(tags[0].match(/href="([^"]+)"/)[1]);
+  assert.equal(u.origin+u.pathname,'https://wa.me/34624011715');
+  const msg=u.searchParams.get('text');
+  assert(msg.includes('55 €')&&msg.includes('WEB-'+service.toUpperCase()+'-GRANOLLERS-'),service);
 }
 console.log('PASS: '+count+' owner-confirmed catalogue prices, distinct general/Men design fees, selectors, structured offers, WhatsApp and llms.txt.');

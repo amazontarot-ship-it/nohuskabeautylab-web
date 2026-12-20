@@ -19,6 +19,7 @@ for(const name of pages){
    confirmed=confirmed.filter(o=>o.attributes.id!=='opcion-hair-stroke');
    confirmed.push({attributes:{id:'opcion-retoque-anual-cejas',value:'micropigmentacion-cejas'}});
  }
+ if(name==='extensiones-pestanas-granollers') confirmed=confirmed.filter(o=>o.attributes.value!=='click-lash');
  assert.deepEqual(getOptions(html).map(o=>[o.attributes.id,o.attributes.value]),confirmed.map(o=>[name==='extensiones-pestanas-granollers'&&o.textContent.startsWith('Retirada de extensiones')?'opcion-retirada':o.attributes.id,o.attributes.value]),name+': technique identifiers and destinations unchanged; current prices validated by catalogue test');
  assert.equal(/data-consultation-finish/.test(html),/data-consultation-finish/.test(before));
  const closing=html.match(/<section\b[^>]*class="cta"[^>]*>([\s\S]*?)<\/section>/)?.[1];assert(closing,name+': closing contact');
