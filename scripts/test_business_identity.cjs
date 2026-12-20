@@ -18,7 +18,7 @@ assert(files.includes(facial.file));
 // Barcelona: el catálogo autorizado se valida sin tomar importes del generador ni de otros canales.
 const barcelonaRates=new Map([
  ['tratamientos/micropigmentacion-cejas-barcelona.html',[
-   ['nanoblading','Nanoblading manual',277],['microblading','Microblading manual',257]
+   ['nanoblading','Nanoblading manual',277],['microblading','Microblading manual',277]
  ]],
  ['tratamientos/micropigmentacion-labios-barcelona.html',[
    ['lip-blush','Lip Blush',285],['candy-lips','Candy Lips',285],['powder-lips','Powder Lips',285],
@@ -66,6 +66,12 @@ for(const file of files){
    assert.deepEqual(expected.slice(-2).map(row=>row[1]),['277.00','257.00']);
    expected.at(-2)[0]='Nanoblading manual';
    expected.at(-1)[0]='Microblading manual';
+   expected.at(-1)[1]='277.00';
+ }
+ if(file==='tratamientos/micropigmentacion-cejas-barcelona.html'){
+   const micro=expected.find(row=>row[0]==='Microblading manual');
+   assert.equal(micro[1],'257.00','Tarifa del histórico de diciembre');
+   micro[1]='277.00';
  }
  if(barcelonaRates.has(file)){
    const url='https://nohuska.com/'+file, rates=barcelonaRates.get(file);
@@ -103,7 +109,7 @@ for(const file of files){
      }else{
        assert.equal(offer.priceSpecification,undefined,target);
        assert.deepEqual([offer.price,offer.priceCurrency],[amount,'EUR'],target);
-       // En cejas los importes ya figuran en la versión aprobada y deben seguir exactamente iguales.
+       // En cejas ya se ha aplicado arriba la corrección aprobada del microblading.
        if(file!=='tratamientos/micropigmentacion-cejas-barcelona.html')expected.push([name,amount,undefined,'EUR']);
      }
    });
@@ -275,7 +281,7 @@ for(const file of files){
    const catalog=nodes.find(x=>x['@id']==='https://nohuska.com/'+file+'#service').hasOfferCatalog.find(c=>c['@id'].endsWith('#carta'));
    const rates=catalog.itemListElement.map(o=>o['@type']?o:nodes.find(n=>n.offers?.['@id']===o['@id']).offers);
    assert.deepEqual(rates.map(o=>o.price??o.priceSpecification.minPrice),
-     ['10.00','15.00','35.00','45.00','55.00','257.00','277.00','287.00','327.00','350.00','50.00','177.00','0.00']);
+     ['10.00','15.00','35.00','45.00','55.00','277.00','277.00','287.00','327.00','350.00','50.00','177.00','0.00']);
    assert(!rates[9].price&&rates[9].priceSpecification.minPrice==='350.00');
    for(const [index,name] of ['Tinte híbrido de cejas con visagismo','Laminado de cejas sin tinte','Natural Brow™','Microblading','Nanoblading','Powder Brows','Técnica mixta','Corrección de trabajos antiguos','Repaso a las 6-8 semanas','Retoque anual','Valoración personalizada'].entries()){
      const o=rates[index+2];

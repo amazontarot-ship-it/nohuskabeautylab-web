@@ -30,7 +30,8 @@ for (const file of pages) {
   assert.deepEqual(protectedContent(local),protectedContent(prior),'Se mantienen medios y controles '+file);
   const updated=require('./refuerzo_local.cjs').format(file,micro.format(file,reserva.format(file,local)));
   assert.equal(updated,currentPage,'Integración en versión actual '+file);
-  assert.deepEqual(protectedContent(currentPage).filter(t=>!t.includes('data-cta-position="reserva-local-')),protectedContent(prior),'Se mantienen medios y controles en la versión actual '+file);
+  const repriced=require('./refuerzo_local.cjs').microbladingRate(file,prior);
+  assert.deepEqual(protectedContent(currentPage).filter(t=>!t.includes('data-cta-position="reserva-local-')),protectedContent(repriced),'Se mantienen medios y controles en la versión actual '+file);
   assert.equal(format(file,expected),expected,'Idempotencia '+file);
   assert.equal(main(actual),main(expected),'Integración '+file);
   assert.deepEqual(protectedContent(actual),protectedContent(prior),'Medios y controles '+file);

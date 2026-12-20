@@ -160,7 +160,7 @@ function sitemap(xml) {
   if (updated.includes('<loc>'+site+facial.file+'</loc>')) return updated;
   return updated.replace('  <url><loc>'+site+skin,old=>'  '+url+'\n'+old);
 }
-function llms(text) {
+function llms(text,sourceFor=read) {
   const routes = [
     ['Extensiones de pestañas:', 'pelo a pelo', [extensions,'extensiones-pelo-a-pelo'], [lashesBCN,'pelo-a-pelo']],
     ['Microblading manual:', 'microblading', [pmu,'microblading'], [pmuBCN,'microblading']],
@@ -168,7 +168,8 @@ function llms(text) {
     ['Limpieza facial K-Beauty Luxury Facial:', 'limpieza facial', [skin,'kbeauty'], [facial.file,'kbeauty']]
   ];
   function booking([file,id]) {
-    const source = file===facial.file ? facial.render() : format(file,read(file));
+    // Las fichas ya generadas son la autoridad para los mensajes, incluido su precio.
+    const source = sourceFor(file);
     const key = id==='kbeauty' ? (file===skin ? 'data-cta-position="hero-kbeauty"' : 'id="reservar"') : 'data-cta-position="directo-'+id+'"';
     // Los lectores de Markdown más sencillos truncan la URL al primer paréntesis.
     return whatsapp(source,key).replaceAll('(','%28').replaceAll(')','%29');

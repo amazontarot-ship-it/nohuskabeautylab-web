@@ -16,7 +16,7 @@ const contacts=doc=>doc.match(/<a [^>]*href="(?:tel:|https:\/\/wa.me\/)[^"]*"[^>
 const attr=(tag,name)=>tag.match(new RegExp(' '+name+'="([^"]*)"'))?.[1];
 // Los tres mensajes originales de Barcelona solo añaden el importe de la cita.
 const quoted=new Map([
- ['tratamientos/micropigmentacion-cejas-barcelona.html#microblading',257],
+ ['tratamientos/micropigmentacion-cejas-barcelona.html#microblading',277],
  ['tratamientos/pestanas-barcelona.html#pelo-a-pelo',55],
  ['tratamientos/pestanas-barcelona.html#volumen',55]
 ]);
@@ -35,7 +35,8 @@ let offset=0,original=0;
 for(const f of files){
  const end=batch.indexOf(10,offset),size=Number(batch.subarray(offset,end).toString().split(' ')[2]);
  assert(size,f);
- const old=batch.subarray(end+1,end+1+size).toString().replace(/\r/g,''),now=read(f);
+ const prior=batch.subarray(end+1,end+1+size).toString().replace(/\r/g,''),now=read(f);
+ const old=require('./refuerzo_local.cjs').microbladingRate(f,prior);
  offset=end+size+2;
  let expected=require('./partner_profile.cjs').format(f,old);
  if(f==='formacion.html'){

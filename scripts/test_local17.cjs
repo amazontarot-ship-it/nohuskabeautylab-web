@@ -107,15 +107,15 @@ for (const city of ['granollers','barcelona']) {
   const service=nodes.find(n=>n['@id']===site+file+'#microblading');
   const booking=main.match(/<a data-cta-position="directo-microblading"[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/);
   assert.match(main,/<h1>Microblading[^<]+<\/h1>/);
-  assert(main.indexOf(booking[0])<main.indexOf('277 €'),file);
-  assert.match(booking[2],/microblading.+257 €/);
+  assert(main.indexOf(booking[0])<main.search(/nanoblading manual/i),file);
+  assert.match(booking[2],/microblading.+277 €/);
   assert.equal(booking[1],service.potentialAction.target);
   const text=new URL(booking[1]).searchParams.get('text');
-  assert.match(text,/Microblading manual \(257 €\)/);
+  assert.match(text,/Microblading manual \(277 €\)/);
   assert(text.includes('WEB-MICROBLADING-'+city.toUpperCase()+'-'));
   const localAnchor=city==='barcelona' ? 'bcn-correccion' : 'cita-microblading';
   if(city==='barcelona')assert(main.includes('href="#'+localAnchor+'"'));
-  else assert(main.includes('data-cta-position="reserva-local-microblading">Pedir cita de microblading en Granollers · 257 €</a>'));
+  else assert(main.includes('data-cta-position="reserva-local-microblading">Pedir cita de microblading en Granollers · 277 €</a>'));
   assert.equal(main.split(' id="'+localAnchor+'"').length,2);
   assert.equal(main.includes('href="/'+pmu+'#correcciones"'),city==='granollers');
   const faq=nodes.find(n=>n['@type']==='FAQPage');
@@ -124,8 +124,8 @@ for (const city of ['granollers','barcelona']) {
       .map(([,name,body])=>[name,body.replace(/<[^>]+>/g,'')]));
   assert(faq.mainEntity.some(q=>/microblading/.test(q.name)&&/50 €/.test(q.acceptedAnswer.text)));
 }
-assert.equal(bookings.get('llms.txt'),reserva.llms(published.get('llms.txt')));
-assert.equal(read('llms.txt'),bookings.get('llms.txt'),'Sin cambios en llms.txt');
+assert.equal(bookings.get('llms.txt'),reserva.llms(published.get('llms.txt'),f=>bookings.get(f)));
+assert.equal(read('llms.txt'),updated.microbladingRate('llms.txt',bookings.get('llms.txt')),'Solo tarifa de microblading en llms.txt');
 assert.equal(read('llms.txt'),reserva.llms(read('llms.txt')),'Idempotencia llms.txt');
 const routes = doc=>doc.split('## Consultas por tratamiento y estudio')[1].split('## ')[0];
 const links = section=>[...section.matchAll(/\]\((https:\/\/nohuska\.com\/[^)]+)\)/g)].map(m=>m[1]);
