@@ -30,9 +30,12 @@ for (const file of pages) {
   assert.deepEqual(protectedContent(local),protectedContent(prior),'Se mantienen medios y controles '+file);
   const updated=require('./refuerzo_local.cjs').format(file,micro.format(file,reserva.format(file,local)));
   const withExtensions=require('./extensiones_local.cjs').format(file,updated);
-  assert.equal(require('./cejas_local.cjs').format(file,withExtensions),currentPage,'Integración en versión actual '+file);
+  const signature=require('./signature_freckles.cjs');
+  const withBrows=require('./cejas_local.cjs').format(file,withExtensions);
+  assert.equal(signature.format(file,withBrows),currentPage,'Integración en versión actual '+file);
   const repriced=require('./refuerzo_local.cjs').microbladingRate(file,prior);
-  assert.deepEqual(protectedContent(currentPage).filter(t=>!t.includes('data-cta-position="reserva-local-')),protectedContent(repriced),'Se mantienen medios y controles en la versión actual '+file);
+  assert.deepEqual(protectedContent(currentPage).filter(t=>!t.includes('data-cta-position="reserva-local-')),
+    protectedContent(signature.metadata(file,repriced)),'Se mantienen medios y controles en la versión actual '+file);
   assert.equal(format(file,expected),expected,'Idempotencia '+file);
   assert.equal(main(actual),main(expected),'Integración '+file);
   assert.deepEqual(protectedContent(actual),protectedContent(prior),'Medios y controles '+file);

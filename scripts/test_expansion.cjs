@@ -65,6 +65,7 @@ for(const f of files){
  }
  const brows=require('./cejas_local.cjs');
  expected=brows.metadata(f,expected);
+ expected=require('./signature_freckles.cjs').metadata(f,expected);
  assert.deepEqual(now.match(protectedTags),expected.match(protectedTags),f);
  const established=contacts(now).filter(t=>!attr(t,'id')?.startsWith('bcn-')&&!/^(directo-|reserva-local-)/.test(attr(t,'data-cta-position')));
  const historical=contacts(old).map(tag=>withPrice(f,tag));

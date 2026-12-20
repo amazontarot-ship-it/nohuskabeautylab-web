@@ -1,0 +1,54 @@
+'use strict';
+const fs=require('node:fs');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+const {execFileSync}=require('node:child_process');
+const s=require('./signature_freckles.cjs');
+const root=path.resolve(__dirname,'..');
+const base='https://nohuska.com/';
+const ref='e0409ffe376b0cc5582c8488337bddcff6c6842b';
+const read=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r/g,'');
+const before=f=>execFileSync('git',['show',ref+':'+f],{cwd:root,encoding:'utf8'}).replace(/\r/g,'');
+const graph=h=>[...h.matchAll(/<script type="application\/ld\+json"[^>]*>([^]*?)<\/script>/g)]
+  .flatMap(m=>{const obj=JSON.parse(m[1]);return obj['@graph']||[obj]});
+const keep=h=>h.match(/<(header|footer|nav|h1|style|select|button)\b[^>]*>[^]*?<\/\1>|<(?:link|video|source|input|script src)\b[^>]*>|<a [^>]*href="(?:tel:|https:\/\/wa.me\/)[^"]*"[^>]*>[^]*?<\/a>|"(?:latitude|longitude|streetAddress|postalCode)":[^,}]+/g);
+const prices=h=>h.replace(/<script\b[^>]*>[^]*?<\/script>/g,'').match(/(?:[Dd]esde )?[\d.,]+ €|Gratis/g);
+let controls=0,images=0;
+for(const file of s.pages){
+  const orig=before(file),h=read(file),url=base+file;
+  assert.equal(s.format(file,orig),h,file);
+  assert.equal(s.format(file,h),h,'Repetición '+file);
+  assert.deepEqual(keep(h),keep(orig),file);
+  assert.deepEqual(prices(h),prices(orig),file);
+  assert(!/fantasma dorada|contraste avellana|canela cálida|(?:nº|número) 1 de Barcelona/i.test(h));
+  const sources=d=>(d.match(/<img\b[^>]*>/g)||[]).map(t=>t.replace(/ (?:alt|width|height)="[^"]*"/g,''));
+  assert.deepEqual(sources(h),sources(orig),file);
+  const nodes=graph(h),page=nodes.find(n=>['WebPage','CollectionPage'].includes(n['@type']));
+  assert.equal(page.dateModified,'2026-12-20');
+  assert.equal(page.url,url);
+  if(file!=='resultados.html'){
+    const image=page.primaryImageOfPage.contentUrl;
+    assert(h.includes('content="'+image+'" property="og:image"'));
+    assert(h.includes('src="'+new URL(image).pathname+'"')||h.includes('poster="'+new URL(image).pathname+'"'));
+    images++;
+  }
+  for(const n of nodes.filter(n=>n['@type']==='Service'&&n.offers?.potentialAction)){
+    const a=n.potentialAction;
+    assert.deepEqual(a,n.offers.potentialAction);
+    const id=new URL(a.url).hash.slice(1);
+    const tag=' id="'+id+'"';
+    assert.equal(h.split(tag).length,2,file+tag);
+    const start=h.lastIndexOf('<',h.indexOf(tag));
+    const scope=h.slice(start).split(id==='beauty-spot'&&file.endsWith('/micropigmentacion-granollers.html')?
+      '</section>':'</a>')[0];
+    assert(scope.includes('href="'+a.target+'"'),file+tag);
+    assert(scope.includes('data-freckle-location="'+(file.endsWith('-barcelona.html')?'barcelona':'granollers')+'"'));
+    assert(scope.includes('data-contact-intent="'+(id.startsWith('valoracion')?'valuation':'appointment')+'"'));
+    controls++;
+  }
+}
+assert.equal(controls,12);
+assert.equal(images,8);
+assert.equal(s.llms(before('llms.txt')),read('llms.txt'));
+assert.equal(s.sitemap(before('sitemap.xml')),read('sitemap.xml'));
+console.log('PASS: '+s.pages.size+' páginas, '+images+' imágenes principales y '+controls+' acciones de servicio verificadas.');
