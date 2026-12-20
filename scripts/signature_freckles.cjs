@@ -25,6 +25,13 @@ const descriptions=new Map([
 
 function metadata(file,h){
   if(!pages.has(file))return h;
+  // Reservar el tamaño final antes de recibir las dimensiones del vídeo o la foto.
+  if(stills.has(file)||file===gran){
+    const [tag,w,ht]=file===gran?['img',736,981]:['video',540,946];
+    const rule='<style media="(max-width:820px)">main .page-hero .hero-video > '+tag+
+      '{width:min(100%,'+w+'px,62svh * '+w+' / '+ht+');aspect-ratio:auto '+w+'/'+ht+'}</style>';
+    if(!h.includes(rule))h=h.replace('</head>',rule+'\n</head>');
+  }
   if(descriptions.has(file)){
     h=h.replace(/<meta content="[^"]*" (?:name="(?:twitter:)?description"|property="og:description")\s*\/?>/g,
       tag=>tag.replace(/content="[^"]*"/,'content="'+descriptions.get(file)+'"'));

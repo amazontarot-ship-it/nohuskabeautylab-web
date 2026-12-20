@@ -18,7 +18,10 @@ for(const file of s.pages){
   const orig=before(file),h=read(file),url=base+file;
   assert.equal(s.format(file,orig),h,file);
   assert.equal(s.format(file,h),h,'Repetición '+file);
-  assert.deepEqual(keep(h),keep(orig),file);
+  const expected=file.endsWith('/micropigmentacion-pecas-granollers.html')?'<style media="(max-width:820px)">main .page-hero .hero-video > img{width:min(100%,736px,62svh * 736 / 981);aspect-ratio:auto 736/981}</style>':
+    /^(?:pecas\/|guias\/|tratamientos\/freckles-)/.test(file)?'<style media="(max-width:820px)">main .page-hero .hero-video > video{width:min(100%,540px,62svh * 540 / 946);aspect-ratio:auto 540/946}</style>':'';
+  if(expected)assert.equal(h.split(expected).length,2,'Reserva de espacio móvil: '+file);
+  assert.deepEqual(keep(h.replace(expected,'')),keep(orig),file);
   assert.deepEqual(prices(h),prices(orig),file);
   assert(!/fantasma dorada|contraste avellana|canela cálida|(?:nº|número) 1 de Barcelona/i.test(h));
   const sources=d=>(d.match(/<img\b[^>]*>/g)||[]).map(t=>t.replace(/ (?:alt|width|height)="[^"]*"/g,''));
