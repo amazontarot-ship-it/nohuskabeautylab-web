@@ -14,9 +14,10 @@ const llms=read('llms.txt'),rates=new Map(),additions=new Map();
 const protectedTags=/<(?:img|video|source|option|select|button|script src|link|meta)\b[^>]*>|<(nav|h1|title|style)\b[^>]*>[^]*?<\/\1>/g;
 const contacts=doc=>doc.match(/<a [^>]*href="(?:tel:|https:\/\/wa.me\/)[^"]*"[^>]*>/g)||[];
 const attr=(tag,name)=>tag.match(new RegExp(' '+name+'="([^"]*)"'))?.[1];
-// Los tres mensajes originales de Barcelona solo añaden el importe de la cita.
+// Los cuatro mensajes originales de Barcelona solo añaden el importe de la cita.
 const quoted=new Map([
  ['tratamientos/micropigmentacion-cejas-barcelona.html#microblading',277],
+ ['tratamientos/micropigmentacion-cejas-barcelona.html#nanoblading',277],
  ['tratamientos/pestanas-barcelona.html#pelo-a-pelo',55],
  ['tratamientos/pestanas-barcelona.html#volumen',55]
 ]);
@@ -62,6 +63,8 @@ for(const f of files){
    expected=expected.replace('<h1>Micropigmentación de cejas en Granollers y Vallès Oriental: compara las técnicas</h1>',
      '<h1>Microblading de cejas en Granollers</h1>');
  }
+ const brows=require('./cejas_local.cjs');
+ expected=brows.metadata(f,expected);
  assert.deepEqual(now.match(protectedTags),expected.match(protectedTags),f);
  const established=contacts(now).filter(t=>!attr(t,'id')?.startsWith('bcn-')&&!/^(directo-|reserva-local-)/.test(attr(t,'data-cta-position')));
  const historical=contacts(old).map(tag=>withPrice(f,tag));
@@ -69,7 +72,7 @@ for(const f of files){
    const priorBatch=require('node:child_process').execFileSync('git',['show','86b1380f6ae681bc948e11e87ee8a5a9005ef768:'+f],{cwd:root,encoding:'utf8'}).replace(/\r/g,'');
    const priorContacts=contacts(priorBatch).filter(t=>!attr(t,'id')?.startsWith('bcn-')&&!/^(directo-|reserva-local-)/.test(attr(t,'data-cta-position')));
    assert.deepEqual(priorContacts,historical,f);
-   assert.equal(now,extensions.format(f,priorBatch),f+': sólo cambios de extensiones aprobados');
+   assert.equal(now,brows.format(f,extensions.format(f,priorBatch)),f+': solo extensiones y actualización de cejas');
  } else assert.deepEqual(established,historical,f);
  for(const tag of contacts(old)){
    if(f!=='opina.html'&&attr(tag,'href').startsWith('https:'))original++;
@@ -103,4 +106,4 @@ for(const [code,tag] of additions){
  const text=t=>new URL(attr(t,'href')).searchParams.get('text');
  assert.equal(text(tag),text(original).replace('Granollers','Barcelona ciudad').replace('-GRANOLLERS-','-BARCELONA-'),code);
 }
-console.log('PASS: 654 contactos históricos (3 con importe añadido), 87 tarifas activas, 18 enlaces BCN · HTML, acción, ficha e intención.');
+console.log('PASS: 654 contactos históricos (4 con importe añadido), 87 tarifas activas, 18 enlaces BCN · HTML, acción, ficha e intención.');

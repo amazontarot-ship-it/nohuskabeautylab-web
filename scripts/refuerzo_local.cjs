@@ -53,7 +53,8 @@ function format(file,html) {
   html=microbladingRate(file,html);
   if (referrals.has(file)) {
     const [context,words,to] = referrals.get(file);
-    html=edit(html,context,context.replace(words,'<a href="/'+to+'" style="color:inherit;text-decoration:inherit">'+words+'</a>'));
+    const referral='<a href="/'+to+'" style="color:inherit;text-decoration:inherit">'+words+'</a>';
+    if (!html.includes(referral)) html=edit(html,context,context.replace(words,referral));
     if (file===tr('micropigmentacion-barcelona')) {
       const phrase='tiene las mismas tarifas en ambos estudios.';
       const extended=phrase+' Si buscas un ritual sin pigmento, consulta la ';
@@ -101,7 +102,9 @@ function format(file,html) {
   }
   if (file===brows) {
     change('<a href="#cita-microblading">Pedir cita de microblading en Granollers · 277 €</a>',book('Pedir cita de microblading en Granollers · 277 €'));
-    change('La primera sesión con Valentina incluye el diseño que apruebas antes de empezar, la elección del tono, los trazos manuales y las pautas de cuidado por escrito.',
+    // La respuesta ampliada por cejas_local ya contiene el precio y el diseño previo.
+    if (!html.includes('En Nohuska Beauty Lab, la primera sesión de microblading en Granollers cuesta 277 €. La valoración es gratuita. Antes de empezar, Valentina dibuja la forma'))
+      change('La primera sesión con Valentina incluye el diseño que apruebas antes de empezar, la elección del tono, los trazos manuales y las pautas de cuidado por escrito.',
       'En Nohuska Beauty Lab, la primera sesión de microblading en Granollers cuesta 277 €. Valentina te muestra el diseño antes de empezar. Incluye la elección del tono, los trazos manuales pelo a pelo y las pautas de cuidado por escrito.');
   }
   if (file===browsBCN) {

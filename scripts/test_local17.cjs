@@ -42,6 +42,7 @@ const bookings=snapshot('5387f12d04df25d03b00e15dbef655c93330a053',files.concat(
 const manual=snapshot('3ada89821e7c2f34b7069e4b70406d224b50a2e5',files.concat(facial.file));
 const updated=require('./refuerzo_local.cjs');
 const extensions=require('./extensiones_local.cjs');
+const brows=require('./cejas_local.cjs');
 const lift=require('./lifting_local.cjs');
 const liftBefore=snapshot('804bbfd026c62d22028fac9f35a9e69d6edebe8b',[...lift.pages]);
 for(const [file,before] of liftBefore){
@@ -52,7 +53,7 @@ for(const [file,before] of liftBefore){
 }
 assert.equal(bookings.get(facial.file),facial.renderBase());
 for(const [file,previous] of manual){
-  const apply=file==='sitemap.xml'?xml=>extensions.sitemap(lift.sitemap(updated.sitemap(xml))):html=>extensions.format(file,lift.format(file,updated.format(file,html)));
+  const apply=file==='sitemap.xml'?xml=>brows.sitemap(extensions.sitemap(lift.sitemap(updated.sitemap(xml)))):html=>brows.format(file,extensions.format(file,lift.format(file,updated.format(file,html))));
   assert.equal(read(file),apply(previous),'Integración de las rutas locales '+file);
   assert.equal(read(file),apply(read(file)),'Idempotencia de las rutas locales '+file);
 }
