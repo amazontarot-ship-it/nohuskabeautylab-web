@@ -452,8 +452,33 @@ for(const [id,price,name] of [['lifting-sin-tinte',45,'Lifting coreano sin tinte
  assert(wa.searchParams.get('text').includes(name+' ('+price+' €) en Granollers'));
 }
 assert(liftingHtml.includes('href="https://share.google/avmiWneWwmrhqdJWC"'));
-assert(liftingHtml.includes(profile.reviews.count+' reseñas del estudio')&&liftingHtml.includes(profile.reviews.score+'/5 en Google'));
+const liftReviews=require('./lifting_local.cjs').reviews;
+assert(liftingHtml.includes(liftReviews.count+' reseñas del estudio</a> a '+liftReviews.checked)&&liftingHtml.includes(liftReviews.score+'/5 en Google'));
 assert(!/aggregateRating|"reviewRating"/.test(liftingHtml));
+const liftPage=graphs(liftingHtml).find(n=>n['@type']==='WebPage');
+const liftVideo=graphs(liftingHtml).find(n=>n['@type']==='VideoObject');
+assert.equal(liftVideo['@id'],liftPage.video['@id']);
+assert.equal(liftVideo.duration,'PT8S');
+assert(liftingHtml.includes('src="'+new URL(liftVideo.contentUrl).pathname+'"'));
+assert(liftingHtml.includes('poster="'+new URL(liftVideo.thumbnailUrl).pathname+'"'));
+const requests=[liftingService.potentialAction,...liftingService.offers.map(o=>o.itemOffered.potentialAction)];
+assert.deepEqual(liftPage.potentialAction.map(a=>a['@id']).sort(),requests.map(a=>a['@id']).sort());
+for(const [i,request] of requests.entries()){
+ const text=new URL(request.target).searchParams.get('text');
+ assert.equal(request['@type'],'CommunicateAction');
+ assert(liftingHtml.includes('href="'+request.target+'"'));
+ assert(info.includes(']('+request.target.replaceAll('(','%28').replaceAll(')','%29')+')'));
+ assert(request.target.startsWith('https://wa.me/34624011715?text='));
+ assert(text.includes('en Granollers')&&text.includes('GRANOLLERS-'));
+ if(i===0) assert.match(text,/valoración gratuita/);
+ else {
+   const offer=liftingService.offers[i-1];
+   assert.equal(request.object['@id'],offer.itemOffered['@id']);
+   assert(text.includes(offer.name+' ('+Number(offer.price)+' €)'));
+ }
+}
+assert.match(liftingHtml,/55 € con tinte vegano incluido o 45 € sin tinte/);
+assert.match(liftingHtml,/5 % de sus beneficios/);
 for(const doc of [results,read('tratamientos/pestanas-granollers.html')]){
  assert(doc.includes('href="'+new URL(liftingUrl).pathname+'#lifting-con-tinte" style="text-decoration:inherit">Lifting coreano con tinte</a>'));
 }

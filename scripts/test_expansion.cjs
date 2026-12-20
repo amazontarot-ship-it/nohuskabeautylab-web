@@ -50,6 +50,7 @@ for(const f of files){
  }
  expected=require('./local17.cjs').metadata(f,expected);
  expected=require('./refuerzo_local.cjs').metadata(f,expected);
+ expected=require('./lifting_local.cjs').metadata(f,expected);
  if(f==='tratamientos/micropigmentacion-cejas-granollers.html'){
    expected=expected.replace('<h1>Micropigmentación de cejas en Granollers y Vallès Oriental: compara las técnicas</h1>',
      '<h1>Microblading de cejas en Granollers</h1>');
