@@ -84,7 +84,7 @@ function checkMedia(file,h) {
     assert.equal(video['@id'],src);
     assert.equal(video.publisher['@id'],site+'#business');
     assert.equal(video.isPartOf['@id'],web['@id']);
-    assert.equal(video.about['@id'],site+(file===menu || file.startsWith('guias/') ? local :
+    assert.equal(video.about['@id'],site+(file===menu ? local : file.startsWith('guias/') ? 'pecas/index.html' :
       file==='tratamientos/micropigmentacion-barcelona.html' ? bcn : file)+'#service');
     one(web.video.filter(r=>r['@id']===src),file+': vídeo enlazado desde la página');
     assert.equal(video.uploadDate,'2026-12-08T20:01:45+01:00');

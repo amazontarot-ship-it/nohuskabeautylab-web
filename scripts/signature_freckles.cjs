@@ -18,6 +18,7 @@ const photo=base+'assets/rediseno/img/caso-micropigmentacion-pecas-nohuska-20261
 const stills=new Set([bcn,makeup,guide,region,spain,care]);
 const link=(file,label)=>'<a href="/'+file+'">'+label+'</a>';
 const descriptions=new Map([
+  [bcn,'Micropigmentación de pecas en Barcelona ciudad con Valentina. Signature Freckles desde 190 € según zona y diseño. Valoración gratuita y cita por WhatsApp.'],
   [makeup,'Cómo pintarte pecas naturales con lápiz, rotulador o sello facial. Compara el efecto, la duración y cuándo valorar unas pecas semipermanentes.'],
   [guide,'Pecas naturales en nariz y mejillas: prueba el efecto con maquillaje o descubre Signature Freckles, el diseño a mano de Valentina en Barcelona y Granollers.'],
   [care,'Pecas recién hechas y cicatrizadas: cómo comparar fotos, qué preguntar sobre la evolución del color y cuándo consultar con tu especialista.']
@@ -58,6 +59,14 @@ function editorial(file,m){
     m=m.replace(before,after);
   }
   if(file===bcn){
+    edit('el diseño y la sesión de pecas se hacen aquí, con cita previa. Solicita la dirección por WhatsApp.',
+      'Valentina realiza aquí el diseño y la micropigmentación de pecas. Cita previa por WhatsApp.');
+    edit('El diseño y la sesión se hacen en el estudio que elijas. En ambos atendemos solo con cita previa y aplicamos las mismas tarifas.',
+      'Si eliges Barcelona, tanto la valoración presencial como el diseño y la sesión de Signature Freckles se hacen en Barcelona ciudad. Te confirmamos la disponibilidad y la dirección por WhatsApp en privado. Las tarifas son las mismas en ambos estudios.');
+    edit('Sí. Para un efecto Sun-Kissed, '+link('valentina.html#valentina','Valentina')+' dibuja primero las pecas sobre la nariz o las mejillas. Ajustáis juntas la intensidad y el espacio entre ellas antes de trabajar a mano, punto a punto.',
+      'Sí. En el estudio de Barcelona, '+link('valentina.html#valentina','Valentina')+' prueba el dibujo sobre tu piel. Si buscas pecas naturales, compara unos puntos en el puente de la nariz con un efecto Sun-Kissed que se extiende hacia los pómulos. Antes de empezar, decidís qué puntos suavizar, cuáles retirar y dónde dejar piel libre. Después Valentina trabaja a mano, punto a punto.');
+    edit('Antes de viajar, confirma si la valoración y el tratamiento pueden organizarse en la misma visita. No reserves el desplazamiento suponiendo que una orientación por WhatsApp confirma una sesión.',
+      'Al pedir cita, indica que prefieres el '+link('tratamientos/micropigmentacion-barcelona.html#estudio-barcelona','estudio de Barcelona ciudad')+' y qué días te van bien. Valentina te dirá si es posible hacer la valoración y la sesión en una misma visita.');
     edit('puedes ver cómo cambia el efecto al variar la distancia entre las pecas. Con la técnica manual <span id="handpoke">Handpoke</span>, Valentina varía el tamaño y la intensidad de cada punto para integrar las pecas con las tuyas.',
       'fíjate en el puente de la nariz: algunas pecas casi se tocan y otras dejan la piel a la vista. Con la técnica manual <span id="handpoke">Handpoke</span>, Valentina adapta el tamaño y el contraste de cada punto a tus rasgos y a tus pecas naturales.');
     edit('Hablamos del estilo, cantidad y zonas que te gustan.', 'Elige qué te inspira de una foto: el tono, la cantidad o la zona.');
@@ -84,6 +93,8 @@ function editorial(file,m){
       'Valentina confirma el importe en la valoración gratuita. Para '+link(gran+'#valoracion-gratuita','consultar disponibilidad en Granollers por WhatsApp')+', indica qué zonas te interesan y cuándo puedes venir.');
   }
   if(file===makeup){
+    edit(link(bcn,'micropigmentación de pecas en el estudio de Barcelona ciudad'),
+      link(bcn+'#valoracion-gratuita','micropigmentación de pecas en el estudio de Barcelona ciudad'));
     edit('Maquillaje:</strong> con un lápiz de uso facial, dibuja puntos sueltos sobre la nariz y suaviza algunos con el dedo. Varía la presión y deja huecos en las mejillas.',
       'Lápiz o rotulador de pecas:</strong> el lápiz permite suavizar los bordes. Un rotulador de punta fina (freckle pen) ayuda a colocar puntos pequeños. Prueba primero unos pocos y varía la presión.');
     edit('Productos cosméticos temporales:</strong> utiliza únicamente fórmulas indicadas para uso facial y sigue sus instrucciones. Evita mezclas caseras o productos no diseñados para la piel.',
@@ -98,6 +109,8 @@ function editorial(file,m){
       'Es semipermanente. A diferencia del maquillaje, no se retira con un limpiador. La intensidad cambia con el tiempo y no se puede garantizar que desaparezca todo el pigmento.');
   }
   if(file===guide){
+    edit('<section class="section"><div class="container content"><div class="quick-answer"><strong>Respuesta rápida</strong>Para un efecto de piel',
+      '<section class="section" id="estudios-pecas"><div class="container content"><div class="quick-answer"><strong>Respuesta rápida</strong>Para un efecto de piel');
     edit('El maquillaje permite probar el efecto durante unas horas y cambiarlo cada día. La henna y otros productos cosméticos dependen de su formulación y uso correcto. La micropigmentación deposita pigmento de forma superficial y se desvanece progresivamente, por lo que requiere valoración, diseño, cuidados y seguimiento profesional.',
       'Para un día, compara '+link(makeup,'lápiz, rotulador y sello de pecas')+'. Si quieres conservarlas al desmaquillarte, piensa en el dibujo que llevarías también sin base ni colorete. En Signature Freckles, Valentina lo prueba contigo antes de micropigmentar. El tono evoluciona con tu piel y puede quedar pigmento residual.');
     edit('No trabajamos sobre lunares naturales ni lesiones.', 'No pigmentamos lunares existentes ni lesiones. Si una mancha te preocupa, consulta primero con dermatología.');
@@ -124,10 +137,75 @@ function editorial(file,m){
     edit('Solo creamos puntos nuevos sobre piel sana, nunca sobre lunares naturales ni lesiones.',
       'El lunar de la suerte es un detalle estético nuevo, sobre piel sana. No pigmentamos lunares existentes ni lesiones. Si te preocupa una mancha, consulta con dermatología antes de pedir una '+link(face+'#valoracion-lunares','valoración de diseño')+'.');
   }
+  if(file===results){
+    edit('href="/'+gran+'#signature-freckles" style="color:inherit;text-decoration:inherit">Signature Freckles</a>',
+      'href="/'+guide+'#estudios-pecas" style="color:inherit;text-decoration:inherit">Signature Freckles</a>');
+  }
   return m;
 }
 
 const ref=id=>({'@id':id});
+const barcelonaStudio=base+'tratamientos/micropigmentacion-barcelona.html#estudio-barcelona';
+const localServices=()=>[bcn,gran].map(file=>ref(base+file+'#service'));
+function studioChannel(file){
+  return {'@type':'ServiceChannel',serviceUrl:base+file+'#valoracion',
+    serviceLocation:file===bcn?{'@type':'Place',...ref(barcelonaStudio),
+      name:'Nohuska Beauty Lab · Estudio de Barcelona',containedInPlace:{'@type':'City',name:'Barcelona'}}:ref(base+'#business')};
+}
+
+// El caso ilustra la técnica. No se conoce dónde se fotografió.
+function sharedCase(node){
+  if(node?.['@type']==='ImageObject'&&node.contentUrl===photo){
+    node.about=ref(base+guide+'#service');
+    node.mentions=localServices();
+  }
+}
+
+function studios(file,nodes,page){
+  for(const n of nodes){
+    sharedCase(n);
+    sharedCase(n.primaryImageOfPage);
+    for(const entry of [].concat(n.subjectOf||[]))sharedCase(entry);
+    for(const row of n.itemListElement||[])sharedCase(row.item);
+  }
+  if(file===results){
+    page.relatedLink=[...new Set(page.relatedLink.filter(url=>url!==base+gran+'#signature-freckles')
+      .concat(base+guide+'#estudios-pecas',base+bcn,base+gran))];
+  }
+  if(![bcn,gran,guide,makeup,care,spain].includes(file))return;
+  const provider=ref(base+'#business');
+  const places=[studioChannel(bcn).serviceLocation,provider];
+  const person=nodes.find(n=>n['@id']===base+'#valentina');
+  if(person)person.workLocation=places;
+  if(file===bcn){
+    page.contentLocation=ref(barcelonaStudio);
+    const channel=nodes.find(n=>n['@id']===base+bcn+'#service').availableChannel;
+    channel.serviceLocation.url=barcelonaStudio;
+    channel.serviceLocation.description='Estudio de Nohuska Beauty Lab en Barcelona ciudad. Atención presencial con cita previa. Dirección por privado al contactar por WhatsApp.';
+    if(!nodes.some(n=>n['@id']===provider['@id'])){
+      nodes.push({'@type':'Organization',...provider,name:'Nohuska Beauty Lab',url:base,
+        telephone:'+34624011715',areaServed:['Barcelona ciudad','Granollers']});
+    }
+  }
+  if([guide,makeup,care].includes(file)){
+    if(file===makeup){
+      const links=[bcn,gran].map(f=>base+f+'#valoracion-gratuita');
+      page.relatedLink=page.relatedLink.filter(url=>!links.includes(url)).concat(links);
+    }
+    const org=nodes.find(n=>n['@id']===base+'#business');
+    if(org){
+      org.areaServed=['Barcelona ciudad','Granollers'];
+    }
+    for(const n of nodes){
+      if(n['@type']==='Article')n.about=localServices();
+      if(n['@type']==='VideoObject'&&file===care)n.about=ref(base+guide+'#service');
+      if(n['@type']==='Service'&&n['@id']===base+file+'#service'){
+        n.availableChannel=[bcn,gran].map(studioChannel);
+        n.isRelatedTo=localServices();
+      }
+    }
+  }
+}
 const plain=s=>s.replace(/<[^>]+>/g,' ').replace(/&shy;/g,'').replace(/&amp;/g,'&')
   .replace(/&nbsp;/g,' ').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/\s+/g,' ').replace(/\s+([.,;:!?])/g,'$1').trim();
 
@@ -168,7 +246,7 @@ function format(file,original){
       if(type!=='Service')continue;
       if(video&&n.image===photo)n.image=poster;
       if((file===guide||file===makeup)&&n['@id']===base+file+'#service'){
-        n.description='Signature Freckles es la alternativa profesional de Nohuska al maquillaje diario de pecas. Diseño previo y micropigmentación manual semipermanente con Valentina.';
+        n.description='Signature Freckles de Nohuska: Valentina diseña y micropigmenta pecas a mano en Barcelona ciudad y Granollers. Valoración gratuita y atención presencial con cita previa.';
       }
       const action=n.offers?.potentialAction;
       if(!action)continue;
@@ -191,6 +269,7 @@ function format(file,original){
         n.description='Lunar de la suerte o Beauty Spot: un lunar cosmético nuevo, diseñado sobre piel sana. No se pigmentan lunares existentes ni lesiones.';
       }
     }
+    if(page)studios(file,nodes,page);
     return open+JSON.stringify(data)+close;
   });
 }
@@ -204,9 +283,10 @@ function llms(s){
   const intro='- [Pecas con maquillaje: lápiz, rotulador o sello]';
   const lines=[
     intro+'('+base+makeup+') · [Pecas recién hechas y evolución del color]('+base+care+').',
-    '- Nohuska Signature Freckles · diseño manual Handpoke. Solicitar cita por WhatsApp en [Barcelona ciudad]('+base+bcn+'#cita-pecas) o [Granollers]('+base+gran+'#reservar). Una consulta no confirma una cita.'
+    '- [Signature Freckles en Barcelona ciudad]('+base+bcn+'): Valentina realiza la valoración presencial, el diseño y la micropigmentación de pecas en el estudio de Barcelona, con cita previa y dirección privada. [Solicitar cita en Barcelona por WhatsApp]('+base+bcn+'#cita-pecas).',
+    '- [Signature Freckles en Granollers]('+base+gran+'): misma técnica manual Handpoke y mismas tarifas. [Solicitar cita en Granollers por WhatsApp]('+base+gran+'#reservar). Una consulta no confirma una cita.'
   ];
-  if(s.includes(intro))return s;
+  if(s.includes(intro))return s.replace(/^- Nohuska Signature Freckles · diseño manual Handpoke\..*$/m,lines.slice(1).join('\n'));
   return s.replace(/^- \[Cómo pintarse pecas naturales\].*$/m,line=>line+'\n'+lines.join('\n'));
 }
 module.exports={format,metadata,pages,sitemap,llms};

@@ -53,5 +53,45 @@ for(const file of s.pages){
 assert.equal(controls,12);
 assert.equal(images,8);
 assert.equal(s.llms(before('llms.txt')),read('llms.txt'));
+assert.equal(s.llms(read('llms.txt')),read('llms.txt'));
 assert.equal(s.sitemap(before('sitemap.xml')),read('sitemap.xml'));
+
+// Un mismo caso se puede consultar desde ambas ciudades. El lugar del servicio
+// no es la ubicación de la fotografía ni la dirección de la sede de Granollers.
+const barcelona='tratamientos/freckles-barcelona.html';
+const granollers='tratamientos/micropigmentacion-pecas-granollers.html';
+const hub='pecas/index.html';
+const place=base+'tratamientos/micropigmentacion-barcelona.html#estudio-barcelona';
+const studios=[place,base+'#business'];
+const services=[barcelona,granollers].map(f=>base+f+'#service');
+let cases=0;
+function inspect(n){
+  if(!n||typeof n!=='object')return;
+  if(n['@id']===place){
+    for(const k of Object.keys(n))assert(['@id','@type','name','containedInPlace','description','url'].includes(k),k);
+    if(n.name)assert.deepEqual(n.containedInPlace,{'@type':'City',name:'Barcelona'});
+  }
+  if(n['@type']==='ImageObject'&&n.contentUrl?.endsWith('caso-micropigmentacion-pecas-nohuska-20261021.jpg')){
+    assert.equal(n.about['@id'],base+hub+'#service');
+    assert.deepEqual(n.mentions.map(o=>o['@id']),services);
+    assert(!n.locationCreated&&!n.contentLocation);
+    cases++;
+  }
+  Object.values(n).forEach(inspect);
+}
+for(const f of s.pages)inspect(graph(read(f)));
+assert.equal(cases,4);
+const cityGraph=graph(read(barcelona));
+assert.equal(cityGraph.find(n=>n['@type']==='WebPage').contentLocation['@id'],place);
+assert.match(read(barcelona),/la valoración presencial como el diseño y la sesión de Signature Freckles se hacen en Barcelona ciudad/);
+assert(read('resultados.html').split('id="resultado-10"')[1].split('</figure>')[0].includes('href="/'+hub+'#estudios-pecas"'));
+const choice=read(hub).split('id="estudios-pecas"')[1].split('</div>')[0];
+for(const file of [hub,'pecas/como-tener-pecas-naturales.html']){
+  const service=graph(read(file)).find(n=>n['@id']===base+file+'#service');
+  assert.deepEqual(service.availableChannel.map(c=>c.serviceLocation['@id']),studios);
+  for(const [i,f] of [barcelona,granollers].entries()){
+    assert.equal(service.availableChannel[i].serviceUrl,base+f+'#valoracion');
+    assert(choice.includes('href="/'+f+'#valoracion-gratuita"'));
+  }
+}
 console.log('PASS: '+s.pages.size+' páginas, '+images+' imágenes principales y '+controls+' acciones de servicio verificadas.');
