@@ -10,7 +10,7 @@ let faqs=0,offers=0;
 for(const file of pages){
   const before=execFileSync('git',['show','b1e3131d3e862cd2dce6b23385ecebb792196494:'+file],{encoding:'utf8',cwd:root}).replace(/\r/g,'');
   const h=fs.readFileSync(path.join(root,file),'utf8').replace(/\r/g,'');
-  assert.equal(format(file,before),h,file);
+  assert.equal(require('./capilar_local.cjs').format(file,format(file,before)),h,file);
   assert.equal(format(file,h),h,'Idempotencia '+file);
   const manual=file.includes('micropigmentacion-cejas-');
   const preserved=manual?before

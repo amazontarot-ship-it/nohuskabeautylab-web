@@ -677,8 +677,9 @@
             anchor.dataset.contactIntent !== "appointment" || studioCity(anchor) !== "barcelona") return;
         target = anchor;
       } else if (smpPage) {
-        if (!/^(entradas|coronilla|densidad|efecto-rapado|cicatrices|cicatrices-fue|cicatriz-fut|post-injerto|mantenimiento|densidad-femenina|micropigmentacion-femenina|micropigmentacion-masculina)$/.test(id)) return;
-        var targetId = id === "densidad-femenina" ? "micropigmentacion-femenina" : id;
+        // Tanto la sección como su enlace de valoración apuntan al mismo servicio.
+        var targetId = /^(valoracion-)?densidad-femenina$/.test(id) ? "micropigmentacion-femenina" : id;
+        if (!/^(entradas|coronilla|densidad|efecto-rapado|cicatrices|cicatrices-fue|cicatriz-fut|post-injerto|mantenimiento|micropigmentacion-femenina|micropigmentacion-masculina)$/.test(targetId)) return;
         target = document.querySelector('main a[data-smp-target="' + targetId + '"]');
       } else if (!facialMenu && /^(pecas-nariz|pecas-mejillas|pecas-full-face)$/.test(id)) {
         target = anchor;

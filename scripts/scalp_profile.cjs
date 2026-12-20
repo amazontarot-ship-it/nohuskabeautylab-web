@@ -174,4 +174,10 @@ function sitemap(xml){
  for(const f of pages)xml=xml.replace(new RegExp('(<loc>'+home+f+'</loc><lastmod>)[^<]+'),(_,open)=>open+'2026-12-15');
  return xml;
 }
-module.exports={format,sitemap,cards,pages};
+// Same rate and WhatsApp template as the other prices. The hero already
+// owns the female section target used by sticky links.
+function densityPrice(){
+ const i=rates.findIndex(r=>r.code==='capilar-femenino');
+ return contacts(bcn,amount(i,rates[i].label)).replace(' data-smp-target="micropigmentacion-femenina"','');
+}
+module.exports={format,sitemap,cards,pages,densityPrice};

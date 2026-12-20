@@ -657,7 +657,8 @@ for(const [file,city,defaultType] of smpPages) {
     assert.ok(type);
     checkContact(a,type,a.dataset.service,a.dataset.ctaPosition==="carta-barcelona"?"barcelona":city);
   }
-  for(const [hash,type] of Object.entries(smpTargets)) {
+  const targets=city==="barcelona" ? {...smpTargets,"valoracion-densidad-femenina":"smp_mujer"} : smpTargets;
+  for(const [hash,type] of Object.entries(targets)) {
     page.hash(hash);
     assert.deepEqual(contactSnapshot(fixed),untouched);
     if(city==="sin-especificar") {
@@ -666,7 +667,8 @@ for(const [file,city,defaultType] of smpPages) {
     }
     const initial=createPage({...options,url:url+"#"+hash});
     assert.deepEqual(contactSnapshot(sticky),contactSnapshot(initial.fixture.sticky));
-    const target=wa.find(a=>a.dataset.smpTarget===(hash==="densidad-femenina"?"micropigmentacion-femenina":hash));
+    const target=hash==="valoracion-densidad-femenina" ? page.document.getElementById(hash)
+      : wa.find(a=>a.dataset.smpTarget===(hash==="densidad-femenina"?"micropigmentacion-femenina":hash));
     assert.ok(target && page.document.getElementById(hash),url+"#"+hash);
     assert.equal(target.dataset.smpType,type);
     assert.equal(target.dataset.contactIntent,"valuation");

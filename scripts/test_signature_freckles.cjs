@@ -16,7 +16,7 @@ const prices=h=>h.replace(/<script\b[^>]*>[^]*?<\/script>/g,'').match(/(?:[Dd]es
 let controls=0,images=0;
 for(const file of s.pages){
   const orig=before(file),h=read(file),url=base+file;
-  assert.equal(s.format(file,orig),h,file);
+  assert.equal(require('./capilar_local.cjs').format(file,s.format(file,orig)),h,file);
   assert.equal(s.format(file,h),h,'Repetición '+file);
   const expected=file.endsWith('/micropigmentacion-pecas-granollers.html')?'<style media="(max-width:820px)">main .page-hero .hero-video > img{width:min(100%,736px,62svh * 736 / 981);aspect-ratio:auto 736/981}</style>':
     /^(?:pecas\/|guias\/|tratamientos\/freckles-)/.test(file)?'<style media="(max-width:820px)">main .page-hero .hero-video > video{width:min(100%,540px,62svh * 540 / 946);aspect-ratio:auto 540/946}</style>':'';

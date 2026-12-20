@@ -1,7 +1,8 @@
 'use strict';
 // Last editorial pass. Preserve the existing components, offers, media and contact tracking.
 const root='https://nohuska.com/';
-const [bcn,gran,woman,price]=require('./scalp_profile.cjs').pages;
+const {pages:scalpPages,densityPrice}=require('./scalp_profile.cjs');
+const [bcn,gran,woman,price]=scalpPages;
 const pages=new Set([bcn,gran,woman,price]);
 const ref=id=>({'@id':id});
 const plain=s=>s.replace(/<[^>]+>/g,'').replace(/&shy;/g,'').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
@@ -12,14 +13,23 @@ const cases=[
  ['capilar-hombre-antes-despues.jpg',16,795,409,'Antes y después de micropigmentación capilar masculina con efecto rapado','servicio-efecto-rapado','capilar-masculino']
 ];
 const assets=root+'assets/rediseno/img/';
+const valuation='valoracion-densidad-femenina';
+const femaleURL=root+bcn+'#'+valuation;
+const snippet='Micropigmentación capilar en Barcelona. Densidad femenina desde 750 € y entradas por 450 € en total (3 sesiones). Casos reales y valoración gratis por WhatsApp.';
 const editorial={
  [bcn]:[
   ['Valentina realiza la micropigmentación capilar en ambos. Para una cita en Barcelona, solicita la dirección por WhatsApp.', 'Valentina realiza la micropigmentación capilar en ambos. Puedes <a href="#valoracion-capilar">solicitar una valoración gratuita en Barcelona ciudad</a> por WhatsApp y recibir la dirección en privado.'],
   ['Si se te marca la raya, valoramos el efecto densidad sin rapar.', 'Si se te marca la raya, valoramos si es posible trabajar sin rapar.'],
-  ['La micropigmentación capilar (SMP o tricopigmentación) trabaja entre los cabellos que conservas, sin rapar.', 'Con la tricopigmentación o <span lang="en">scalp micropigmentation</span> (SMP) trabajamos entre los cabellos que conservas.'],
+  ['Con la tricopigmentación o <span lang="en">scalp micropigmentation</span> (SMP) trabajamos entre los cabellos que conservas.', 'La tricopigmentación o <span lang="en">scalp micropigmentation</span> (SMP) reduce el contraste entre la raíz y la piel.'],
+  ['Crea un <strong>efecto visual de densidad</strong> con puntos de pigmento: no genera pelo ni trata la causa de la caída.', 'Si tienes el pelo largo o fino, consulta nuestra <a href="/'+woman+'">guía de densidad femenina sin rapar</a>. Es un <strong>efecto visual de densidad</strong>: no genera pelo ni trata la causa de la caída.'],
+  ['<strong>Ubicación:</strong> nuestro estudio de Barcelona ciudad atiende con cita previa. Pídenos la dirección por WhatsApp. También puedes reservar en', '<strong>Densidad femenina desde 750 €.</strong> <a href="#'+valuation+'">Valoración gratuita</a> por WhatsApp en Barcelona ciudad. Cita previa y dirección en privado. También en'],
+  ['<p>Amplía la información en la <a href="/'+woman+'">guía de densidad capilar femenina</a>. <a data-contact-intent="valuation" data-cta-position="barcelona-capilar-masculina"', '<p><a data-contact-intent="valuation" data-cta-position="barcelona-capilar-masculina"'],
+  ['</a>. La densidad capilar femenina sin rapar parte de 750 €. <a data-smp-rate="5"', '</a>. Densidad femenina: '+densityPrice()+'. <a data-smp-rate="5"'],
   ['Para un <strong>efecto rapado</strong> hiperrealista, Valentina dibuja contigo la <a href="#entradas">línea frontal</a> y adapta la transición a tu corte. Lo que a veces se llama «tatuaje capilar» busca imitar los folículos, no dibujar un contorno continuo. El tono se elige junto a tu pelo natural.', 'Para un <strong>efecto rapado</strong>, Valentina dibuja contigo la <a href="#entradas">línea frontal</a> o <span lang="en">hairline</span>. ¿Prefieres mantener las entradas o suavizarlas? El diseño tiene en cuenta tus facciones, tu edad y la transición hacia las sienes. Los puntos imitan el pelo muy corto, sin trazar una línea continua.'],
   ['Una peluca o prótesis cubre la zona; la micropigmentación capilar crea un efecto visual de densidad. No frena la caída, no genera pelo y no sustituye la valoración de un dermatólogo.', 'Las fibras y el maquillaje capilar disimulan los claros de forma temporal. Una prótesis aporta volumen físico. La micropigmentación reduce el contraste con la piel, pero no genera pelo ni frena la caída.'],
   ['Sí. En el estudio de Barcelona, Valentina valora la', 'En algunos casos, sí. En el estudio de Barcelona, Valentina valora la'],
+  ['con tu peinado habitual. Si llevas la raya al lado o sueles recogerte el pelo, se estudia cómo queda a la vista cada zona. Mira este', 'con tu peinado habitual. Si cambias de lado la raya, comparamos ambos lados. En la coronilla observamos cómo se abre el pelo alrededor del remolino. Mira este'],
+  ['Sí. Una foto de la zona con luz natural, sin filtros ni fibras capilares, ayuda a orientar la consulta.', 'Sí. Para la raya o la coronilla, toma la foto desde arriba. Para las entradas, de frente y de lado. Utiliza luz natural, sin filtros ni fibras capilares.'],
   ['En la valoración gratuita, Valentina te explica qué opción encaja con tu caso, cuántas sesiones prevé y el presupuesto total.', 'La densidad localizada parte de 550 €, la coronilla de 650 € y el efecto rapado completo de 1.200 €. Pide tu <a href="#valoracion-capilar">valoración gratuita en Barcelona por WhatsApp</a> para concretar el plan y las sesiones.'],
   ['Si eliges Barcelona, la valoración y el tratamiento se realizan en el estudio de Barcelona ciudad. Valentina te indicará por privado cómo llegar.', 'La valoración y las sesiones se realizan en Barcelona ciudad con cita previa. Indica qué días te van bien y confirma la disponibilidad antes de desplazarte. Te facilitamos la dirección en privado.'],
   ['Indica tu color de raíz y si tienes una coloración prevista; te explicamos cómo coordinarla con las citas.', 'Cuéntanos qué tono llevas en la raíz y si tienes previsto cambiarlo. Al valorar la densidad nos fijamos en el contraste con el pelo que nace, no solo en el color de las puntas.'],
@@ -31,6 +41,9 @@ const editorial={
   ['En coronilla, densidad y otras zonas, el plan depende de la superficie, la piel y la evolución del pigmento.', 'En coronilla, densidad y otras zonas, el plan depende de la superficie, la piel y la evolución del pigmento. Si vienes desde Canovelles, Les Franqueses del Vallès o La Roca del Vallès, pregunta antes de desplazarte qué visitas prevé tu plan en Granollers.']
  ],
  [woman]:[
+  ['¿Cuántas sesiones y qué precio tiene?', '¿Cuánto cuesta la micropigmentación capilar femenina y cuántas sesiones necesito?'],
+  ['El número de sesiones depende de la zona y del cabello que conservas. Valentina te explica el plan y el importe total en la valoración gratuita.', 'El número de sesiones depende de la zona y del cabello que conservas. Los 450 € por tres sesiones corresponden al plan de entradas, no a la densidad femenina. En la <a href="/'+bcn+'#'+valuation+'">valoración gratuita en Barcelona</a> o en <a href="/'+gran+'#capilar-femenino">Granollers</a>, Valentina te explica el plan y el importe total.'],
+  ['Valoración gratuita en <a href="/'+bcn+'#valoracion-capilar">Barcelona ciudad</a>', 'Valoración gratuita en <a href="/'+bcn+'#'+valuation+'">Barcelona ciudad</a>'],
   ['La estabilidad de la zona importa. Si la pérdida es reciente, rápida, difusa o se acompaña de irritación, dolor o una alteración activa, puede ser necesario consultar primero con un profesional sanitario.', 'Si la pérdida de cabello es reciente, progresiva o no conoces la causa, consulta primero con un profesional sanitario. Lo mismo si notas dolor o irritación. La valoración estética puede esperar.'],
   ['No. Si la caída es activa, reciente o no está valorada, puede ser necesario consultar primero con un profesional sanitario.', 'No. Si la caída es activa, reciente o no conoces la causa, consulta primero con un profesional sanitario. La micropigmentación no detiene la pérdida de cabello.'],
   ['Se estudia el contraste y la distribución entre el cabello existente.', 'Con la raya en tu sitio habitual, observamos dónde se ve más cuero cabelludo entre las raíces.'],
@@ -40,6 +53,7 @@ const editorial={
   ['antes de confirmar el tratamiento.', 'antes de confirmar el tratamiento. Para consultar por la raya, las sienes o la coronilla, pide una <a href="/'+bcn+'#valoracion-densidad-femenina">valoración de densidad femenina en Barcelona</a> o consulta el <a href="/'+gran+'#capilar-femenino">tratamiento en Granollers</a>.']
  ],
  [price]:[
+  ['con un plan personalizado. Puedes solicitar una valoración en Barcelona ciudad o Granollers.', 'con un plan personalizado. Puedes solicitar una valoración de densidad femenina en <a href="/'+bcn+'#'+valuation+'">Barcelona ciudad</a> o <a href="/'+gran+'#capilar-femenino">Granollers</a>.'],
   ['Puede plantearse un diseño de entradas o línea capilar cuando la valoración confirma que el objetivo es viable y proporcionado.', 'Si llevas el pelo corto y quieres suavizar las entradas, empieza por el <a href="/'+bcn+'#micropigmentacion-masculina">diseño de línea frontal en Barcelona</a> o el <a href="/'+gran+'#capilar-masculino">efecto rapado en Granollers</a>. Valentina compara contigo el nacimiento del pelo y las sienes. Un plan de entradas no cubre toda la cabeza.'],
   ['Indica tu ciudad a Valentina al reservar.', 'Indica tu ciudad a Valentina al reservar. <span lang="ca">Vols demanar una valoració de micropigmentació capil·lar? Tria <a href="/'+bcn+'#valoracion-capilar">Barcelona ciutat</a> o <a href="/'+gran+'#valoracion-capilar">Granollers</a> i consulta disponibilitat per WhatsApp.</span>'],
   ['Valentina delimita contigo la zona, estudia el contraste con tu cabello y te explica el número de sesiones previsto.', 'Valentina distingue una zona de menor densidad de una cicatriz. Tras un injerto, pide un presupuesto específico para <a href="/'+bcn+'#cicatrices-fue">marcas FUE en la zona donante</a>, <a href="/'+bcn+'#cicatriz-fut">cicatriz lineal FUT/FUSS</a> o <a href="/'+bcn+'#post-injerto">densidad en la zona receptora</a>. Consulta primero con el equipo que realizó la intervención si sigues en recuperación.'],
@@ -61,8 +75,31 @@ function images(node){
  for(const v of Object.values(node))images(v);
 }
 
+function metadata(file,h){
+ if(file!==bcn)return h;
+ return h.replaceAll('Micropigmentación capilar en Barcelona ciudad con Valentina. Entradas: 450 € en total por 3 sesiones. Densidad femenina sin rapar. Pide valoración gratuita.',snippet);
+}
+
 function format(file,h){
+ // These two supporting pages already link to Barcelona. Match only their
+ // existing structured references, without replacing their content or controls.
+ if(file==='resultados.html'||file==='tratamientos/micropigmentacion-barcelona.html'){
+   return h.replace(/(<script type="application\/ld\+json"[^>]*>)([^]*?)(<\/script>)/g,(m,open,raw,close)=>{
+     const graph=JSON.parse(raw);
+     for(const node of graph['@graph']||[]){
+       if(node['@type']==='ItemList')images(node);
+       if(file!=='resultados.html'&&node['@type']==='WebPage'&&h.includes('href="/'+bcn+'#densidad-femenina"')){
+         node.relatedLink=[...new Set([...(node.relatedLink||[]),root+bcn+'#densidad-femenina'])];
+       }
+     }
+     return open+JSON.stringify(graph)+close;
+   });
+ }
  if(!pages.has(file))return h;
+ if(file===bcn){
+   h=metadata(file,h)
+      .replace('La micropigmentación capilar (SMP o tricopigmentación) trabaja entre los cabellos que conservas, sin rapar.', 'Con la tricopigmentación o <span lang="en">scalp micropigmentation</span> (SMP) trabajamos entre los cabellos que conservas.');
+ }
  h=h.replace(/<main\b[^]*?<\/main>/,m=>{
    for(const [old,next] of editorial[file]){
      if(m.includes(next))continue;
@@ -100,6 +137,9 @@ function format(file,h){
        if(service)service.isRelatedTo=ref(main['@id']);
      }
      if(isBCN){
+       const female=nodes.find(n=>n['@id']===url+'#densidad-femenina');
+       female.description='Micropigmentación capilar femenina en Barcelona desde 750 €. Valentina valora si se puede trabajar sin rapar con tu peinado habitual, en la raya, la coronilla o las entradas. Valoración gratuita por WhatsApp.';
+       page.significantLink.unshift(femaleURL);
        const id=url+'#capilar-masculino';
        const male=nodes.find(n=>n['@id']===id)||{'@type':'Service','@id':id};
        const dest=get(links.find(a=>get(a,'data-cta-position')==='barcelona-capilar-masculina'),'href');
@@ -112,6 +152,13 @@ function format(file,h){
      }
    }else{
      const article=pick('Article');
+     // Keep the guide's related links in reading order, including only cases it actually cites.
+     page.relatedLink=[...new Set(links.map(a=>get(a,'href'))
+       .filter(u=>u?.startsWith('/')&&/micropigmentacion-capilar|resultados\.html#resultado-/.test(u))
+       .map(u=>new URL(u,url).href))];
+     if(file===woman){
+       page.significantLink=[femaleURL,root+bcn+'#densidad-femenina',root+gran+'#capilar-femenino'];
+     }
      article.about=[bcn,gran].map(f=>ref(root+f+(file!==woman?'#service':f===bcn?'#densidad-femenina':'#capilar-femenino')));
    }
    images(nodes);
@@ -134,6 +181,7 @@ function sitemap(xml){
 }
 function llms(doc){
  return doc
+   .replace('Valentina estudia el contraste con el pelo suelto y recogido para valorar un efecto visual sin rapar.', 'Micropigmentación capilar femenina en Barcelona ciudad desde 750 €. Valentina valora si es posible trabajar sin rapar en la raya, entradas o coronilla. Valoración gratuita con cita previa por WhatsApp. El número de sesiones depende de la zona y del cabello que conservas.')
    .replace('- [Micropigmentación capilar]('+root+gran+'): efecto densidad femenino y masculino, también con pelo largo. Desde 450 €, según valoración. No genera pelo ni sustituye una valoración médica.',
      '- [Micropigmentación capilar en Granollers]('+root+gran+'): entradas 450 € en total por tres sesiones. Densidad localizada desde 550 €, femenina desde 750 € y efecto rapado completo desde 1.200 €. [Solicitar valoración gratuita en Granollers por WhatsApp]('+root+gran+'#valoracion-capilar).')
    .replace('Valentina realiza la valoración y el tratamiento en el estudio de Barcelona ciudad. Casos reales de', 'Valentina realiza la valoración gratuita y el tratamiento en Barcelona ciudad con cita previa. Entradas 450 € en total por tres sesiones; las demás zonas requieren un plan individual. Casos reales de')
@@ -141,4 +189,4 @@ function llms(doc){
    .replace('densidad o efecto rapado según valoración. Desde 450 €; entradas 450 €','densidad o efecto rapado según valoración. Entradas 450 €')
    .replace('en ambos estudios. No frena la caída ni hace crecer cabello.\n', 'en ambos estudios. No frena la caída ni hace crecer cabello. [Diseño de línea frontal en Barcelona]('+root+bcn+'#micropigmentacion-masculina) · [Zona donante y cicatrices]('+root+bcn+'#cicatrices).\n');
 }
-module.exports={format,sitemap,llms,pages};
+module.exports={format,metadata,sitemap,llms,pages};

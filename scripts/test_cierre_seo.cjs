@@ -34,7 +34,8 @@ for (const file of pages) {
   const withBrows=require('./cejas_local.cjs').format(file,withExtensions);
   assert.equal(require('./capilar_local.cjs').format(file,signature.format(file,withBrows)),currentPage,'Integración en versión actual '+file);
   const repriced=require('./refuerzo_local.cjs').microbladingRate(file,prior);
-  assert.deepEqual(protectedContent(currentPage).filter(t=>!t.includes('data-cta-position="reserva-local-')),
+  const withOriginalRates='/'+file===scalp?currentPage.replace(require('./scalp_profile.cjs').densityPrice(),''):currentPage;
+  assert.deepEqual(protectedContent(withOriginalRates).filter(t=>!t.includes('data-cta-position="reserva-local-')),
     protectedContent(signature.metadata(file,repriced)),'Se mantienen medios y controles en la versión actual '+file);
   assert.equal(format(file,expected),expected,'Idempotencia '+file);
   assert.equal(main(actual),main(expected),'Integración '+file);

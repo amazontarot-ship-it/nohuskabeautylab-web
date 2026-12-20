@@ -66,8 +66,10 @@ for(const f of files){
  const brows=require('./cejas_local.cjs');
  expected=brows.metadata(f,expected);
  expected=require('./signature_freckles.cjs').metadata(f,expected);
+ expected=require('./capilar_local.cjs').metadata(f,expected);
  assert.deepEqual(now.match(protectedTags),expected.match(protectedTags),f);
- const established=contacts(now).filter(t=>!attr(t,'id')?.startsWith('bcn-')&&!/^(directo-|reserva-local-)/.test(attr(t,'data-cta-position')));
+ const withOriginalRates=f==='tratamientos/micropigmentacion-capilar-barcelona.html'?now.replace(require('./scalp_profile.cjs').densityPrice(),''):now;
+ const established=contacts(withOriginalRates).filter(t=>!attr(t,'id')?.startsWith('bcn-')&&!/^(directo-|reserva-local-)/.test(attr(t,'data-cta-position')));
  const historical=contacts(old).map(tag=>withPrice(f,tag));
  if (extensions.pages.has(f)) {
    const priorBatch=require('node:child_process').execFileSync('git',['show','86b1380f6ae681bc948e11e87ee8a5a9005ef768:'+f],{cwd:root,encoding:'utf8'}).replace(/\r/g,'');

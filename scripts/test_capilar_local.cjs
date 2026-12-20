@@ -17,7 +17,8 @@ for(const f of files){
  const h=read(f),before=old(f);
  assert.equal(profile.format(f,before),h,f);
  assert.equal(profile.format(f,h),h,'Repetición: '+f);
- assert.deepEqual(protectedParts(h),protectedParts(before),'Controles: '+f);
+ const originalControls=f===b?h.replace(require('./scalp_profile.cjs').densityPrice(),''):h;
+ assert.deepEqual(protectedParts(originalControls),protectedParts(before),'Controles: '+f);
  const graph=[...h.matchAll(/<script type="application\/ld\+json"[^>]*>([^]*?)<\/script>/g)].flatMap(m=>JSON.parse(m[1])['@graph']||[]);
  const page=graph.find(n=>n['@type']==='WebPage');
  assert.equal(page.dateModified,'2026-12-20');
@@ -46,7 +47,8 @@ for(const f of files){
   assert(dest.searchParams.get('text').includes(f===b?'Barcelona ciudad':'Granollers'));
   assert(read('llms.txt').includes(home+f+'#valoracion-capilar)'));
  }else{
-  assert(h.includes('/'+b+'#valoracion-capilar'));
+  const anchor=f.includes('mujer-densidad')?'valoracion-densidad-femenina':'valoracion-capilar';
+  assert(h.includes('href="/'+b+'#'+anchor+'"'));
   assert(h.includes('/'+g+'#valoracion-capilar'));
  }
 }
@@ -54,4 +56,40 @@ const block=sitemap.split('<loc>'+home+g+'</loc>')[1].split('</url>')[0];
 const images=new Set([...block.matchAll(/<image:loc>(.*?)<\/image:loc>/g)].map(t=>t[1]));
 assert.equal(images.size,4);
 for(const url of images)assert(read(g).includes('src="'+new URL(url).pathname+'"'));
+// The commercial page, guides and result gallery must describe the same service.
+const nodes=file=>[...read(file).matchAll(/<script type="application\/ld\+json"[^>]*>([^]*?)<\/script>/g)]
+  .flatMap(m=>JSON.parse(m[1])['@graph']||[]);
+const pageOf=file=>nodes(file).find(n=>n['@type']==='WebPage');
+const service=home+b+'#densidad-femenina';
+const female=nodes(b).find(n=>n['@id']===service);
+const cta=home+b+'#valoracion-densidad-femenina';
+assert.equal(female.availableChannel.serviceUrl,cta);
+assert(pageOf(b).significantLink.includes(cta));
+assert(female.description.includes('desde 750 €'));
+const snippet=pageOf(b).description;
+assert(snippet.includes('Densidad femenina desde 750 €')&&snippet.includes('450 € en total (3 sesiones)'));
+for(const name of ['name="description"','property="og:description"','name="twitter:description"'])
+  assert(read(b).includes('<meta content="'+snippet+'" '+name));
+const body=read(b).split('<main').pop().split('</main>')[0];
+const intro=body.split('id="densidad-femenina"')[1].split('</section>')[0];
+assert(intro.includes('desde 750 €')&&intro.includes('/'+files[2])&&intro.includes('href="#valoracion-densidad-femenina"'));
+const priceLink=body.match(/<a data-smp-rate="4"[^>]+>Desde 750 €<\/a>/g);
+assert.equal(priceLink.length,1);
+const target=new URL(priceLink[0].match(/href="([^"]+)"/)[1]);
+assert.equal(target.origin+target.pathname,'https://wa.me/34624011715');
+assert.match(target.searchParams.get('text'),/Barcelona ciudad para Densidad capilar femenina \(Desde 750 €\).*WEB-CAPILAR-FEMENINO-BARCELONA/s);
+assert.equal(body.split('data-smp-target="micropigmentacion-femenina"').length,2);
+assert(body.match(/<a [^>]+id="valoracion-densidad-femenina"[^>]*>/)[0].includes('href="'+female.potentialAction.target+'"'));
+assert(pageOf('tratamientos/micropigmentacion-barcelona.html').relatedLink.includes(service));
+const guide=pageOf(files[2]);
+assert.equal(guide.significantLink[0],cta);
+assert(!guide.relatedLink.includes(home+'resultados.html#resultado-16'));
+const gallery=nodes('resultados.html').find(n=>n['@type']==='ItemList');
+for(const id of [13,14]){
+  const example=home+'resultados.html#resultado-'+id;
+  const item=gallery.itemListElement.find(c=>c.url===example).item;
+  assert(guide.relatedLink.includes(example)&&intro.includes('/resultados.html#resultado-'+id));
+  assert(female.image.includes(item.contentUrl)&&!item.contentLocation);
+  assert.deepEqual(item.about.map(x=>x['@id']),[service,home+g+'#capilar-femenino']);
+}
 console.log('PASS: 4 páginas, dos ciudades, cuatro fotos, 20 ofertas e idempotencia.');
