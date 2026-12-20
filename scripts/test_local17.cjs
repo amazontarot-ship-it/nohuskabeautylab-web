@@ -44,6 +44,7 @@ const updated=require('./refuerzo_local.cjs');
 const extensions=require('./extensiones_local.cjs');
 const brows=require('./cejas_local.cjs');
 const signature=require('./signature_freckles.cjs');
+const scalpNow=require('./capilar_local.cjs');
 const lift=require('./lifting_local.cjs');
 const liftBefore=snapshot('804bbfd026c62d22028fac9f35a9e69d6edebe8b',[...lift.pages]);
 for(const [file,before] of liftBefore){
@@ -55,8 +56,8 @@ for(const [file,before] of liftBefore){
 assert.equal(bookings.get(facial.file),facial.renderBase());
 for(const [file,previous] of manual){
   const apply=file==='sitemap.xml'
-    ?xml=>signature.sitemap(brows.sitemap(extensions.sitemap(lift.sitemap(updated.sitemap(xml)))))
-    :html=>signature.format(file,brows.format(file,extensions.format(file,lift.format(file,updated.format(file,html)))));
+    ?xml=>scalpNow.sitemap(signature.sitemap(brows.sitemap(extensions.sitemap(lift.sitemap(updated.sitemap(xml))))))
+    :html=>scalpNow.format(file,signature.format(file,brows.format(file,extensions.format(file,lift.format(file,updated.format(file,html))))));
   assert.equal(read(file),apply(previous),'Integración de las rutas locales '+file);
   assert.equal(read(file),apply(read(file)),'Idempotencia de las rutas locales '+file);
 }
@@ -139,7 +140,7 @@ for (const city of ['granollers','barcelona']) {
 }
 assert.equal(bookings.get('llms.txt'),reserva.llms(published.get('llms.txt'),f=>bookings.get(f)));
 const priorDirectory=extensions.llms(lift.llms(updated.microbladingRate('llms.txt',bookings.get('llms.txt'))));
-assert.equal(read('llms.txt'),signature.llms(brows.llms(priorDirectory,read)),'Tarifas y citas directas por ciudad en llms.txt');
+assert.equal(read('llms.txt'),scalpNow.llms(signature.llms(brows.llms(priorDirectory,read))),'Tarifas y citas directas por ciudad en llms.txt');
 assert.equal(read('llms.txt'),brows.llms(read('llms.txt'),read),'Idempotencia del directorio de cejas');
 assert.equal(read('llms.txt'),reserva.llms(read('llms.txt')),'Idempotencia llms.txt');
 const routes = doc=>doc.split('## Consultas por tratamiento y estudio')[1].split('## ')[0];

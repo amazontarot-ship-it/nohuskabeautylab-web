@@ -52,9 +52,10 @@ for(const file of s.pages){
 }
 assert.equal(controls,12);
 assert.equal(images,8);
-assert.equal(s.llms(before('llms.txt')),read('llms.txt'));
+const capilar=require('./capilar_local.cjs');
+assert.equal(capilar.llms(s.llms(before('llms.txt'))),read('llms.txt'));
 assert.equal(s.llms(read('llms.txt')),read('llms.txt'));
-assert.equal(s.sitemap(before('sitemap.xml')),read('sitemap.xml'));
+assert.equal(capilar.sitemap(s.sitemap(before('sitemap.xml'))),read('sitemap.xml'));
 
 // Un mismo caso se puede consultar desde ambas ciudades. El lugar del servicio
 // no es la ubicación de la fotografía ni la dirección de la sede de Granollers.
