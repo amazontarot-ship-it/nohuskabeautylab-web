@@ -187,4 +187,4 @@ ${shared(frame[2])}
 `;
 }
 
-module.exports = {file, render, schema};
+module.exports = {file, renderBase:render, render:()=>require('./refuerzo_local.cjs').format(file,render()), schema};

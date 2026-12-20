@@ -42,11 +42,40 @@ for (const [slug,anchor,price,code] of routes) {
   const tags = read(file).match(/<a [^>]+>/g);
   assert(tags.some(t=>t.includes('href="'+action.target+'"') && t.includes('data-contact-intent="appointment"')),slug);
 }
+// En las cuatro fichas, la cita de texto lleva al mismo chat que el botón principal.
+// Comprobación independiente de las tarifas y de la procedencia, sin enviar mensajes.
+for(const [slug,id,price,code] of routes.filter(([,id,amount])=>amount===50||id==='microblading')){
+  const file='tratamientos/'+slug+'.html';
+  const page=graph(file).find(n=>n['@type']==='WebPage');
+  const service=graph(file).find(n=>n['@id']===site+file+'#'+id);
+  const anchor=read(file).match(/<a [^>]+data-cta-position="reserva-local-[^"]+"[^>]*>/g);
+  assert.equal(anchor?.length,1,file);
+  const city=slug.endsWith('-barcelona')?'barcelona':'granollers';
+  const snippets=[...read(file).matchAll(/<meta content="([^"]*)" (?:name="(?:twitter:)?description"|property="og:description")/g)].map(m=>m[1]);
+  assert.deepEqual(snippets,Array(3).fill(page.description),file);
+  assert(page.description.toLowerCase().includes(city) && page.description.includes(price+' €') && page.description.includes('WhatsApp'),file);
+  assert(page.description.length<=165,file);
+  for (const attr of ['data-contact-intent="appointment"','data-fixed-consultation=""',
+    'data-service="'+code+'"','data-studio-city="'+city+'"','href="'+service.potentialAction.target+'"'])
+    assert(anchor[0].includes(attr),file+' · '+attr);
+  const request=page.potentialAction[0];
+  assert.equal(request.target,service.potentialAction.target);
+  assert.equal(request.object['@id'],service['@id']);
+  assert.match(request.name,/por WhatsApp$/);
+  assert(!read(file).match(/href="https?:\/\/[^"]*(?:booksy|treatwell)/i));
+  const faqs=graph(file).find(n=>n['@type']==='FAQPage').mainEntity;
+  const answer=faqs.find(q=>q.name.startsWith(price===50?'¿Cuánto cuesta':'¿Qué incluyen los 257') ||
+    q.name.startsWith('¿Cuánto cuestan el microblading')).acceptedAnswer.text;
+  assert(answer.toLowerCase().includes(city),file);
+  assert(answer.includes(price+' €'),file);
+  if(price===50)assert.match(answer,/60 minutos.*vegana.*masaje facial, cervical y capilar/);
+  else assert.match(answer,/50 €.*6[-–]8 semanas|6[-–]8 semanas.*50 €/);
+}
 const html = read(facial);
 assert.doesNotMatch(html,/streetAddress|postalCode|latitude|longitude|hasMap|maps\.google|Sagrada Familia|Sant Esteve|[0-9]{5} Barcelona/i);
 assert.match(html,/<link href="https:\/\/nohuska\.com\/tratamientos\/limpieza-facial-barcelona\.html" rel="canonical"/);
 const faq = graph(facial).find(n=>n['@type']==='FAQPage');
-const visible = [...html.matchAll(/<summary>([^<]+)<\/summary><p>([^<]+)<\/p>/g)].map(m=>m.slice(1));
+const visible = [...html.matchAll(/<summary>([^<]+)<\/summary><p>(.*?)<\/p>/g)].map(m=>[m[1],m[2].replace(/<\/?a\b[^>]*>/g,'')]);
 assert.equal(visible.length,4);
 assert.deepEqual(visible,faq.mainEntity.map(q=>[q.name,q.acceptedAnswer.text]));
 const consultation = graph(facial).find(n=>n['@id']===site+facial+'#valoracion');

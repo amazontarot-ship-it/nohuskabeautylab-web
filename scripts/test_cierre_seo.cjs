@@ -28,8 +28,9 @@ for (const file of pages) {
   const currentPage = read(file);
   const local = require('./local17.cjs').format(file,actual);
   assert.deepEqual(protectedContent(local),protectedContent(prior),'Se mantienen medios y controles '+file);
-  assert.equal(micro.format(file,reserva.format(file,local)),currentPage,'Integración en versión actual '+file);
-  assert.deepEqual(protectedContent(currentPage),protectedContent(prior),'Se mantienen medios y controles en la versión actual '+file);
+  const updated=require('./refuerzo_local.cjs').format(file,micro.format(file,reserva.format(file,local)));
+  assert.equal(updated,currentPage,'Integración en versión actual '+file);
+  assert.deepEqual(protectedContent(currentPage).filter(t=>!t.includes('data-cta-position="reserva-local-')),protectedContent(prior),'Se mantienen medios y controles en la versión actual '+file);
   assert.equal(format(file,expected),expected,'Idempotencia '+file);
   assert.equal(main(actual),main(expected),'Integración '+file);
   assert.deepEqual(protectedContent(actual),protectedContent(prior),'Medios y controles '+file);

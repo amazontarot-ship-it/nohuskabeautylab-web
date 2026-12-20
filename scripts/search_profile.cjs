@@ -282,7 +282,10 @@ function format(file,h){
                'width="1086" height="1448" alt="Valentina, formadora de Nohuska Academy, muestra el perfil de Instagram de Nohuska en su móvil"');
  }
  if(!h.includes('application/ld+json'))return h;
- if(/\/(henna-lips|ritual-nohuska-masaje)-/.test(file))return require('./local17.cjs').format(file,direct.format(file,h));
+ if(/\/(henna-lips|ritual-nohuska-masaje)-/.test(file)){
+   const legacy=require('./local17.cjs').format(file,direct.format(file,h));
+   return require('./refuerzo_local.cjs').format(file,legacy);
+ }
  const url=home+(file==='index.html'?'':file);
  h=lashProfile.copy(url,h,reviews);
  if(url===lam){
@@ -387,7 +390,8 @@ function format(file,h){
  h=freckleProfile.format(file,pmuProfile.format(file,browProfile.format(file,require('./rate_contacts.cjs').format(file,h))));
  const expanded=require('./expansion_profile.cjs').format(file,direct.format(file,market.format(file,scalpProfile.format(file,h))));
  const local=require('./local17.cjs').format(file,require('./cierre_seo.cjs').format(file,expanded));
- return require('./microblading.cjs').format(file,require('./reserva_estudio.cjs').format(file,local));
+ const manual=require('./microblading.cjs').format(file,require('./reserva_estudio.cjs').format(file,local));
+ return require('./refuerzo_local.cjs').format(file,manual);
 }
 function sitemap(xml){
  const dated=xml.replace(/<url><loc>https:\/\/nohuska\.com\/([^<]*)<\/loc>(?:<lastmod>[^<]+<\/lastmod>)?<\/url>/g,(m,path)=>{
@@ -400,6 +404,6 @@ function sitemap(xml){
  });
  const expanded=require('./expansion_profile.cjs').sitemap(direct.sitemap(market.sitemap(scalpProfile.sitemap(freckleProfile.sitemap(pmuProfile.sitemap(browProfile.imageSitemap(dated)))))));
  const local=require('./local17.cjs').sitemap(require('./partner_profile.cjs').sitemap(expanded));
- return require('./microblading.cjs').sitemap(require('./reserva_estudio.cjs').sitemap(local));
+ return require('./refuerzo_local.cjs').sitemap(require('./microblading.cjs').sitemap(require('./reserva_estudio.cjs').sitemap(local)));
 }
 module.exports={format,sitemap,updateCount,info,reviews,source};

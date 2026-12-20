@@ -66,7 +66,7 @@ for(const file of files){
       assert.match(body,/Barcelona ciudad/);
       assert.doesNotMatch(body,/Granollers/i);
       facialLinks++;
-    }else if(attr(tag,'data-cta-position')?.startsWith('directo-')){
+    }else if(/^(directo-|reserva-local-)/.test(attr(tag,'data-cta-position'))){
       assert.equal(attr(tag,'data-fixed-consultation'),'',label);
       assert.equal(attr(tag,'data-contact-intent'),'appointment',label);
       assert(towns.includes(city),label);
@@ -113,8 +113,8 @@ for(const file of files){
 }
 assert.equal(allRates.size,88);
 assert.equal(professional,4);
-assert.equal(direct,6);
-assert.equal(facialLinks,8);
+assert.equal(direct,9);
+assert.equal(facialLinks,9);
 assert.equal(total-feedback-professional-direct-facialLinks,672);
 assert.equal(cityLinks,16);
 assert.equal(feedback,1);

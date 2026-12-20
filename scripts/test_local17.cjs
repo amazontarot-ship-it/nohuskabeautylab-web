@@ -39,7 +39,14 @@ function snapshot(revision,paths) {
 const original=snapshot(baseline,files);
 const published=snapshot('c65223a434a73345f4b947bd1d11d5a5e79c6728',files.concat('llms.txt'));
 const bookings=snapshot('5387f12d04df25d03b00e15dbef655c93330a053',files.concat(facial.file,'llms.txt'));
-assert.equal(bookings.get(facial.file),facial.render());
+const manual=snapshot('3ada89821e7c2f34b7069e4b70406d224b50a2e5',files.concat(facial.file));
+const updated=require('./refuerzo_local.cjs');
+assert.equal(bookings.get(facial.file),facial.renderBase());
+for(const [file,previous] of manual){
+  const apply=file==='sitemap.xml'?updated.sitemap:html=>updated.format(file,html);
+  assert.equal(read(file),apply(previous),'Integración de las rutas locales '+file);
+  assert.equal(read(file),apply(read(file)),'Idempotencia de las rutas locales '+file);
+}
 const fixed = /<(?:link|img|video|source|script src|select|option|button|input)\b[^>]*>|<(nav|h1|style|title)\b[^>]*>[^]*?<\/\1>|<a [^>]*href="(?:tel:|https:\/\/wa\.me\/)[^"]*"[^>]*>/g;
 // test_expansion comprueba el importe exacto de las tres reservas de Barcelona.
 const controls=doc=>(doc.match(fixed)||[]).filter(tag=>!tag.includes('data-cta-position="directo-'))
@@ -59,8 +66,8 @@ for (const file of files) {
     assert.equal(h.split('<lastmod>2026-12-17</lastmod>').length-1,local.pages.size);
     assert.equal(previous,reserva.sitemap(h));
     assert.equal(previous,reserva.sitemap(previous),'Idempotencia sitemap de reservas');
-    assert.equal(current,micro.sitemap(previous));
-    assert.equal(current,micro.sitemap(current),'Idempotencia sitemap de microblading');
+    assert.equal(manual.get(file),micro.sitemap(previous));
+    assert.equal(manual.get(file),micro.sitemap(manual.get(file)),'Idempotencia sitemap de microblading');
     continue;
   }
   assert.equal(h,local.format(file,prior),file);
@@ -82,7 +89,7 @@ for (const file of files) {
 
 const changed = new Set();
 for (const file of urls) {
-  const previous=bookings.get(file), current=read(file);
+  const previous=bookings.get(file), current=manual.get(file);
   assert.equal(current,micro.format(file,previous),file);
   assert.equal(current,micro.format(file,current),'Idempotencia de microblading '+file);
   if(current!==previous) changed.add(file);
@@ -107,7 +114,8 @@ for (const city of ['granollers','barcelona']) {
   assert.match(text,/Microblading manual \(257 €\)/);
   assert(text.includes('WEB-MICROBLADING-'+city.toUpperCase()+'-'));
   const localAnchor=city==='barcelona' ? 'bcn-correccion' : 'cita-microblading';
-  assert(main.includes('href="#'+localAnchor+'"'));
+  if(city==='barcelona')assert(main.includes('href="#'+localAnchor+'"'));
+  else assert(main.includes('data-cta-position="reserva-local-microblading">Pedir cita de microblading en Granollers · 257 €</a>'));
   assert.equal(main.split(' id="'+localAnchor+'"').length,2);
   assert.equal(main.includes('href="/'+pmu+'#correcciones"'),city==='granollers');
   const faq=nodes.find(n=>n['@type']==='FAQPage');

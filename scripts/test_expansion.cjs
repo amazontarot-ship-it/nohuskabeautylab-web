@@ -48,12 +48,13 @@ for(const f of files){
    assert(read('nohuska-partners.html').includes('<img src="assets/rediseno/img/valentina-academy-diciembre.webp"'));
  }
  expected=require('./local17.cjs').metadata(f,expected);
+ expected=require('./refuerzo_local.cjs').metadata(f,expected);
  if(f==='tratamientos/micropigmentacion-cejas-granollers.html'){
    expected=expected.replace('<h1>Micropigmentación de cejas en Granollers y Vallès Oriental: compara las técnicas</h1>',
      '<h1>Microblading de cejas en Granollers</h1>');
  }
  assert.deepEqual(now.match(protectedTags),expected.match(protectedTags),f);
- const established=contacts(now).filter(t=>!attr(t,'id')?.startsWith('bcn-')&&!attr(t,'data-cta-position')?.startsWith('directo-'));
+ const established=contacts(now).filter(t=>!attr(t,'id')?.startsWith('bcn-')&&!/^(directo-|reserva-local-)/.test(attr(t,'data-cta-position')));
  assert.deepEqual(established,contacts(old).map(tag=>withPrice(f,tag)),f);
  for(const tag of contacts(old)){
    if(f!=='opina.html'&&attr(tag,'href').startsWith('https:'))original++;
