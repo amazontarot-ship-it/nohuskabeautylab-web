@@ -232,7 +232,8 @@ function format(file,original){
         }
       }
       if(n===page||type==='Article'){
-        n.dateModified=date;
+        const revision=file===face?'2026-12-21':date;
+        if(!n.dateModified||n.dateModified<revision)n.dateModified=revision;
         if(descriptions.has(file))n.description=descriptions.get(file);
         if(n===page&&file===makeup)n.name=h.match(/<title>(.+?)<\/title>/)[1];
         if(n===page&&related.length)n.relatedLink=[...new Set([...(n.relatedLink||[]),...related])];
@@ -276,7 +277,7 @@ function format(file,original){
 
 function sitemap(xml){
   return xml.replace(/(<url><loc>https:\/\/nohuska\.com\/([^<]*)<\/loc>)(?:<lastmod>[^<]+<\/lastmod>)?/g,
-    (match,loc,file)=>pages.has(file)?loc+'<lastmod>'+date+'</lastmod>':match);
+    (match,loc,file)=>pages.has(file)?loc+'<lastmod>'+(file===face?'2026-12-21':date)+'</lastmod>':match);
 }
 
 function llms(s){

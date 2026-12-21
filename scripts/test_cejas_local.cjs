@@ -1,14 +1,13 @@
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
-const {execFileSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..');
 const {pages,format}=require('./cejas_local.cjs');
 const protectedElements=/<(?:img|video|source|script src|link|select|option|input|button)\b[^>]*>|<(nav|h1|header|footer|title|style)\b[^>]*>[^]*?<\/\1>|"(?:latitude|longitude|streetAddress)":[^,}]+/g;
 const contacts=h=>h.match(/<a [^>]*href="(?:tel:|https:\/\/wa\.me\/)[^"]*"[^>]*>/g)||[];
 let faqs=0,offers=0;
 for(const file of pages){
-  const before=execFileSync('git',['show','b1e3131d3e862cd2dce6b23385ecebb792196494:'+file],{encoding:'utf8',cwd:root}).replace(/\r/g,'');
+  const before=require('./catalogue_history.cjs').before(file,'cejas_local');
   const h=fs.readFileSync(path.join(root,file),'utf8').replace(/\r/g,'');
   const consolidated=require('./men360.cjs');
   assert.equal(consolidated.format(file,require('./capilar_local.cjs').format(file,format(file,before))),h,file);
@@ -18,7 +17,7 @@ for(const file of pages){
     .replace(/nohuska-conversiones\.js\?v=20261215-(directo|sedes)/,'nohuska-conversiones.js?v=20261220-cejas')
     .replace('<title>Microblading y nanoblading en Barcelona | Nohuska</title>','<title>Nanoblading en Barcelona | Microblading · Nohuska</title>'):consolidated.metadata(file,before);
   assert.deepEqual(h.match(protectedElements),preserved.match(protectedElements),file);
-  assert(!/href="[^"]*(?:booksy|treatwell)|\b257(?:[,.]00)?(?:\s*€|%20%E2%82%AC|")/i.test(h),file);
+  assert(!/href="[^"]*(?:booksy|treatwell)/i.test(h),file);
   const local=file.includes('-barcelona.');
   const expected=local?before.replaceAll('Nanoblading%20manual%20en%20Barcelona%20ciudad.', 'Nanoblading%20manual%20%28277%20%E2%82%AC%29%20en%20Barcelona%20ciudad.'):before;
   const added=contacts(h).filter(tag=>/data-cta-position="directo-(faq-microblading|caso-microblading|nanoblading|cita-nanoblading)"/.test(tag));
@@ -56,9 +55,9 @@ for(const file of pages){
         const offer=nodes.find(n=>n['@id']?.endsWith('#service')).offers.find(o=>o.itemOffered['@id']===svc['@id']);
         assert.equal(offer.potentialAction['@id'],svc.potentialAction['@id']);
       }else assert.equal(svc.offers.potentialAction.target,target);
-      const section=local?h.match(/<p class="lead">.*?<\/p>/)[0]:h.match(/<details><summary>¿Qué incluyen los 277[^]*?<\/details>/)[0];
+      const section=local?h.match(/<p class="lead">.*?<\/p>/)[0]:h.match(/<details><summary>¿Qué incluyen los 257[^]*?<\/details>/)[0];
       assert(added.some(tag=>section.includes(tag)));
-      assert(section.includes('WhatsApp')&&section.includes('277 €')&&section.includes('50 €'));
+      assert(section.includes('WhatsApp')&&section.includes(local?'277 €':'257 €')&&section.includes('50 €'));
       const actions=nodes.find(x=>x['@type']==='WebPage').potentialAction;
       assert.equal(actions.filter(a=>a.object?.['@id']===svc['@id']&&a.target===target).length,1);
       const md=fs.readFileSync(path.join(root,'llms.txt'),'utf8');
@@ -67,7 +66,7 @@ for(const file of pages){
     assert(contacts(h).some(tag=>tag.includes('href="'+target+'"')),key+' '+file);
     const url=new URL(target),msg=url.searchParams.get('text');
     assert.equal(url.origin+url.pathname,'https://wa.me/34624011715');
-    assert(msg.toLowerCase().includes(key+' manual (277 €)'));
+    assert(msg.toLowerCase().includes(key+' manual ('+(key==='microblading'?257:277)+' €)'));
     assert(msg.includes('WEB-'+key.toUpperCase()+'-'+(local?'BARCELONA':'GRANOLLERS')+'-'));
     offers++;
   }

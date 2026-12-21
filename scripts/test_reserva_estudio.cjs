@@ -13,8 +13,8 @@ const routes = [
   ['limpieza-facial-barcelona','service',50,'kbeauty'],
   ['extensiones-pestanas-granollers','pelo-a-pelo',55,'extensiones-pelo-a-pelo'],
   ['pestanas-barcelona','pelo-a-pelo',55,'pelo-a-pelo'],
-  ['micropigmentacion-cejas-granollers','microblading',277,'microblading'],
-  ['micropigmentacion-cejas-barcelona','microblading',277,'microblading'],
+  ['micropigmentacion-cejas-granollers','microblading',257,'microblading'],
+  ['micropigmentacion-cejas-barcelona','microblading',257,'microblading'],
   ['cejas-granollers','diseno-cejas',15,'diseno-cejas'],
   ['guia-tratamientos-nohuska','bcn-diseno-cejas-servicio',15,'diseno-cejas']
 ];
@@ -64,7 +64,7 @@ for(const [slug,id,price,code] of routes.filter(([,id,amount])=>amount===50||id=
   assert.match(request.name,/por WhatsApp$/);
   assert(!read(file).match(/href="https?:\/\/[^"]*(?:booksy|treatwell)/i));
   const faqs=graph(file).find(n=>n['@type']==='FAQPage').mainEntity;
-  const answer=faqs.find(q=>q.name.startsWith(price===50?'¿Cuánto cuesta':'¿Qué incluyen los 277') ||
+  const answer=faqs.find(q=>q.name.startsWith(price===50?'¿Cuánto cuesta':'¿Qué incluyen los 257') ||
     q.name.startsWith('¿Cuánto cuestan el microblading')).acceptedAnswer.text;
   assert(answer.toLowerCase().includes(city),file);
   assert(answer.includes(price+' €'),file);

@@ -10,24 +10,21 @@ const skin = tr('limpieza-facial-coreana-granollers');
 const skinBCN = tr('limpieza-facial-barcelona');
 const brows = tr('micropigmentacion-cejas-granollers');
 const browsBCN = tr('micropigmentacion-cejas-barcelona');
-// El histórico que alimenta las capas anteriores conserva la tarifa de entonces.
-// En la edición vigente, el precio inicial y el mínimo de cejas pasan a 277 €.
+// Los catálogos de origen distinguen microblading (257 €) y nanoblading (277 €).
+// No sustituir importes globalmente: los mensajes y las ofertas pertenecen a cada técnica.
 const pricePages = new Set([brows,browsBCN,tr('cejas-granollers'),tr('cejas-valles-oriental'),
   tr('nohuska-men-granollers'),tr('micropigmentacion-granollers'),tr('micropigmentacion-barcelona'),
   tr('guia-tratamientos-nohuska'),'navidad-2026.html']);
+const modified=file=>pricePages.has(file)?'2026-12-21':date;
 function microbladingRate(file,html) {
-  if (!pricePages.has(file) && file!=='llms.txt') return html;
-  return html.replace(/\b257(?= €)/g,'277')
-    .replace(/(%28|\()257(?=%20%E2%82%AC)/g,(_,prefix)=>prefix+'277')
-    .replaceAll('"price":"257.00"','"price":"277.00"')
-    .replace('277 € y 277 € respectivamente.', '277 € por cada técnica.')
-    .replace(/"dateModified":"\d{4}-\d\d-\d\d"/g,'"dateModified":"'+date+'"');
+  if (!pricePages.has(file)) return html;
+  return html.replace(/"dateModified":"\d{4}-\d\d-\d\d"/g,'"dateModified":"'+modified(file)+'"');
 }
 const descriptions = new Map([
   [skin, 'Limpieza facial en Granollers con Valentina. K-Beauty vegana con masaje facial, cervical y capilar. 50 € · unos 60 minutos. Pide cita por WhatsApp.'],
   [skinBCN, 'Limpieza facial en Barcelona ciudad: ritual coreano vegano con masaje facial, cervical y capilar. 50 € · unos 60 minutos. Valoración gratuita por WhatsApp.'],
-  [brows, 'Microblading en Granollers: diseño de cejas con Valentina y trazos manuales pelo a pelo. Primera sesión 277 €. Repaso aparte 50 €. Pide cita por WhatsApp.'],
-  [browsBCN, 'Microblading en Barcelona ciudad: 277 € la primera sesión. Nanoblading manual: 277 €. Repaso aparte de 50 € a las 6–8 semanas. Valoración gratuita por WhatsApp.']
+  [brows, 'Microblading en Granollers: diseño de cejas con Valentina y trazos manuales pelo a pelo. Primera sesión 257 €. Repaso aparte 50 €. Pide cita por WhatsApp.'],
+  [browsBCN, 'Microblading en Barcelona ciudad: 257 € la primera sesión. Nanoblading manual: 277 €. Repaso aparte de 50 € a las 6–8 semanas. Valoración gratuita por WhatsApp.']
 ]);
 const pages = new Map([
   [skin, 'hero-kbeauty'], [skinBCN, 'hero-facial-barcelona-appointment'],
@@ -36,7 +33,7 @@ const pages = new Map([
 const referrals = new Map([
   [tr('cejas-valles-oriental'), ['El microblading y el nanoblading son opciones', 'microblading', brows+'#microblading']],
   [tr('powder-brows-granollers'), ['A diferencia del microblading y el ', 'microblading', brows+'#microblading']],
-  [tr('micropigmentacion-barcelona'), ['Microblading: 277 €. Nanoblading: 277 €', 'Microblading', browsBCN]],
+  [tr('micropigmentacion-barcelona'), ['Microblading: 257 €. Nanoblading: 277 €', 'Microblading', browsBCN]],
   [tr('ritual-nohuska-masaje-granollers'), ['Esto no cambia la limpieza facial K-Beauty,', 'limpieza facial K-Beauty', skin+'#ritual']]
 ]);
 function edit(h, before, after) {
@@ -68,7 +65,7 @@ function format(file,html) {
       const data=JSON.parse(raw);
       const page=(data['@graph']||[data]).find(n=>n['@type']==='WebPage');
       if (!page) return block;
-      page.dateModified=date;
+      page.dateModified=modified(file);
       return open+JSON.stringify(data)+close;
     });
   }
@@ -101,16 +98,16 @@ function format(file,html) {
       'Puedes '+book('pedir cita para tu limpieza facial en Barcelona por WhatsApp')+' al +34 624 011 715. Dinos qué días te van bien.');
   }
   if (file===brows) {
-    change('<a href="#cita-microblading">Pedir cita de microblading en Granollers · 277 €</a>',book('Pedir cita de microblading en Granollers · 277 €'));
+    change('<a href="#cita-microblading">Pedir cita de microblading en Granollers · 257 €</a>',book('Pedir cita de microblading en Granollers · 257 €'));
     // La respuesta ampliada por cejas_local ya contiene el precio y el diseño previo.
-    if (!html.includes('En Nohuska Beauty Lab, la primera sesión de microblading en Granollers cuesta 277 €. La valoración es gratuita. Antes de empezar, Valentina dibuja la forma'))
+    if (!html.includes('En Nohuska Beauty Lab, la primera sesión de microblading en Granollers cuesta 257 €. La valoración es gratuita. Antes de empezar, Valentina dibuja la forma'))
       change('La primera sesión con Valentina incluye el diseño que apruebas antes de empezar, la elección del tono, los trazos manuales y las pautas de cuidado por escrito.',
-      'En Nohuska Beauty Lab, la primera sesión de microblading en Granollers cuesta 277 €. Valentina te muestra el diseño antes de empezar. Incluye la elección del tono, los trazos manuales pelo a pelo y las pautas de cuidado por escrito.');
+      'En Nohuska Beauty Lab, la primera sesión de microblading en Granollers cuesta 257 €. Valentina te muestra el diseño antes de empezar. Incluye la elección del tono, los trazos manuales pelo a pelo y las pautas de cuidado por escrito.');
   }
   if (file===browsBCN) {
     change('<a href="#microblading">pedir cita para microblading en Barcelona por WhatsApp</a>',book('pedir cita para microblading en Barcelona por WhatsApp'));
     change('En Barcelona ciudad, la primera sesión de <a href="#microblading"', 'En Nohuska Beauty Lab en Barcelona ciudad, la primera sesión de <a href="#microblading"');
-    change('manual cuesta 277 €. La de <a href="#nanoblading"', 'manual cuesta 277 €. Valentina dibuja la forma contigo antes de trazar los pelos. La sesión de <a href="#nanoblading"');
+    change('manual cuesta 257 €. La de <a href="#nanoblading"', 'manual cuesta 257 €. Valentina dibuja la forma contigo antes de trazar los pelos. La sesión de <a href="#nanoblading"');
   }
   const questions = new Map([...html.matchAll(/<details><summary>([^<]+)<\/summary><p>([^]*?)<\/p><\/details>/g)]
     .map(([,name,body])=>[name,body.replace(/<[^>]*>/g,'')]));
@@ -121,7 +118,7 @@ function format(file,html) {
     if (!page) return block;
     const service = nodes.find(n=>n['@id']===url+(isSkin?'#service':'#microblading'));
     if (service.potentialAction.target!==target) throw Error('Cita y servicio no coinciden: '+file);
-    page.dateModified = date;
+    page.dateModified=modified(file);
     page.description = description;
     if (isSkin) {
       const photo=html.match(/<img alt="([^"]*)"[^>]*src="([^"]+)"/);
@@ -142,7 +139,7 @@ function format(file,html) {
 }
 function sitemap(xml) {
   return xml.replace(/(<url><loc>https:\/\/nohuska\.com\/([^<]+)<\/loc>)(?:<lastmod>[^<]+<\/lastmod>)?/g,
-    (match,loc,file)=>pages.has(file)||referrals.has(file)||pricePages.has(file) ? loc+'<lastmod>'+date+'</lastmod>' : match);
+    (match,loc,file)=>pages.has(file)||referrals.has(file)||pricePages.has(file) ? loc+'<lastmod>'+modified(file)+'</lastmod>' : match);
 }
 module.exports = {pages,referrals,metadata,format,sitemap,microbladingRate};
 if (require.main===module) {

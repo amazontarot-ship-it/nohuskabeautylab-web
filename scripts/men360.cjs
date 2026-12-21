@@ -200,7 +200,7 @@ function llms(t){
    'línea de estética masculina de Nohuska Beauty Lab. Cita previa con las mismas tarifas en Granollers (Vallès Oriental) y [Barcelona ciudad]('+site+men+'#cita-barcelona).')
   .replace('K-Beauty Luxury Facial, 50 € / unos 60 minutos. Elige cita o valoración de la piel gratuita.',
    'K-Beauty Luxury Facial, 50 € / unos 60 minutos, cosmética vegana y masaje facial, cervical y capilar. [Primera limpieza facial masculina en Barcelona]('+site+skin+'#facial-hombre). Valoración de la piel gratuita.')
-  .replace('micropigmentacion-cejas-granollers.html#cejas-masculinas): microblading 277','nohuska-men-granollers.html#tarifa-men-nanoblading): microblading 277')
+  .replace('micropigmentacion-cejas-granollers.html#cejas-masculinas): microblading 257','nohuska-men-granollers.html#tarifa-men-microblading): microblading 257')
   .replace('Valentina se desplaza a centros de estética, clínicas y peluquerías de Barcelona','Valentina se desplaza a centros de estética, clínicas, barberías y peluquerías de Barcelona')
   .replace(/### Formación y regalos\n(?!\n\[Nohuska Academy)/,'### Formación y regalos\n\n[Nohuska Academy]('+site+school+'): formación privada 1:1 con Valentina en Granollers (Vallès Oriental). El dossier de cada programa detalla requisitos, práctica y duración. Para recibir a una profesional en tu centro, consulta [Partners]('+site+partner+').\n');
 }

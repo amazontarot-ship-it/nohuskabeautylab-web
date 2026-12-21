@@ -2,13 +2,11 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
-const {execFileSync}=require('node:child_process');
 const s=require('./signature_freckles.cjs');
 const root=path.resolve(__dirname,'..');
 const base='https://nohuska.com/';
-const ref='e0409ffe376b0cc5582c8488337bddcff6c6842b';
 const read=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r/g,'');
-const before=f=>execFileSync('git',['show',ref+':'+f],{cwd:root,encoding:'utf8'}).replace(/\r/g,'');
+const before=f=>require('./catalogue_history.cjs').before(f,'signature_freckles');
 const graph=h=>[...h.matchAll(/<script type="application\/ld\+json"[^>]*>([^]*?)<\/script>/g)]
   .flatMap(m=>{const obj=JSON.parse(m[1]);return obj['@graph']||[obj]});
 const keep=h=>h.match(/<(header|footer|nav|h1|style|select|button)\b[^>]*>[^]*?<\/\1>|<(?:link|video|source|input|script src)\b[^>]*>|<a [^>]*href="(?:tel:|https:\/\/wa.me\/)[^"]*"[^>]*>[^]*?<\/a>|"(?:latitude|longitude|streetAddress|postalCode)":[^,}]+/g);
@@ -27,7 +25,7 @@ for(const file of s.pages){
   const sources=d=>(d.match(/<img\b[^>]*>/g)||[]).map(t=>t.replace(/ (?:alt|width|height)="[^"]*"/g,''));
   assert.deepEqual(sources(h),sources(orig),file);
   const nodes=graph(h),page=nodes.find(n=>['WebPage','CollectionPage'].includes(n['@type']));
-  assert.equal(page.dateModified,'2026-12-20');
+  assert.equal(page.dateModified,file.endsWith('/micropigmentacion-granollers.html')?'2026-12-21':'2026-12-20');
   assert.equal(page.url,url);
   if(file!=='resultados.html'){
     const image=page.primaryImageOfPage.contentUrl;

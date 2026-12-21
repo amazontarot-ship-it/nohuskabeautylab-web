@@ -66,7 +66,7 @@ function format(file,html){
     const nodes=data['@graph']||[data];
     const page=nodes.find(o=>o['@type']==='WebPage');
     if (!page) return block;
-    page.dateModified=date;
+    if(!page.dateModified||page.dateModified<date)page.dateModified=date;
     const faq=nodes.find(o=>o['@type']==='FAQPage');
     for (const q of faq.mainEntity) if (faqs.has(q.name)) q.acceptedAnswer.text=faqs.get(q.name);
     const service=nodes.find(o=>o['@id']===base+file+'#service');

@@ -22,7 +22,7 @@ const faq=fixedLinks(html.replace(/<noscript>[\s\S]*?<\/noscript>/g,''));
 const officialLine=one(llms.split(/\r?\n/).filter(s=>s.includes(']('+page+'#reservar)')),'Reserva oficial en llms.txt');
 const priceLine=one(llms.split(/\r?\n/).filter(s=>s.includes(']('+page+'):')),'Tarifas en llms.txt');
 const choices=[
-  ['microblading','cita-microblading','microblading',277,/microblading manual/i],
+  ['microblading','cita-microblading','microblading',257,/microblading manual/i],
   ['nanoblading','nanoblading','nanoblading',277,/nanoblading manual/i],
   ['powder-brows','cita-powder-brows','powder_brows',287,/powder brows/i],
   ['tecnica-mixta','cita-tecnica-mixta','tecnica_mixta',327,/técnica mixta/i],
@@ -104,7 +104,7 @@ for(const key of ['retoque-antiguo','trabajo-otro-centro']){
   assert.equal(attr(option,'data-reference-service'),'correccion');
   assert.match(attr(option,'data-booking-message'),/valoración gratuita.*desde 350 €/i);
 }
-assert.match(priceLine,/Microblading: 277 €.*Nanoblading manual: 277 €, sin repaso.*Powder Brows: 287 €.*Técnica mixta: 327 €.*6-8 semanas: 50 €.*anual: 177 €.*desde 350 €/i);
+assert.match(priceLine,/Microblading: 257 €.*Nanoblading manual: 277 €, sin repaso.*Powder Brows: 287 €.*Técnica mixta: 327 €.*6-8 semanas: 50 €.*anual: 177 €.*desde 350 €/i);
 for(const m of llms.matchAll(/\]\(([^)]+)\)/g))if(m[1].startsWith(page+'#'))anchor(m[1].split('#')[1]);
 for(const id of ['reservar','precios','resultados','resultado-nanoblading','valoracion-gratuita','correcciones'])anchor(id);
 const resultAnchor=html.indexOf(anchor('resultado-nanoblading')), gallery=html.indexOf(anchor('resultado'));
@@ -123,7 +123,7 @@ const bcnService=one(nodes(bcnHtml).filter(n=>n['@id']===bcnPage+'#service'),'Se
 assert.equal(bcnService['@type'],'Service');
 const bcnOffers=bcnService.offers;
 assert.deepEqual(bcnOffers.map(o=>[o.name,o.price,o.priceCurrency]),[
-  ['Nanoblading manual','277.00','EUR'],['Microblading manual','277.00','EUR']
+  ['Nanoblading manual','277.00','EUR'],['Microblading manual','257.00','EUR']
 ]);
 for(const [i,key] of ['nanoblading','microblading'].entries()){
   const offer=bcnOffers[i],local=byId(page+'#'+key).offers, target=bcnPage+'#'+key;

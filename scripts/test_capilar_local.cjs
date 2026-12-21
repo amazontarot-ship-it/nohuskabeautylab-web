@@ -11,7 +11,7 @@ const [b,g]=profile.pages;
 const sitemap=read('sitemap.xml');
 for(const [f,fn] of [['llms.txt',profile.llms],['sitemap.xml',profile.sitemap]]){
  const men360=require('./men360.cjs');
- assert.equal((f==='llms.txt'?men360.llms:men360.sitemap)(fn(old(f))),read(f)); assert.equal(fn(read(f)),read(f));
+ assert.equal((f==='llms.txt'?men360.llms:men360.sitemap)(fn(require('./catalogue_history.cjs').before(f,'capilar_local'))),read(f)); assert.equal(fn(read(f)),read(f));
 }
 const files=Array.from(profile.pages);
 for(const f of files){

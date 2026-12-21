@@ -8,6 +8,7 @@ const guide = 'guias/lifting-o-extensiones-pestanas.html';
 const index = 'tratamientos/guia-tratamientos-nohuska.html';
 const pages = new Set([treatment, hub, region, barcelona, guide, index, 'mapa-del-sitio.html','navidad-2026.html','index.html']);
 const date = '2026-12-20';
+const modified=file=>[hub,barcelona,index,'navidad-2026.html'].includes(file)?'2026-12-21':date;
 const retired = /click(?:[ _+-]|%20|%2d)*lash(?:es)?/i;
 const texts = {
   [treatment]: ['Extensiones de pestañas en Granollers · 55 € | Nohuska',
@@ -20,6 +21,7 @@ const texts = {
   [guide]: [null, '¿Curvatura sin fibras o más longitud? Compara lifting coreano y extensiones pelo a pelo o de volumen en Granollers. Valoración gratuita.']
 };
 function metadata(file, html) {
+  if (file===hub) html=html.replace(/nohuska-conversiones\.js\?v=202612(?:15-directo|20-extensiones)/,'nohuska-conversiones.js?v=20261221-sedes');
   const values = texts[file];
   if (!values) return html;
   const [title, description] = values;
@@ -130,7 +132,7 @@ function schema(file,html) {
       });
     }
     if(x['@type']==='WebPage'||x['@type']==='CollectionPage'){
-      if(x.dateModified)x.dateModified=date;
+      if(x.dateModified)x.dateModified=modified(file);
       if(texts[file])x.name=title;
     }
     if(x.description && retired.test(x.description) && desc)x.description=desc;
@@ -143,14 +145,24 @@ function schema(file,html) {
     (all,open,json,end)=>open+JSON.stringify(clean(JSON.parse(json)))+end);
 }
 function format(file,h) {
-  if(!pages.has(file)||!retired.test(h))return h;
+  if(!pages.has(file))return h;
+  if(file===barcelona){
+    // El enlace de la ficha y el de cada Service deben abrir exactamente el mismo mensaje.
+    for(const [name,price] of [['Lifting coreano sin tinte',45],['Lifting coreano con tinte vegano',55]]){
+      const label=encodeURIComponent(name), city='%20en%20Barcelona%20ciudad.';
+      h=h.replaceAll(label+city,label+'%20%28'+price+'%20%E2%82%AC%29'+city);
+    }
+    h=h.replace('"dateModified":"2026-12-20"','"dateModified":"'+modified(file)+'"');
+  }
+  if(file===hub)h=metadata(file,h);
+  if(!retired.test(h))return file===index?require('./guia_local.cjs').format(h):h;
   const body=metadata(file,h).replace(/<main\b[^]*?<\/main>/,m=>related(file,m));
   const fresh = file===treatment || file===hub ? body.replace('nohuska-conversiones.js?v=20261215-directo','nohuska-conversiones.js?v=20261220-extensiones') : body;
   const result=schema(file,fresh.replaceAll('pelo%20a%20pelo%2C%20volumen%20o%20Click%20Lash','pelo%20a%20pelo%20o%20volumen%20%2855%20%E2%82%AC%29')
     .replaceAll('pelo%20a%20pelo%2C%20volumen%20y%20Click%20Lash','pelo%20a%20pelo%20y%20volumen')
     .replaceAll('coreano%2C%20Click%20Lash%20y','coreano%20y'));
   assertClean(file,result);
-  return result;
+  return file===index?require('./guia_local.cjs').format(result):result;
 }
 function assertClean(file,result) {
   const hit = result.match(/.{0,65}click(?:[ _+-]|%20|%2d)*lash.{0,45}/i);
@@ -169,6 +181,6 @@ function llms(text) {
 }
 function sitemap(xml) {
   return xml.replace(/(<url><loc>https:\/\/nohuska\.com\/([^<]*)<\/loc>)(?:<lastmod>[^<]+<\/lastmod>)?/g,
-    (all,loc,file)=>pages.has(file||'index.html') ? loc+'<lastmod>'+date+'</lastmod>':all);
+    (all,loc,file)=>pages.has(file||'index.html') ? loc+'<lastmod>'+modified(file)+'</lastmod>':all);
 }
 module.exports={pages,format,metadata,llms,sitemap};

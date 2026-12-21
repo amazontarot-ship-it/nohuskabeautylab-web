@@ -16,7 +16,7 @@ const contacts=doc=>doc.match(/<a [^>]*href="(?:tel:|https:\/\/wa.me\/)[^"]*"[^>
 const attr=(tag,name)=>tag.match(new RegExp(' '+name+'="([^"]*)"'))?.[1];
 // Los cuatro mensajes originales de Barcelona solo añaden el importe de la cita.
 const quoted=new Map([
- ['tratamientos/micropigmentacion-cejas-barcelona.html#microblading',277],
+ ['tratamientos/micropigmentacion-cejas-barcelona.html#microblading',257],
  ['tratamientos/micropigmentacion-cejas-barcelona.html#nanoblading',277],
  ['tratamientos/pestanas-barcelona.html#pelo-a-pelo',55],
  ['tratamientos/pestanas-barcelona.html#volumen',55]
@@ -72,9 +72,8 @@ for(const f of files){
  const established=contacts(withOriginalRates).filter(t=>!attr(t,'id')?.startsWith('bcn-')&&!/^(directo-|reserva-local-)/.test(attr(t,'data-cta-position')));
  const historical=contacts(old).map(tag=>withPrice(f,tag));
  if (extensions.pages.has(f)) {
-   const priorBatch=require('node:child_process').execFileSync('git',['show','86b1380f6ae681bc948e11e87ee8a5a9005ef768:'+f],{cwd:root,encoding:'utf8'}).replace(/\r/g,'');
-   const priorContacts=contacts(priorBatch).filter(t=>!attr(t,'id')?.startsWith('bcn-')&&!/^(directo-|reserva-local-)/.test(attr(t,'data-cta-position')));
-   assert.deepEqual(priorContacts,historical,f);
+   const priorBatch=require('./catalogue_history.cjs').before(f,'extensiones_local');
+   assert.deepEqual(contacts(priorBatch).filter(t=>!attr(t,'id')?.startsWith('bcn-')&&!/^(directo-|reserva-local-)/.test(attr(t,'data-cta-position'))),historical,f);
    const assembled=require('./capilar_local.cjs').format(f,brows.format(f,extensions.format(f,priorBatch)));
    assert.equal(now,require('./men360.cjs').format(f,assembled),f+': extensiones, cejas y enlaces por ciudad');
  } else assert.deepEqual(established,historical,f);
@@ -84,6 +83,14 @@ for(const f of files){
  }
  const ld=[...now.matchAll(/<script type="application\/ld\+json"[^>]*>([^]*?)<\/script>/g)]
   .map(m=>JSON.parse(m[1])).flatMap(x=>x['@graph']||[x]);
+ if(f==='tratamientos/pestanas-barcelona.html'){
+   for(const [id,price] of [['lifting-sin-tinte',45],['lifting-con-tinte',55]]){
+     const [tag]=contacts(now).filter(t=>attr(t,'id')===id);
+     const url=attr(tag,'href'), message=new URL(url).searchParams.get('text');
+     assert(message.includes('('+price+' €) en Barcelona ciudad.'),id);
+     assert.equal(ld.find(n=>n['@id']?.endsWith('#'+id)).potentialAction.target,url);
+   }
+ }
  for(const tag of contacts(now).filter(t=>attr(t,'id')?.startsWith('bcn-'))){
    const code=attr(tag,'data-service'),id='bcn-'+code,target=attr(tag,'href');
    assert.equal(attr(tag,'id'),id);

@@ -122,14 +122,14 @@ for (const city of ['granollers','barcelona']) {
   const booking=main.match(/<a data-cta-position="directo-microblading"[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/);
   assert.match(main,/<h1>Microblading[^<]+<\/h1>/);
   assert(main.indexOf(booking[0])<main.search(/nanoblading manual/i),file);
-  assert.match(booking[2],/microblading.+277 €/);
+  assert.match(booking[2],/microblading.+257 €/);
   assert.equal(booking[1],service.potentialAction.target);
   const text=new URL(booking[1]).searchParams.get('text');
-  assert.match(text,/Microblading manual \(277 €\)/);
+  assert.match(text,/Microblading manual \(257 €\)/);
   assert(text.includes('WEB-MICROBLADING-'+city.toUpperCase()+'-'));
   const localAnchor=city==='barcelona' ? 'bcn-correccion' : 'cita-microblading';
   if(city==='barcelona')assert(main.includes('href="#'+localAnchor+'"'));
-  else assert(main.includes('data-cta-position="reserva-local-microblading">Pedir cita de microblading en Granollers · 277 €</a>'));
+  else assert(main.includes('data-cta-position="reserva-local-microblading">Pedir cita de microblading en Granollers · 257 €</a>'));
   assert.equal(main.split(' id="'+localAnchor+'"').length,2);
   assert.equal(main.includes('href="/'+pmu+'#correcciones"'),city==='granollers');
   const faq=nodes.find(n=>n['@type']==='FAQPage');

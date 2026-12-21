@@ -492,7 +492,7 @@ for (const technique of ["nanoblading","microblading"]) {
   assert.deepEqual(contactSnapshot(other),fixed);
   for (const a of bookings) {
     assert.equal(a.href,rate.href);
-    assert.match(paramsOf(a),new RegExp(technique+" manual \\(277 €\\) en Barcelona ciudad","i"));
+    assert.match(paramsOf(a),new RegExp(technique+" manual \\("+(technique==="microblading"?257:277)+" €\\) en Barcelona ciudad","i"));
     assert.ok(paramsOf(a).endsWith("WEB-"+technique.toUpperCase()+"-BARCELONA-CHATGPT"));
     a.click();
   }

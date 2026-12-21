@@ -6,7 +6,7 @@ const plain=s=>s.replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' 
 const expected={
  'cejas-granollers':[
   ['Mantenimiento de cejas con depilación','10 €'],['Diseño de cejas personalizado con depilación','15 €'],['Tinte híbrido de cejas con visagismo','35 €'],['Laminado de cejas sin tinte','45 €'],['Natural Brow™ Firma','55 €'],
-  ['Microblading','277 €'],['Nanoblading Firma','277 €'],['Powder Brows','287 €'],['Técnica mixta','327 €'],['Corrección de trabajos antiguos','Desde 350 €'],['Repaso a las 6-8 semanas','50 €'],['Retoque anual','177 €'],['Valoración personalizada','Gratis']],
+  ['Microblading','257 €'],['Nanoblading Firma','277 €'],['Powder Brows','287 €'],['Técnica mixta','327 €'],['Corrección de trabajos antiguos','Desde 350 €'],['Repaso a las 6-8 semanas','50 €'],['Retoque anual','177 €'],['Valoración personalizada','Gratis']],
  'pestanas-granollers':[
   ['Tinte de pestañas','10 €'],['Lifting coreano sin tinte','45 €'],['Lifting coreano con tinte vegano','55 €'],['Korean Gaze™ Firma','85 €'],['Primera puesta pelo a pelo o volumen','55 €'],['Relleno','35 €']],
  'micropigmentacion-labios-granollers':[
@@ -18,7 +18,7 @@ const expected={
  'micropigmentacion-capilar-granollers':[
   ['Entradas','450 €'],['Coronilla','Desde 650 €'],['Densidad capilar localizada','Desde 550 €'],['Micropigmentación capilar completa','Desde 1.200 €'],['Densidad capilar femenina','Desde 750 €'],['Mantenimiento anual','Desde 250 €'],['Camuflaje de cicatrices localizadas','Desde 297 €'],['Camuflaje de cicatrices FUE','Desde 397 €'],['Camuflaje de cicatriz FUT/FUSS','Desde 497 €'],['Densificación después de injerto capilar','Desde 597 €'],['Valoración capilar personalizada','Gratis']],
  'nohuska-men-granollers':[
-  ['Mantenimiento de cejas masculino','15 €'],['Diseño de cejas masculino Premium','25 €'],['Laminado de cejas masculino','45 €'],['Laminado con tinte híbrido','55 €'],['Laminado o alisado de bigote','49 €'],['K-Beauty Luxury Facial','50 €'],['Microblading','277 €'],['Nanoblading Firma','277 €'],['Powder Brows','287 €'],['Técnica mixta','327 €'],['Corrección de trabajos antiguos','Desde 350 €'],['Repaso a las 6–8 semanas','50 €'],['Retoque anual','177 €'],['Men Essential','72 €'],['Men Signature','90 €'],['Men Total','137 €'],['Men Diamond','177 €']]
+  ['Mantenimiento de cejas masculino','15 €'],['Diseño de cejas masculino Premium','25 €'],['Laminado de cejas masculino','45 €'],['Laminado con tinte híbrido','55 €'],['Laminado o alisado de bigote','49 €'],['K-Beauty Luxury Facial','50 €'],['Microblading','257 €'],['Nanoblading Firma','277 €'],['Powder Brows','287 €'],['Técnica mixta','327 €'],['Corrección de trabajos antiguos','Desde 350 €'],['Repaso a las 6–8 semanas','50 €'],['Retoque anual','177 €'],['Men Essential','72 €'],['Men Signature','90 €'],['Men Total','137 €'],['Men Diamond','177 €']]
 };
 // Check the links independently of the generator, including links on pages
 // whose general WhatsApp destination changes with the selected technique.
@@ -62,10 +62,10 @@ for(const file of ['llms.txt','navidad-2026.html',...['cejas-granollers','cejas-
   'micropigmentacion-cejas-granollers','micropigmentacion-cejas-barcelona','nohuska-men-granollers'
 ].map(slug=>'tratamientos/'+slug+'.html')]){
  const html=read(file);
- assert.doesNotMatch(html,/\b257 €|(?:%28|\()257%20%E2%82%AC|"price":\s*"257\.00"/i,file);
- assert(html.includes('277 €'),file+': tarifa inicial de cejas');
+ assert.doesNotMatch(html,/microblading(?: manual| masculino)?(?: · |: |%20(?:manual%20)?(?:%28|\()| \()277(?: €|%20%E2%82%AC)|nanoblading(?: manual)?(?: · |: |%20(?:manual%20)?(?:%28|\()| \()257(?: €|%20%E2%82%AC)/i,file);
+ assert(html.includes('257 €'),file+': tarifa inicial de cejas');
 }
-for(const [id,label] of [['microblading','Microblading manual · 277 €'],['nanoblading','Nanoblading manual · 277 €'],['powder-brows','Powder Brows · 287 €'],['tecnica-mixta','Técnica mixta · 327 €'],['correccion','Corrección de un trabajo antiguo · Desde 350 €'],['repaso-nohuska','Repaso de Nohuska a las 6-8 semanas · 50 €']])assert.equal(general.match(new RegExp('<option\\b(?=[^>]*id="opcion-'+id+'")[^>]*>([^<]+)</option>'))?.[1],label);
+for(const [id,label] of [['microblading','Microblading manual · 257 €'],['nanoblading','Nanoblading manual · 277 €'],['powder-brows','Powder Brows · 287 €'],['tecnica-mixta','Técnica mixta · 327 €'],['correccion','Corrección de un trabajo antiguo · Desde 350 €'],['repaso-nohuska','Repaso de Nohuska a las 6-8 semanas · 50 €']])assert.equal(general.match(new RegExp('<option\\b(?=[^>]*id="opcion-'+id+'")[^>]*>([^<]+)</option>'))?.[1],label);
 assert(men.includes('Diseño de cejas masculino Premium · 25 €'));assert(men.includes('Laminado o alisado de bigote · 49 €'));
 for(const file of ['cejas-granollers','cejas-valles-oriental','micropigmentacion-cejas-granollers','micropigmentacion-cejas-barcelona','guia-tratamientos-nohuska','micropigmentacion-barcelona','nohuska-men-granollers']){
  const html=read('tratamientos/'+file+'.html');
@@ -84,11 +84,11 @@ for(const [slug,price] of [['camuflaje-ojeras-granollers','297'],['facial-contou
  assert(html.includes('<p>'+answer+'</p>'),slug+': visible and structured prices agree');
  assert(!html.includes('El precio es a valoración'),slug+': old price wording removed');
 }
-for(const [id,price] of [['microblading','277.00'],['nanoblading','277.00']])assert.equal(graph(general).find(v=>v['@id']?.endsWith('#'+id)).offers.price,price);
+for(const [id,price] of [['microblading','257.00'],['nanoblading','277.00']])assert.equal(graph(general).find(v=>v['@id']?.endsWith('#'+id)).offers.price,price);
 const bigote=read('tratamientos/laminado-bigote-granollers.html');assert.equal(graph(bigote).find(v=>v['@type']==='Service').offers.price,'49.00');
 for(const link of bigote.matchAll(/href="(https:\/\/wa\.me\/[^\"]+)"/g))assert(!new URL(link[1]).searchParams.get('text').includes('48 €'));
 const lips=read('tratamientos/micropigmentacion-labios-granollers.html');assert(graph(lips).find(v=>v['@type']==='Service').offers.description.includes('Dark Lips: desde 350 €.'));
-const llms=read('llms.txt');for(const text of ['Microblading: 277 €. Nanoblading manual: 277 €','Powder Brows: 287 €. Técnica mixta: 327 €','Neutralización Dark Lips: desde 350 €.','Premium con visagismo, diseño personalizado y depilación 25 €','49 €, unos 50 minutos'])assert(llms.includes(text),text);
+const llms=read('llms.txt');for(const text of ['Microblading: 257 €. Nanoblading manual: 277 €','Powder Brows: 287 €. Técnica mixta: 327 €','Neutralización Dark Lips: desde 350 €.','Premium con visagismo, diseño personalizado y depilación 25 €','49 €, unos 50 minutos'])assert(llms.includes(text),text);
 for(const file of ['tratamientos/lifting-pestanas-granollers.html','tratamientos/pestanas-granollers.html','tratamientos/guia-tratamientos-nohuska.html','guias/lifting-o-extensiones-pestanas.html','tratamientos/pestanas-valles-oriental.html','tratamientos/pestanas-barcelona.html','llms.txt']){
  const html=read(file);assert(!/45 (?:minutos|min aprox)/.test(html),file+': lifting appointment now 1 hour');
  assert(/1 hora|1 h aprox/.test(html),file+': appointment duration');
