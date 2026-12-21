@@ -66,6 +66,13 @@ for(const file of files){
       assert.match(body,/Barcelona ciudad/);
       assert.doesNotMatch(body,/Granollers/i);
       facialLinks++;
+    }else if(/^directo-densidad-(barcelona|guia)$/.test(attr(tag,'data-cta-position'))){
+      assert.equal(attr(tag,'data-fixed-consultation'),'',label);
+      assert.equal(attr(tag,'data-contact-intent'),'valuation',label);
+      assert.equal(city,'barcelona',label);
+      assert.equal(service,'capilar-femenino',label);
+      assert.match(body,/valoración gratuita.*Barcelona ciudad.*Densidad capilar femenina \(Desde 750 €\)/);
+      direct++;
     }else if(/^(directo-|reserva-local-)/.test(attr(tag,'data-cta-position'))){
       assert.equal(attr(tag,'data-fixed-consultation'),'',label);
       assert.equal(attr(tag,'data-contact-intent'),'appointment',label);
@@ -113,7 +120,7 @@ for(const file of files){
 }
 assert.equal(allRates.size,87);
 assert.equal(professional,4);
-assert.equal(direct,14); // + caso real de Granollers y cita de nanoblading en Barcelona
+assert.equal(direct,16); // 14 citas y dos valoraciones de densidad femenina en Barcelona.
 assert.equal(facialLinks,9);
 assert.equal(total-feedback-professional-direct-facialLinks,674); // + tarifa de densidad femenina en Barcelona
 assert.equal(cityLinks,16);

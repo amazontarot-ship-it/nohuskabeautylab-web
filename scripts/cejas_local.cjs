@@ -119,7 +119,8 @@ function format(file,original){
     const data=JSON.parse(raw);
     for(const node of data['@graph']||[data]){
       if(node['@type']==='WebPage'){
-        node.dateModified=date;
+        // The home page may already contain a more recent update from another treatment.
+        if(file!==home||!node.dateModified||node.dateModified<date)node.dateModified=date;
         if(descriptions.has(file))node.description=descriptions.get(file);
         if(file===bcn){
           node.name=bcnTitle;

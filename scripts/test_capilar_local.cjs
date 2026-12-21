@@ -17,11 +17,13 @@ for(const f of files){
  const h=read(f),before=old(f);
  assert.equal(profile.format(f,before),h,f);
  assert.equal(profile.format(f,h),h,'Repetición: '+f);
- const originalControls=f===b?h.replace(require('./scalp_profile.cjs').densityPrice(),''):h;
+ const originalControls=(f===b?h.replace(require('./scalp_profile.cjs').densityPrice(),''):h)
+   .replace(/<a data-cta-position="directo-densidad-(?:barcelona|guia)"[^>]*>[^<]+<\/a>/,'');
  assert.deepEqual(protectedParts(originalControls),protectedParts(before),'Controles: '+f);
  const graph=[...h.matchAll(/<script type="application\/ld\+json"[^>]*>([^]*?)<\/script>/g)].flatMap(m=>JSON.parse(m[1])['@graph']||[]);
  const page=graph.find(n=>n['@type']==='WebPage');
- assert.equal(page.dateModified,'2026-12-20');
+ assert.equal(page.dateModified,[b,files[2]].includes(f)?'2026-12-21':'2026-12-20');
+ assert(sitemap.includes('<loc>'+home+f+'</loc><lastmod>'+page.dateModified+'</lastmod>'));
  const gallery=[...h.matchAll(/"@type":"ImageObject".*?"contentUrl":"([^"]*\/capilar-[^"]+\.jpg)"/g)];
  assert(gallery.length);
  function visit(n){
@@ -67,12 +69,12 @@ assert.equal(female.availableChannel.serviceUrl,cta);
 assert(pageOf(b).significantLink.includes(cta));
 assert(female.description.includes('desde 750 €'));
 const snippet=pageOf(b).description;
-assert(snippet.includes('Densidad femenina desde 750 €')&&snippet.includes('450 € en total (3 sesiones)'));
+assert(snippet.includes('Micropigmentación capilar femenina en Barcelona desde 750 €')&&snippet.includes('450 € en total (3 sesiones)'));
 for(const name of ['name="description"','property="og:description"','name="twitter:description"'])
   assert(read(b).includes('<meta content="'+snippet+'" '+name));
 const body=read(b).split('<main').pop().split('</main>')[0];
 const intro=body.split('id="densidad-femenina"')[1].split('</section>')[0];
-assert(intro.includes('desde 750 €')&&intro.includes('/'+files[2])&&intro.includes('href="#valoracion-densidad-femenina"'));
+assert(intro.includes('desde 750 €')&&intro.includes('/'+files[2]));
 const priceLink=body.match(/<a data-smp-rate="4"[^>]+>Desde 750 €<\/a>/g);
 assert.equal(priceLink.length,1);
 const target=new URL(priceLink[0].match(/href="([^"]+)"/)[1]);
@@ -82,6 +84,22 @@ assert.equal(body.split('data-smp-target="micropigmentacion-femenina"').length,2
 assert(body.match(/<a [^>]+id="valoracion-densidad-femenina"[^>]*>/)[0].includes('href="'+female.potentialAction.target+'"'));
 assert(pageOf('tratamientos/micropigmentacion-barcelona.html').relatedLink.includes(service));
 const guide=pageOf(files[2]);
+for(const [markup,position] of [[intro,'barcelona'],[read(files[2]).split('<main').pop(),'guia']]){
+  const links=[...markup.matchAll(/<a data-cta-position="directo-densidad-([^"]+)"[^>]*>([^<]+)<\/a>/g)];
+  assert.equal(links.length,1);
+  const [[tag,slot,label]]=links;
+  assert.equal(slot,position);
+  assert.match(label,/valoración gratuita.*WhatsApp/i);
+  assert.equal(tag.match(/href="([^"]+)"/)[1],target.href);
+  for(const field of ['data-contact-intent="valuation"','data-service="capilar-femenino"','data-smp-type="smp_mujer"','data-smp-location="barcelona"'])assert(tag.includes(field));
+}
+assert(pageOf(b).significantLink.includes(target.href)&&guide.significantLink.includes(target.href));
+const offer=nodes(b).find(n=>n['@id']===home+b+'#service').hasOfferCatalog.itemListElement.find(o=>o.itemOffered['@id']===service);
+assert.equal(offer.potentialAction.target,target.href);
+assert.equal(offer.potentialAction['@type'],'CommunicateAction');
+assert(read('index.html').includes('href="/'+b+'#densidad-femenina"'));
+const entry=read('llms.txt').split('\n').find(l=>l.startsWith('- [Densidad capilar femenina en Barcelona]'));
+assert(entry.includes('desde 750 €')&&entry.includes(target.href.replaceAll('(','%28').replaceAll(')','%29')));
 assert.equal(guide.significantLink[0],cta);
 assert(!guide.relatedLink.includes(home+'resultados.html#resultado-16'));
 const gallery=nodes('resultados.html').find(n=>n['@type']==='ItemList');

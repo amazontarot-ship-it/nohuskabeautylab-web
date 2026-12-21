@@ -35,7 +35,7 @@ for (const file of pages) {
   assert.equal(require('./capilar_local.cjs').format(file,signature.format(file,withBrows)),currentPage,'Integración en versión actual '+file);
   const repriced=require('./refuerzo_local.cjs').microbladingRate(file,prior);
   const withOriginalRates='/'+file===scalp?currentPage.replace(require('./scalp_profile.cjs').densityPrice(),''):currentPage;
-  assert.deepEqual(protectedContent(withOriginalRates).filter(t=>!t.includes('data-cta-position="reserva-local-')),
+  assert.deepEqual(protectedContent(withOriginalRates).filter(t=>!/data-cta-position="(?:reserva-local-|directo-densidad-(?:barcelona|guia)")/.test(t)),
     protectedContent(signature.metadata(file,repriced)),'Se mantienen medios y controles en la versión actual '+file);
   assert.equal(format(file,expected),expected,'Idempotencia '+file);
   assert.equal(main(actual),main(expected),'Integración '+file);

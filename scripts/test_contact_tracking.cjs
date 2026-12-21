@@ -655,7 +655,8 @@ for(const [file,city,defaultType] of smpPages) {
   for(const a of contacts) {
     const type=sticky.includes(a)?defaultType:a.dataset.smpType;
     assert.ok(type);
-    checkContact(a,type,a.dataset.service,a.dataset.ctaPosition==="carta-barcelona"?"barcelona":city);
+    const bcnLink=["carta-barcelona","directo-densidad-guia"].includes(a.dataset.ctaPosition);
+    checkContact(a,type,a.dataset.service,bcnLink?"barcelona":city);
   }
   const targets=city==="barcelona" ? {...smpTargets,"valoracion-densidad-femenina":"smp_mujer"} : smpTargets;
   for(const [hash,type] of Object.entries(targets)) {

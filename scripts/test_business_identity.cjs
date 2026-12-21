@@ -139,7 +139,8 @@ for(const file of files){
        const cta=main.match(/<a [^>]+id="valoracion-densidad-femenina"[^>]+>/)[0];
        const request=new URL(cta.match(/href="([^"]+)"/)[1]).searchParams.get('text');
        assert(cta.includes('data-contact-intent="valuation"')&&/capilar femenina en Barcelona ciudad.*densidad sin rapar/i.test(request));
-       assert(main.includes('id="densidad-femenina"')&&main.includes('450 € en total por tres sesiones')&&main.includes('sin rapar parte de 750 €'));
+       assert(main.includes('id="densidad-femenina"')&&main.includes('450 € en total por tres sesiones')&&main.includes('densidad capilar femenina parte de 750 €'));
+       assert(main.includes('si es posible trabajar sin rapar')&&density.serviceType==='Densidad capilar femenina');
        const crumbs=nodes.find(x=>x['@type']==='BreadcrumbList').itemListElement;
        assert.deepEqual(crumbs.map(x=>x.item),['https://nohuska.com/',service.url]);
        for(const guide of ['mujer-densidad-entradas','precio-duracion-sesiones']){

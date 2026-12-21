@@ -75,7 +75,7 @@ for(const f of files){
    const priorBatch=require('node:child_process').execFileSync('git',['show','86b1380f6ae681bc948e11e87ee8a5a9005ef768:'+f],{cwd:root,encoding:'utf8'}).replace(/\r/g,'');
    const priorContacts=contacts(priorBatch).filter(t=>!attr(t,'id')?.startsWith('bcn-')&&!/^(directo-|reserva-local-)/.test(attr(t,'data-cta-position')));
    assert.deepEqual(priorContacts,historical,f);
-   assert.equal(now,brows.format(f,extensions.format(f,priorBatch)),f+': solo extensiones y actualización de cejas');
+   assert.equal(now,require('./capilar_local.cjs').format(f,brows.format(f,extensions.format(f,priorBatch))),f+': extensiones, cejas y enlace de densidad');
  } else assert.deepEqual(established,historical,f);
  for(const tag of contacts(old)){
    if(f!=='opina.html'&&attr(tag,'href').startsWith('https:'))original++;
