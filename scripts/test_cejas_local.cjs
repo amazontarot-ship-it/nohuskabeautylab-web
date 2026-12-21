@@ -10,12 +10,13 @@ let faqs=0,offers=0;
 for(const file of pages){
   const before=execFileSync('git',['show','b1e3131d3e862cd2dce6b23385ecebb792196494:'+file],{encoding:'utf8',cwd:root}).replace(/\r/g,'');
   const h=fs.readFileSync(path.join(root,file),'utf8').replace(/\r/g,'');
-  assert.equal(require('./capilar_local.cjs').format(file,format(file,before)),h,file);
+  const consolidated=require('./men360.cjs');
+  assert.equal(consolidated.format(file,require('./capilar_local.cjs').format(file,format(file,before))),h,file);
   assert.equal(format(file,h),h,'Idempotencia '+file);
   const manual=file.includes('micropigmentacion-cejas-');
   const preserved=manual?before
     .replace(/nohuska-conversiones\.js\?v=20261215-(directo|sedes)/,'nohuska-conversiones.js?v=20261220-cejas')
-    .replace('<title>Microblading y nanoblading en Barcelona | Nohuska</title>','<title>Nanoblading en Barcelona | Microblading · Nohuska</title>'):before;
+    .replace('<title>Microblading y nanoblading en Barcelona | Nohuska</title>','<title>Nanoblading en Barcelona | Microblading · Nohuska</title>'):consolidated.metadata(file,before);
   assert.deepEqual(h.match(protectedElements),preserved.match(protectedElements),file);
   assert(!/href="[^"]*(?:booksy|treatwell)|\b257(?:[,.]00)?(?:\s*€|%20%E2%82%AC|")/i.test(h),file);
   const local=file.includes('-barcelona.');

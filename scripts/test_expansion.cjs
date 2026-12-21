@@ -66,7 +66,7 @@ for(const f of files){
  const brows=require('./cejas_local.cjs');
  expected=brows.metadata(f,expected);
  expected=require('./signature_freckles.cjs').metadata(f,expected);
- expected=require('./capilar_local.cjs').metadata(f,expected);
+ expected=require('./men360.cjs').metadata(f,require('./capilar_local.cjs').metadata(f,expected));
  assert.deepEqual(now.match(protectedTags),expected.match(protectedTags),f);
  const withOriginalRates=f==='tratamientos/micropigmentacion-capilar-barcelona.html'?now.replace(require('./scalp_profile.cjs').densityPrice(),''):now;
  const established=contacts(withOriginalRates).filter(t=>!attr(t,'id')?.startsWith('bcn-')&&!/^(directo-|reserva-local-)/.test(attr(t,'data-cta-position')));
@@ -75,7 +75,8 @@ for(const f of files){
    const priorBatch=require('node:child_process').execFileSync('git',['show','86b1380f6ae681bc948e11e87ee8a5a9005ef768:'+f],{cwd:root,encoding:'utf8'}).replace(/\r/g,'');
    const priorContacts=contacts(priorBatch).filter(t=>!attr(t,'id')?.startsWith('bcn-')&&!/^(directo-|reserva-local-)/.test(attr(t,'data-cta-position')));
    assert.deepEqual(priorContacts,historical,f);
-   assert.equal(now,require('./capilar_local.cjs').format(f,brows.format(f,extensions.format(f,priorBatch))),f+': extensiones, cejas y enlace de densidad');
+   const assembled=require('./capilar_local.cjs').format(f,brows.format(f,extensions.format(f,priorBatch)));
+   assert.equal(now,require('./men360.cjs').format(f,assembled),f+': extensiones, cejas y enlaces por ciudad');
  } else assert.deepEqual(established,historical,f);
  for(const tag of contacts(old)){
    if(f!=='opina.html'&&attr(tag,'href').startsWith('https:'))original++;

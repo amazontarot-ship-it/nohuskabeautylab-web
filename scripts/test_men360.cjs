@@ -1,0 +1,43 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path');
+const sync=require('./men360.cjs');
+const read=f=>fs.readFileSync(path.resolve(__dirname,'..',f),'utf8').replace(/\r/g,'');
+const index=read('llms.txt').split('\n');
+const nodes=h=>[...h.matchAll(/<script type="application\/ld\+json"[^>]*>([^]*?)<\/script>/g)]
+  .flatMap(m=>{const doc=JSON.parse(m[1]);return doc['@graph']||[doc]});
+for(const f of sync.pages){
+  const h=read(f);
+  assert.equal(sync.format(f,h),h,'Repetir la edición en '+f+' no debe cambiar la página');
+  if(f==='formacion.html'){
+    const courses=nodes(h).flatMap(n=>n.mainEntity||[]).filter(n=>n['@type']==='Course');
+    assert.equal(courses.length,4);
+    for(const c of courses)assert(h.includes('id="'+c.url.split('#')[1]+'"'),c.url);
+  }
+  if(!f.includes('nohuska-men-'))continue;
+  const services=nodes(h).filter(n=>n['@type']==='Service');
+  assert.equal(services.length,17);
+  const links=new Set();
+  for(const s of services){
+    assert.equal(s.potentialAction.length,2);
+    for(const city of ['Granollers','Barcelona']){
+      const action=s.potentialAction.find(a=>a.name.includes(city));
+      assert.equal(action['@type'],'CommunicateAction');
+      const u=new URL(action.target);
+      assert.equal(u.origin+u.pathname,'https://wa.me/34624011715');
+      const msg=u.searchParams.get('text');
+      assert(msg.includes('en '+city)&&msg.includes('-'+city.toUpperCase()+'-'),s.name);
+      const amount=s.offers.price??s.offers.priceSpecification.minPrice;
+      assert(msg.includes(Number(amount)+' €'),s.name);
+      const token='[WhatsApp '+city+'](';
+      const listed=index.some(line=>{
+        if(!line.includes('#tarifa-men-')||!line.includes(token))return false;
+        return new URL(line.split(token)[1].split(')')[0]).searchParams.get('text')===msg;
+      });
+      assert(listed,s.name+' · '+city+': no coincide la carta pública');
+      links.add(msg);
+    }
+  }
+  assert.equal(links.size,34);
+}
+console.log('PASS: edición reproducible, cuatro cursos y 34 acciones distintas de Men por servicio y ciudad.');

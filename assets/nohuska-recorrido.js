@@ -44,7 +44,7 @@
       else if (original.intent === "appointment" && option.dataset.bookingDetail) selectedMessage += " Incluye " + option.dataset.bookingDetail + ". ¿Qué disponibilidad hay?";
       if (original.intent === "valuation" && option.dataset.valuationMessage) selectedMessage = option.dataset.valuationMessage;
       url.searchParams.set("text", selectedMessage + finishMessage + suffix);
-      link.href = url.toString();
+      link.href = switchTown ? withTown(url.toString(), choice.dataset.studioCity) : url.toString();
       link.dataset.service = choice.value;
       if (keepMessage || link.dataset.preserveLabel !== undefined) return;
       if (link.dataset.contactIntent === "quote") link.textContent = "Pedir presupuesto tras valoración";
@@ -52,6 +52,41 @@
       else if (original.intent === "valuation") link.textContent = "Valoración gratuita: " + technique;
       else link.textContent = "Consultar " + technique + " por WhatsApp";
     });
+  }
+  // En Men, la elección de ciudad solo afecta a esta página. Las dos consultas
+  // explícitas de la cabecera de la carta conservan siempre sus destinos.
+  var switchTown = document.querySelector("[data-men-switch]");
+  var menLinks = switchTown ? links.filter(function (original) {
+    return original.link.dataset.studioCity === "granollers" && original.link.id !== "cita-granollers";
+  }).map(function (original) { return { original: original, base: original.href }; }) : [];
+  function withTown(href, city) {
+    var url = new URL(href);
+    var parts = url.searchParams.get("text").split("\n\nReferencia: ");
+    var town = city === "barcelona" ? "Barcelona ciudad" : "Granollers";
+    parts[0] = parts[0].replace(/\bGranollers\b/g, town);
+    if (!parts[0].includes(town)) parts[0] += "\nCiudad: " + town + ".";
+    if (parts[1]) parts[1] = parts[1].replace("-GRANOLLERS-", "-" + city.toUpperCase() + "-");
+    url.searchParams.set("text", parts.join("\n\nReferencia: "));
+    return url.toString();
+  }
+  function selectTown() {
+    if (!switchTown) return;
+    var hash = window.location.hash;
+    if (choice.dataset.studioCity && hash !== "#cita-barcelona" && hash !== "#cita-granollers" && hash) return;
+    var bcn = hash === "#cita-barcelona";
+    var city = bcn ? "barcelona" : "granollers";
+    choice.dataset.studioCity = city;
+    switchTown.href = bcn ? "#cita-granollers" : "#cita-barcelona";
+    switchTown.textContent = bcn ? "Ver carta para Granollers" : "Ver carta para Barcelona";
+    document.querySelector("#carta .label").textContent = "Carta Nohuska Men · " + (bcn ? "Barcelona" : "Granollers");
+    document.querySelectorAll('a[href^="tel:"]').forEach(function (a) { a.dataset.studioCity = city; });
+    menLinks.forEach(function (item) {
+      var target = item.original;
+      target.link.dataset.studioCity = city;
+      target.href = withTown(item.base, city);
+      target.link.href = target.href;
+    });
+    update();
   }
   var manualChoice = !!choice.value;
   function followSection() {
@@ -66,6 +101,15 @@
   }
   choice.addEventListener("change", function () { manualChoice = true; update(); });
   if (finish) finish.addEventListener("input", update);
+  if (switchTown) {
+    // Al saltar por el enlace de ciudad, mantener visible el encabezado bajo la barra fija.
+    ["cita-barcelona","cita-granollers"].forEach(function (id) {
+      var anchor = document.getElementById(id);
+      if (anchor && anchor.style) anchor.style.scrollMarginTop = "15rem";
+    });
+    selectTown();
+    window.addEventListener("hashchange", selectTown);
+  }
   window.addEventListener("hashchange", followSection);
   window.addEventListener("pageshow", update);
   update();

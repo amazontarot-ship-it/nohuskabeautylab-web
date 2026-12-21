@@ -40,7 +40,7 @@ for(const name of pages){
   const finish=/data-consultation-finish/.test(html)?{value:'',addEventListener:(n,f)=>listeners['finish-'+n]=f}:null;
   const anchors=new Map([...html.matchAll(/<[a-z]+\b[^>]*>/g)].map(m=>attrs(m[0])).filter(a=>a.id&&a['data-consultation-value']).map(a=>[a.id,{dataset:{consultationValue:a['data-consultation-value']}}]));
   const location={hash:''};
-  const start=()=>vm.runInNewContext(read('assets/nohuska-recorrido.js'),{URL,document:{querySelector:s=>s==='[data-consultation-choice]'?choice:finish,querySelectorAll:()=>links,getElementById:id=>anchors.get(id)},window:{location,addEventListener:(n,f)=>listeners[n]=f}});
+  const start=()=>vm.runInNewContext(read('assets/nohuska-recorrido.js'),{URL,document:{querySelector:s=>s==='[data-consultation-choice]'?choice:s==='[data-consultation-finish]'?finish:null,querySelectorAll:()=>links,getElementById:id=>anchors.get(id)},window:{location,addEventListener:(n,f)=>listeners[n]=f}});
   start();assert.deepEqual(links,originals,'Initial advice does not inject a technique or price');
   for(let i=1;i<options.length;i++){
    choice.selectedIndex=i;listeners.change();listeners.pageshow();

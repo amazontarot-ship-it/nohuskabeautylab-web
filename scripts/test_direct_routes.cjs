@@ -89,6 +89,11 @@ for(const file of files){
       assert(target&&ids.get(target)===1,label+': falta ancla única para '+rate);
       assert(llms.includes(']('+jump+')'),label+': falta en llms.txt '+jump);
       const line=llms.split('\n').find(l=>l.includes(']('+jump+')')&&l.includes('[WhatsApp Barcelona]'));
+      const local=new URL(line.match(/\[WhatsApp Granollers\]\(([^)]+)\)/)[1]);
+      assert.equal(local.origin+local.pathname,'https://wa.me/34624011715');
+      assert.deepEqual([...local.searchParams.keys()],['text']);
+      assert.equal(local.searchParams.get('text'),message,label+': contacto Granollers distinto de la carta');
+      assert.equal(line.split('[WhatsApp Granollers]').length,2,label+': contacto duplicado');
       const alternate=new URL(line.match(/\[WhatsApp Barcelona\]\(([^)]+)\)$/)[1]);
       assert.equal(alternate.origin+alternate.pathname,'https://wa.me/34624011715');
       assert.deepEqual([...alternate.searchParams.keys()],['text']);
@@ -121,7 +126,7 @@ for(const file of files){
 assert.equal(allRates.size,87);
 assert.equal(professional,4);
 assert.equal(direct,16); // 14 citas y dos valoraciones de densidad femenina en Barcelona.
-assert.equal(facialLinks,9);
+assert.equal(facialLinks,10); // Incluye el enlace de higiene masculina de Barcelona.
 assert.equal(total-feedback-professional-direct-facialLinks,674); // + tarifa de densidad femenina en Barcelona
 assert.equal(cityLinks,16);
 assert.equal(feedback,1);

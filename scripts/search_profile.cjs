@@ -406,4 +406,5 @@ function sitemap(xml){
  const local=require('./local17.cjs').sitemap(require('./partner_profile.cjs').sitemap(expanded));
  return require('./capilar_local.cjs').sitemap(require('./signature_freckles.cjs').sitemap(require('./cejas_local.cjs').sitemap(require('./extensiones_local.cjs').sitemap(require('./lifting_local.cjs').sitemap(require('./refuerzo_local.cjs').sitemap(require('./microblading.cjs').sitemap(require('./reserva_estudio.cjs').sitemap(local))))))));
 }
-module.exports={format,sitemap,updateCount,info,reviews,source};
+const men360=require('./men360.cjs');
+module.exports={format:(file,h)=>men360.format(file,format(file,h)),sitemap:xml=>men360.sitemap(sitemap(xml)),updateCount,info,reviews,source};

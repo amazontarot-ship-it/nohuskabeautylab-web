@@ -963,4 +963,22 @@ for (const consent of ["granted", "denied"]) {
   assert.equal(page.document.getElementById("nohuska-cookie-banner").hidden, true);
   assert.equal(page.scripts().length, consent === "granted" ? 1 : 0);
 }
+// Pruebas sin tráfico: cada audiencia conserva una única señal y el consentimiento.
+for(const [page,service,audience,intent,events] of [
+  ['formacion','academy-nanoblading','student',undefined,['click_academy_whatsapp','click_academy_call']],
+  ['nohuska-partners','partners','b2b','partnership',['click_partner_whatsapp','click_partner_call']],
+  ['tratamientos/nohuska-men-granollers','men-facial','men','appointment',['click_whatsapp','booking_start','click_call']]
+]){
+  const t=createPage({url:'https://nohuska.com/'+page+'.html',inline:true,waService:service,
+    waData:{contactIntent:intent,studioCity:'barcelona'},phoneData:{contactIntent:intent,studioCity:'barcelona'}});
+  const act=()=>{t.wa.click();t.phone.click();};
+  t.run();act();t.choose('denied');act();assert.equal(t.events().length,0);
+  t.reopen();t.choose('granted');act();t.reopen();t.choose('denied');act();
+  assert.deepEqual(Array.from(t.events(),e=>e[1]),events);
+  for(const [,name,payload] of t.events()){
+    assert.equal(payload.audience,audience,name);
+    assert.equal(payload.location,{men:'barcelona',b2b:'sin-especificar',student:'granollers'}[audience]);
+    assert(!JSON.stringify(payload).includes('wa.me'));
+  }
+}
 console.log("PASS: contact events, shared inline/legacy consent, rejection, withdrawal, blocked storage, AI attribution and WhatsApp references.");

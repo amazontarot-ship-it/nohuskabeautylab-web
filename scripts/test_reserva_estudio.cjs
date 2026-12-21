@@ -76,7 +76,8 @@ assert.doesNotMatch(html,/streetAddress|postalCode|latitude|longitude|hasMap|map
 assert.match(html,/<link href="https:\/\/nohuska\.com\/tratamientos\/limpieza-facial-barcelona\.html" rel="canonical"/);
 const faq = graph(facial).find(n=>n['@type']==='FAQPage');
 const visible = [...html.matchAll(/<summary>([^<]+)<\/summary><p>(.*?)<\/p>/g)].map(m=>[m[1],m[2].replace(/<\/?a\b[^>]*>/g,'')]);
-assert.equal(visible.length,4);
+assert.equal(visible.length,5);
+assert(visible.some(([q,a])=>q.includes('masculina')&&a.includes('50 €')&&a.includes('60 minutos')&&a.includes('masaje facial, cervical y capilar')));
 assert.deepEqual(visible,faq.mainEntity.map(q=>[q.name,q.acceptedAnswer.text]));
 const consultation = graph(facial).find(n=>n['@id']===site+facial+'#valoracion');
 assert.equal(consultation.offers.price,'0.00');

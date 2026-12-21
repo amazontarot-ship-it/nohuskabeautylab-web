@@ -62,7 +62,8 @@ const desktopNav='a#dark-lips[data-fixed-consultation],a#korean-gaze[data-fixed-
 assert.equal(read(site),before(site).replace('/* ---------- Responsive ---------- */\n','$&'+desktopNav),'Only desktop menu spacing accommodates Partners');
 for(const file of ['assets/rediseno/css/indexed.css','assets/rediseno/js/site.js','robots.txt'])assert.equal(read(file),before(file),file+': no design or indexing change');
 const journey='assets/nohuska-recorrido.js';
-assert.equal(read(journey),before(journey).replace('choice.value.toUpperCase()', '(option.dataset.referenceService || choice.value).toUpperCase()'),'Only maintenance reference varies');
+const classicJourney=read(journey).replace(/  \/\/ En Men, la elección[^]*?  var manualChoice/,'  var manualChoice').replace(/  if \(switchTown\) \{\n[^]*?  window.addEventListener\("hashchange", followSection\);/,'  window.addEventListener("hashchange", followSection);').replace('switchTown ? withTown(url.toString(), choice.dataset.studioCity) : url.toString()', 'url.toString()');
+assert.equal(classicJourney,before(journey).replace('choice.value.toUpperCase()', '(option.dataset.referenceService || choice.value).toUpperCase()'),'Only maintenance reference varies');
 // Preserve consent and attribution in order, accounting for the city override and shared click guard.
 const amendedLines=new Map([
  ['      if (message.indexOf("Referencia: WEB-") === -1) {','      if (link.dataset.contactIntent !== "partnership" && message.indexOf("Referencia: WEB-") === -1) {'],

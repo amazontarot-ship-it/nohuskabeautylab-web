@@ -278,6 +278,11 @@ for(const file of files){
      assert.equal(s.offers.url,url);
    });
  }
+ if(file==='tratamientos/nohuska-men-granollers.html'){
+   for(const [name,price] of [['Laminado de cejas masculino',45],['Laminado con tinte híbrido',55],['Laminado o alisado de bigote',49],['Microblading',277],['Nanoblading',277],['Powder Brows',287],['Técnica mixta',327],['Corrección',350],['Repaso a las 6–8 semanas',50],['Retoque anual',177]]){
+     expected.push(price===350?[undefined,undefined,'350.00','EUR']:[name+' · Nohuska Men',price.toFixed(2),undefined,'EUR']);
+   }
+ }
  if(file==='tratamientos/cejas-granollers.html'){
    const catalog=nodes.find(x=>x['@id']==='https://nohuska.com/'+file+'#service').hasOfferCatalog.find(c=>c['@id'].endsWith('#carta'));
    const rates=catalog.itemListElement.map(o=>o['@type']?o:nodes.find(n=>n.offers?.['@id']===o['@id']).offers);
@@ -550,7 +555,7 @@ for(const [url,price] of shapePrices){
  assert.equal(services.length,1);
  const [s]=services;
  assert.deepEqual([s['@type'],s.offers.price,s.offers.url,s.availableChannel.serviceUrl],['Service',price,url,url]);
- assert.deepEqual(s.areaServed.map(z=>z.name),['Granollers','Vallès Oriental']);
+ assert.deepEqual(s.areaServed.map(z=>z.name),pathname.endsWith('nohuska-men-granollers.html')?['Granollers','Vallès Oriental','Barcelona']:['Granollers','Vallès Oriental']);
  const target=html.match(new RegExp('data-consultation-value="([^"]+)" id="'+hash.slice(1)+'"'))[1];
  const option=html.match(new RegExp('<option [^>]+id="'+target+'"[^>]*>'))[0];
  assert(option.includes(Number(price)+' €')&&option.includes('disponibilidad'));

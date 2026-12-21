@@ -537,6 +537,10 @@
     if (analyticsConsent !== "granted" || !window.nohuskaAnalyticsLoaded || !selectedModality()) return;
     var data = {service: serviceChoice.value, modality: selectedModality(), page_path: path,
       source: source, campaign: campaign, location: locationName};
+    if (path === "/tratamientos/nohuska-men-granollers.html") {
+      data.location = serviceChoice.dataset.studioCity || locationName;
+      data.audience = "men";
+    }
     addExtensionType(data);
     addBrowType(data);
     if (isContactQa()) { data.debug_mode = true; data.test_event = true; }
@@ -565,6 +569,18 @@
       eventData.service = serviceChoice.value;
     }
     if (link.dataset.contactIntent) eventData.contact_intent = link.dataset.contactIntent;
+    // Los clics no son solicitudes. Separar alumnado y centros de las citas de clientes.
+    if (path === "/formacion.html") {
+      eventData.location = "granollers";
+      eventData.audience = "student";
+      eventData.contact_intent = "education";
+      if (!/^academy(?:-|$)/.test(eventData.service)) eventData.service = "academy";
+      window.gtag("event", method === "call" ? "click_academy_call" : "click_academy_whatsapp", eventData);
+      return;
+    }
+    if (path === "/tratamientos/nohuska-men-granollers.html" || /^men-/.test(eventData.service)) {
+      eventData.audience = "men";
+    }
     if (link.dataset.contactIntent === "partnership") {
       eventData.location = "sin-especificar";
       eventData.audience = "b2b";

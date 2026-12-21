@@ -32,7 +32,7 @@ for (const file of pages) {
   const withExtensions=require('./extensiones_local.cjs').format(file,updated);
   const signature=require('./signature_freckles.cjs');
   const withBrows=require('./cejas_local.cjs').format(file,withExtensions);
-  assert.equal(require('./capilar_local.cjs').format(file,signature.format(file,withBrows)),currentPage,'Integración en versión actual '+file);
+  assert.equal(require('./men360.cjs').format(file,require('./capilar_local.cjs').format(file,signature.format(file,withBrows))),currentPage,'Integración en versión actual '+file);
   const repriced=require('./refuerzo_local.cjs').microbladingRate(file,prior);
   const withOriginalRates='/'+file===scalp?currentPage.replace(require('./scalp_profile.cjs').densityPrice(),''):currentPage;
   assert.deepEqual(protectedContent(withOriginalRates).filter(t=>!/data-cta-position="(?:reserva-local-|directo-densidad-(?:barcelona|guia)")/.test(t)),
