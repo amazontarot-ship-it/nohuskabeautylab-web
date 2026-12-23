@@ -125,7 +125,7 @@ for(const file of files){
 }
 assert.equal(allRates.size,87);
 assert.equal(professional,4);
-assert.equal(direct,16); // 14 citas y dos valoraciones de densidad femenina en Barcelona.
+assert.equal(direct,20); // 14 citas, dos valoraciones en Barcelona y cuatro alternativas sin script.
 assert.equal(facialLinks,10); // Incluye el enlace de higiene masculina de Barcelona.
 assert.equal(total-feedback-professional-direct-facialLinks,674); // + tarifa de densidad femenina en Barcelona
 assert.equal(cityLinks,16);

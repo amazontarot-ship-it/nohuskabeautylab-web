@@ -114,4 +114,12 @@
   window.addEventListener("pageshow", update);
   update();
   followSection();
+  // Solo sustituir los enlaces de reserva directa si el selector ya funciona.
+  var fallback = document.querySelector("[data-choice-fallback]");
+  if (fallback) {
+    document.querySelectorAll("[data-choice-enhanced]").forEach(function (field) {
+      field.hidden = false;
+    });
+    fallback.hidden = true;
+  }
 })();

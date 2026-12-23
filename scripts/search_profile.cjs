@@ -302,7 +302,7 @@ function format(file,h){
    h=h.replace('Hola Nohuska, quiero solicitar cita para diseño personalizado de cejas con depilación. ¿Qué disponibilidad tenéis?',reserve)
       .replace('Hola Nohuska, quiero información sobre diseño de cejas con visagismo y solicitar una cita.',reserve)
       .replace('Hola Nohuska, quiero solicitar cita para mantenimiento y depilación de cejas.','Hola, me gustaría reservar un mantenimiento de cejas de 10 €. ¿Qué disponibilidad tenéis?')
-      .replace(/solicitar cita para mantenimiento y depilación de cejas con (hilo|cera|pinzas)\."/g,'solicitar cita para mantenimiento y depilación de cejas de 10 € con $1. ¿Qué disponibilidad tenéis?" data-brow-maintenance=""');
+      .replace(/solicitar cita para mantenimiento y depilación de cejas con (cera|pinzas)\."/g,'solicitar cita para mantenimiento y depilación de cejas de 10 € con $1. ¿Qué disponibilidad tenéis?" data-brow-maintenance=""');
    h=h.replace('nohuska-natural-brow-granollers.html">Natural Brow™</a><span class="sig">','nohuska-natural-brow-granollers.html#natural-brow-con-tinte">Natural Brow™</a><span class="sig">');
  }
  // El resumen de búsqueda debe describir la ficha, no el catálogo común del pie.

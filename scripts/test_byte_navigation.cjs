@@ -25,7 +25,11 @@ for(const file of files){
   for(const pattern of ['id="main-nav"','class="menu-toggle"','class="mobile-bar"','class="wa-float"','nohuska-cookie-banner','data-inline-consent="true"','assets/rediseno/js/site.js','assets/nohuska-conversiones.js'])assert(html.includes(pattern),file+': '+pattern);
   assert(html.includes('tel:+34624011715'),file);
   assert(!html.includes('seo-treatment.css')&&!html.includes('class="mobile-contact"'),file+': no old layout mixed in');
-  if(html.includes('data-consultation-choice'))assert(html.includes('nohuska-recorrido.js?v='+(file==='tratamientos/nohuska-men-granollers.html'?'20261221-men':'20261208-diseno-indexadas')),file+': current selector version');
+  if(html.includes('data-consultation-choice')){
+    const enhanced=/\/(lifting-pestanas|nohuska-natural-brow)-granollers\.html$/.test(file);
+    const version=enhanced?'20261223-reservas':file==='tratamientos/nohuska-men-granollers.html'?'20261221-men':'20261208-diseno-indexadas';
+    assert(html.includes('nohuska-recorrido.js?v='+version),file+': current selector version');
+  }
  }
 }
 assert.equal(migrated,46);

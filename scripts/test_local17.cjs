@@ -49,9 +49,10 @@ const lift=require('./lifting_local.cjs');
 const liftBefore=snapshot('804bbfd026c62d22028fac9f35a9e69d6edebe8b',[...lift.pages]);
 for(const [file,before] of liftBefore){
   const bodyWithoutAnswers=h=>h.slice(h.indexOf('<body')).replace(/(<details><summary>[^<]+<\/summary><p>)[^]*?(<\/p><\/details>)/g,'$1$2');
-  assert.equal(bodyWithoutAnswers(read(file)),bodyWithoutAnswers(extensions.format(file,before)),'Misma interfaz: '+file);
+  const withFallback=require('./recuperacion.cjs').format(file,extensions.format(file,before));
+  assert.equal(bodyWithoutAnswers(read(file)),bodyWithoutAnswers(withFallback),'Misma interfaz: '+file);
   const contacts=h=>h.match(/<a [^>]+href="(?:tel:|https:\/\/wa.me\/)[^>]+>[^]*?<\/a>/g);
-  assert.deepEqual(contacts(read(file)),contacts(extensions.format(file,before)),'Mismas reservas: '+file);
+  assert.deepEqual(contacts(read(file)),contacts(withFallback),'Mismas reservas: '+file);
 }
 assert.equal(bookings.get(facial.file),facial.renderBase());
 for(const [file,previous] of manual){

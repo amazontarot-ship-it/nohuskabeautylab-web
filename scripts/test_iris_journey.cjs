@@ -15,6 +15,15 @@ let cases=0;
 for(const name of pages){
  const file='tratamientos/'+name+'.html',html=read(file),before=old(file);
  let confirmed=getOptions(before);
+ if(name==='cejas-granollers'){
+   confirmed=confirmed.filter(o=>o.textContent!=='Depilación de cejas con hilo');
+   assert.doesNotMatch(html,/\bhilo\b/i);
+   assert.doesNotMatch(read('llms.txt'),/\bhilo\b/i);
+   for(const method of ['cera','pinzas']){
+     const option=getOptions(html).find(o=>o.textContent==='Depilación de cejas con '+method);
+     assert(option?.attributes['data-booking-message'].includes('10 € con '+method+' en Granollers'));
+   }
+ }
  if(name==='micropigmentacion-cejas-granollers'){
    confirmed=confirmed.filter(o=>o.attributes.id!=='opcion-hair-stroke');
    confirmed.push({attributes:{id:'opcion-retoque-anual-cejas',value:'micropigmentacion-cejas'}});

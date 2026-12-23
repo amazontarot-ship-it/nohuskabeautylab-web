@@ -63,7 +63,16 @@ assert.equal(read(site),before(site).replace('/* ---------- Responsive ---------
 for(const file of ['assets/rediseno/css/indexed.css','assets/rediseno/js/site.js','robots.txt'])assert.equal(read(file),before(file),file+': no design or indexing change');
 const journey='assets/nohuska-recorrido.js';
 const classicJourney=read(journey).replace(/  \/\/ En Men, la elección[^]*?  var manualChoice/,'  var manualChoice').replace(/  if \(switchTown\) \{\n[^]*?  window.addEventListener\("hashchange", followSection\);/,'  window.addEventListener("hashchange", followSection);').replace('switchTown ? withTown(url.toString(), choice.dataset.studioCity) : url.toString()', 'url.toString()');
-assert.equal(classicJourney,before(journey).replace('choice.value.toUpperCase()', '(option.dataset.referenceService || choice.value).toUpperCase()'),'Only maintenance reference varies');
+const reveal=`  // Solo sustituir los enlaces de reserva directa si el selector ya funciona.
+  var fallback = document.querySelector("[data-choice-fallback]");
+  if (fallback) {
+    document.querySelectorAll("[data-choice-enhanced]").forEach(function (field) {
+      field.hidden = false;
+    });
+    fallback.hidden = true;
+  }
+`;
+assert.equal(classicJourney,before(journey).replace('choice.value.toUpperCase()', '(option.dataset.referenceService || choice.value).toUpperCase()').replace('  followSection();\n})();','  followSection();\n'+reveal+'})();'),'Maintenance reference and progressive enhancement only');
 // Preserve consent and attribution in order, accounting for the city override and shared click guard.
 const amendedLines=new Map([
  ['      if (message.indexOf("Referencia: WEB-") === -1) {','      if (link.dataset.contactIntent !== "partnership" && message.indexOf("Referencia: WEB-") === -1) {'],
