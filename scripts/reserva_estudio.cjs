@@ -56,7 +56,7 @@ function direct(source,id,city,label) {
 const travel = 'Si vienes del '+link(treatment('pestanas-valles-oriental'),'Vallès Oriental')+' o de '+link(lashesBCN,'Barcelona')+', pide tu valoración gratuita antes de desplazarte.';
 const locations = 'Atendemos al '+link(treatment('pestanas-valles-oriental'),'Vallès Oriental')+' en Granollers. También puedes reservar tu '+link(lashesBCN,'lifting en Barcelona ciudad')+' con cita previa.';
 const detail = 'El ritual de 50 € incluye limpieza, exfoliación, mascarilla e hidratación. Si te preocupan los puntos negros, Valentina valora si conviene realizar extracciones. El masaje facial, cervical y capilar está incluido.';
-function content(file,body) {
+function content(file,body,read) {
   function edit(from,to) { body = replaceOnce(body,from,to); }
   const granollers = (id,label)=>direct(body,id,'granollers',label);
   const barcelona = (id,label)=>direct(body,id,'barcelona',label);
@@ -114,11 +114,11 @@ function content(file,body) {
   return body;
 }
 
-function format(file,h) {
+function format(file,h,source=read) {
   if (file===facial.file) return facial.render();
   if (!pages.has(file)) return h;
   h = withPrices(file,h);
-  h = h.replace(/<main\b[^]*?<\/main>/,body=>content(file,body));
+  h = h.replace(/<main\b[^]*?<\/main>/,body=>content(file,body,source));
   return h.replace(/(<script type="application\/ld\+json">)([^]*?)(<\/script>)/g,(block,open,raw,close)=>{
     const data = JSON.parse(raw);
     const nodes = data['@graph']||[data];

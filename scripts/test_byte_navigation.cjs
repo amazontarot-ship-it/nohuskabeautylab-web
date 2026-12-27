@@ -26,7 +26,7 @@ for(const file of files){
   assert(html.includes('tel:+34624011715'),file);
   assert(!html.includes('seo-treatment.css')&&!html.includes('class="mobile-contact"'),file+': no old layout mixed in');
   if(html.includes('data-consultation-choice')){
-    const version='20261227-sedes2';
+    const version='20261228-sedes3';
     assert(html.includes('nohuska-recorrido.js?v='+version),file+': current selector version');
   }
  }

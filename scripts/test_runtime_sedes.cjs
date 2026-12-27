@@ -71,10 +71,13 @@ for (const city of Object.keys(branch)) {
   const shared = createPage({
     url:base + "smile.html?sede=" + city, sede:"compartida", consent:"granted",
     fixture(Element) {
-      const rate = new Element("a", reserve("Diamond Touch (55 €)"));
+      const rate = new Element("a", reserve("Diamond Touch"));
+      const tile = new Element("span"), label = new Element("span"), toggle = new Element("a");
+      rate.querySelector = s => s === ".pack-price" ? tile : null;
       rate.dataset = {
         service:"diamond-touch", studioCity:"sin-especificar",
-        hrefBarcelona:reserve("Diamond Touch (55 €) en Barcelona ciudad."),
+        priceBarcelona:"45 €",priceGranollers:"55 €",
+        hrefBarcelona:reserve("Diamond Touch (45 €) en Barcelona ciudad."),
         hrefGranollers:reserve("Diamond Touch (55 €) en Granollers.")
       };
       const fixed = new Element("a", reserve("Cita en " + opposite));
@@ -83,13 +86,21 @@ for (const city of Object.keys(branch)) {
       menu.dataset = {hrefBarcelona:"/bcn", hrefGranollers:"/gra"};
       const change = new Element("a", "/otra-sede");
       change.dataset = {...menu.dataset, cambioSede:opposite};
-      return {rate,fixed,menu,change,wa:[rate,fixed],tel:[],sticky:[],query:()=>null};
+      return {rate,tile,label,toggle,fixed,menu,change,wa:[rate,fixed],tel:[],sticky:[],
+        query:s=>s==="[data-smile-city]"?label:s==="[data-smile-switch]"?toggle:null};
     }
   });
-  const {rate, fixed, menu, change} = shared.fixture;
+  const {rate, tile, label, toggle, fixed, menu, change} = shared.fixture;
   assert.equal(menu.href, city === "barcelona" ? "/bcn" : "/gra");
   assert.equal(change.href, "/otra-sede");
-  assert(text(rate).includes("55 €") && text(rate).includes("-" + city.toUpperCase() + "-"));
+  assert.equal(tile.textContent,city==="barcelona"?"45 €":"55 €");
+  assert(text(rate).includes(tile.textContent) && text(rate).includes("-" + city.toUpperCase() + "-"));
+  assert(label.textContent.toLowerCase().includes(city));
+  assert.equal(toggle.href,"#cita-"+opposite);
+  shared.hash("cita-"+opposite);
+  assert.equal(tile.textContent,opposite==="barcelona"?"45 €":"55 €");
+  assert(text(rate).includes(tile.textContent));
+  shared.hash("cita-"+city);
   assert.equal(rate.dataset.studioCity, city);
   assert(text(fixed).includes("Cita en " + opposite));
   fixed.click();
@@ -170,6 +181,10 @@ for (const file of htmlFiles) {
       for (const [,k,v] of tag.matchAll(/ data-([\w-]+)="([^"]*)"/g)) {
         link.dataset[k.replace(/-([a-z])/g, (_,c)=>c.toUpperCase())] = v.replaceAll("&amp;", "&");
       }
+      if (file==="smile.html" && link.dataset.rateId) {
+        const price = new Element("span");
+        link.querySelector = s => s===".pack-price" ? price : null;
+      }
       anchors.push({link, original:link.href, data:{...link.dataset}});
     }
     const names = prefix => anchors.map(a=>a.link).filter(link=>link.href.startsWith(prefix));
@@ -203,6 +218,15 @@ for (const file of htmlFiles) {
       else {
         const message = text(link);
         const info = file + ": " + message;
+        if (shared && original.includes("WEB-SIGNATURE-FRECKLES-ESPANA-")) {
+          assert.deepEqual(message.match(/\d+ €/g), [city === "barcelona" ? "199 €" : "190 €"],info);
+          assert(!message.includes(city==="barcelona"?"Granollers":"Barcelona ciudad"),info);
+        }
+        if (file==="smile.html" && data.rateId) {
+          const price=require("./tarifas.cjs").tarifa(city,data.rateId).price;
+          assert.equal(link.querySelector(".pack-price").textContent,price,info);
+          if (price!=="Tras valoración") assert(message.includes(price),info);
+        }
         assert.equal(message.split("Referencia:").length, 2, info);
         assert(message.endsWith("-"+choice.toUpperCase()+"-CHATGPT"), info);
         assert(choice === "barcelona" ? /Barcelona/i.test(message.split("Referencia:")[0]) :
@@ -220,3 +244,73 @@ assert.equal(contacts,expectedContacts,"Todos los contactos de clientes de las p
 assert.equal(pages,htmlFiles.length-4,"Todo el sitio salvo Men y tres páginas sin analítica");
 assert(contacts >= 1168 && links > 2000, "Generar el HTML multisede antes de probar");
 console.log("PASS: "+pages+" páginas, "+links+" destinos y "+contacts+" contactos simulados entre ambas sedes.");
+
+// Probar también el cambio inverso: no basta con que una URL exista, el
+// fragmento tiene que llevar a la misma técnica en la otra ciudad.
+const multi = require("./multisede.cjs");
+const read = f => fs.readFileSync(path.join(__dirname, "..", f),"utf8");
+let switches=0, rates=0;
+const expectedRoutes = {
+  "micropigmentacion-cejas-granollers.html#nanoblading":"micropigmentacion-cejas-barcelona.html#nanoblading",
+  "micropigmentacion-cejas-barcelona.html#nanoblading":"micropigmentacion-cejas-granollers.html#nanoblading",
+  "micropigmentacion-cejas-barcelona.html#bcn-tecnica-mixta":"micropigmentacion-cejas-granollers.html#tecnica-mixta",
+  "pestanas-barcelona.html#lifting-con-tinte":"lifting-pestanas-granollers.html#lifting-con-tinte",
+  "pestanas-barcelona.html#volumen":"extensiones-pestanas-granollers.html#volumen",
+  "limpieza-facial-barcelona.html#ritual":"limpieza-facial-coreana-granollers.html#ritual",
+  "limpieza-facial-coreana-granollers.html#ritual":"limpieza-facial-barcelona.html#ritual",
+  "nohuska-natural-brow-granollers.html#natural-brow-con-tinte":"laminado-cejas-barcelona.html#natural-brow-con-tinte",
+  "laminado-cejas-barcelona.html#laminado-sin-tinte":"nohuska-natural-brow-granollers.html#laminado-sin-tinte"
+};
+for (const file of htmlFiles) {
+  const html=read(file);
+  const config=html.match(/<body\b[^>]*data-cambio-defecto="([^"]*)" data-cambio-anclas="([^"]*)"/);
+  if (!config) continue;
+  const bodyData={cambioDefecto:config[1],cambioAnclas:config[2].replaceAll("&amp;","&")};
+  const sede=multi.ficha(file),other=sede==="barcelona"?"granollers":"barcelona";
+  const fixture = Element => {
+    const anchors=[...html.matchAll(/<a [^>]+data-cambio-tratamiento[^>]*>/g)].map(([tag])=>{
+      assert(tag.includes('data-cambio-sede="'+other+'"'),file);
+      const el=new Element("a",tag.match(/ href="([^"]+)"/)[1]);
+      el.dataset.cambioTratamiento="";
+      return el;
+    });
+    const choice=new Element("select");
+    choice.options=[{id:"opcion-microblading",dataset:{}},{id:"opcion-nanoblading",dataset:{}}];
+    return {anchors,choice,wa:[],tel:[],sticky:[],query:s=>s==="[data-consultation-choice]"?choice:null};
+  };
+  const p=createPage({url:base+file,fixture,sede,bodyData,consent:"denied"});
+  const {anchors,choice}=p.fixture;
+  assert(anchors.length>0,file);
+  for(const [key,dest] of [["",bodyData.cambioDefecto],...new URLSearchParams(bodyData.cambioAnclas)]) {
+    p.hash(key);
+    for (const a of anchors) assert.equal(a.href,dest,file+"#"+key);
+    const u=new URL(dest,base),target=u.pathname.slice(1);
+    assert.equal(u.origin,"https://nohuska.com");
+    assert.equal(u.searchParams.get("sede")||multi.ficha(target),other,file+"#"+key);
+    if(u.hash)assert(read(target).includes('id="'+u.hash.slice(1)+'"'),dest);
+    const src=file.slice("tratamientos/".length)+"#"+key;
+    if(expectedRoutes[src]){
+      assert.equal(dest,"/tratamientos/"+expectedRoutes[src],src);
+      delete expectedRoutes[src];
+    }
+    if(file===multi.carta&&key.startsWith("tarifa-")){
+      assert.equal(u.href,multi.destino("granollers",key.slice(7)),key);
+      rates++;
+    }
+    switches++;
+  }
+  p.hash("https://example.org/");
+  for (const a of anchors) assert.equal(a.href,bodyData.cambioDefecto);
+  if(file==="tratamientos/micropigmentacion-cejas-granollers.html"){
+    for (const [i,name] of ["microblading","nanoblading"].entries()){
+      choice.selectedIndex=i;
+      choice.value=name;
+      choice.listeners.change.forEach(handler=>handler());
+      assert(anchors[0].href.endsWith("micropigmentacion-cejas-barcelona.html#"+name));
+    }
+  }
+  assert.equal(p.events().length,0);
+}
+assert.deepEqual(expectedRoutes,{});
+assert.equal(rates,88);
+console.log("PASS: "+switches+" cruces entre estudios, incluidas las "+rates+" tarifas de la carta de Barcelona.");

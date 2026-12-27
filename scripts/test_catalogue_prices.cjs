@@ -41,12 +41,14 @@ function checkRates(card,prices,men=false){
        assert.equal(link.origin+link.pathname,'https://wa.me/34624011715');
        assert(message.includes('en '+city)&&message.includes('WEB-'+id.toUpperCase()+'-'+city.toUpperCase()+'-'),id);
        assert(!message.includes(city==='Barcelona'?'Granollers':'Barcelona'),id);
-       assert(price==='Tras valoración'||message.includes('('+price+')'),id);
+       const amount=city==='Granollers'?price:require('./tarifas.cjs').tarifa('barcelona',id).price;
+       assert(amount==='Tras valoración'||message.includes('('+amount+')'),id);
      }
    }else assert(text.includes('Granollers'),id);
    assert(!text.includes('Barcelona ciudad'),id+' debe solicitar cita en Granollers');
    if(men)assert(text.includes('Nohuska Men'),id);
    if(brows.codes.includes(id))assert.equal(text,brows.message('granollers',id),id);
+   else if(card===smile)assert(!text.includes('€'),id+' sin sede');
    else if(price!=='Tras valoración')assert(text.includes('('+price+')'),id);
    if(/^(Desde |Tras valoración|Gratis)/.test(price)||/^dermapen-|skin-journey$|^men-diamond$|^capilar-/.test(id)){
      assert.equal(intent,'valuation',id);
@@ -77,15 +79,15 @@ for(const file of ['llms.txt','navidad-2026.html',...['cejas-granollers','cejas-
 ].map(slug=>'tratamientos/'+slug+'.html')]){
  const html=read(file);
  assert.doesNotMatch(html,/microblading(?: manual| masculino)?(?: · |: |%20(?:manual%20)?(?:%28|\()| \()277(?: €|%20%E2%82%AC)|nanoblading(?: manual)?(?: · |: |%20(?:manual%20)?(?:%28|\()| \()257(?: €|%20%E2%82%AC)/i,file);
- assert(html.includes('257 €'),file+': tarifa inicial de cejas');
+ assert(html.includes(file.endsWith('-barcelona.html')?'279 €':'257 €'),file+': tarifa inicial de cejas');
 }
 for(const [id,label] of [['microblading','Microblading manual · 257 €'],['nanoblading','Nanoblading manual · 277 €'],['powder-brows','Powder Brows · 287 €'],['tecnica-mixta','Técnica mixta · 327 €'],['correccion','Corrección de un trabajo antiguo · Desde 350 €'],['repaso-nohuska','Repaso de Nohuska a las 6-8 semanas · 50 €']])assert.equal(general.match(new RegExp('<option\\b(?=[^>]*id="opcion-'+id+'")[^>]*>([^<]+)</option>'))?.[1],label);
 assert(men.includes('Diseño de cejas masculino Premium · 25 €'));assert(men.includes('Laminado o alisado de bigote · 49 €'));
 for(const file of ['cejas-granollers','cejas-valles-oriental','micropigmentacion-cejas-granollers','micropigmentacion-cejas-barcelona','guia-tratamientos-nohuska','micropigmentacion-barcelona','nohuska-men-granollers']){
  const html=read('tratamientos/'+file+'.html');
- // Las únicas menciones de 297 € en la guía son los dos «desde» de rostro,
+ // Las únicas menciones de 325 € en la guía son los dos «desde» de rostro,
  // en el nombre del enlace, su etiqueta accesible y su acción estructurada.
- const facial=/(?:Blush|Camuflaje de ojeras|camuflaje en Barcelona) · [Dd]esde 297 €/g;
+ const facial=/(?:Blush|Camuflaje de ojeras|camuflaje en Barcelona) · [Dd]esde 325 €/g;
  const guide=file==='guia-tratamientos-nohuska';
  if(guide)assert.equal((html.match(facial)||[]).length,6);
  assert(!/\b(?:230|297|48|18)\s*€/.test(guide?html.replace(facial,''):html),file+': no obsolete brow/moustache prices');
@@ -119,11 +121,11 @@ for(const f of [...publicFiles,'llms.txt','sitemap.xml','assets/nohuska-conversi
 const extPage=read('tratamientos/extensiones-pestanas-granollers.html');
 for(const [city,html] of [['granollers',extPage],['barcelona',read('tratamientos/pestanas-barcelona.html')]]){
   const {price,url}=require('./tarifas.cjs').tarifa(city,'retirada-extensiones');
-  assert.equal(price,'15 €',city+': la retirada se cobra aparte');
+  assert.equal(price,city==='barcelona'?'20 €':'15 €',city+': la retirada se cobra aparte');
   assert(html.includes('id="retirada"'),city+': enlace a la retirada');
   const msg=new URL(url).searchParams.get('text');
-  assert(msg.includes('15 €')&&msg.includes('WEB-RETIRADA-EXTENSIONES-'+city.toUpperCase()+'-'),city);
-  assert(html.includes('href="'+url+'"'),city+': cita para la retirada a 15 €');
+  assert(msg.includes(price)&&msg.includes('WEB-RETIRADA-EXTENSIONES-'+city.toUpperCase()+'-'),city);
+  assert(html.includes('href="'+url+'"'),city+': cita para la retirada con su tarifa');
 }
 for(const code of ['primera-puesta','fox-eye','cat-eye','anime','medusa','natural']){
   const service='extensiones-'+code;

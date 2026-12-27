@@ -13,6 +13,8 @@ function format(html){
     // Los destinos alternativos son atributos añadidos después de esta fase.
     // Ignorarlos solo en la comparación: se conservan intactos en la guía.
     const current=html.replace(/ data-(?:cambio-sede|href-granollers|href-barcelona)="[^"]*"/g,'');
+    if(from.startsWith('Microblading:')&&current.includes('Microblading y nanoblading manual.</strong> En Granollers: 257 € y 277 €'))return;
+    if(from.startsWith('Si se ensancha')&&current.includes(to.replace('desde 750 € en ambos estudios','desde 750 € en Granollers y desde 790 € en Barcelona')))return;
     if(current.includes(to)||current.includes(to.replace('En Granollers y Barcelona ciudad, elige','En Granollers y <a href="/barcelona.html">Barcelona ciudad</a>, elige')))return;
     if(html.split(from).length!==2)throw Error('Revisar la guía de tratamientos: '+from);
     html=html.replace(from,()=>to);

@@ -14,12 +14,12 @@ const h1='Laminado de cejas en Barcelona';
 const photo='assets/rediseno/img/laminado-natural-brow-mirada-20261103.jpg';
 const ref=id=>({'@id':id});
 const cite=(city,valuation=true)=>'https://wa.me/34624011715?text='+encodeURIComponent(
-  'Hola, Nohuska. Me gustaría '+(valuation?'pedir una valoración gratuita para elegir mi laminado de cejas':'reservar un laminado de cejas')+
-  ' en '+(city==='barcelona'?'Barcelona':'Granollers')+'. ¿Qué disponibilidad tenéis?\n\nReferencia: WEB-LAMINADO-CEJAS-'+city.toUpperCase()+'-DIRECTO-O-DESCONOCIDO');
+  (city==='barcelona'?'Hola, Nohuska Beauty Lab Barcelona. Me gustaría ':'Hola, Nohuska. Me gustaría ')+(valuation?'pedir una valoración gratuita para elegir mi laminado de cejas':'reservar un laminado de cejas')+
+  ' en '+(city==='barcelona'?'Barcelona':'Granollers')+(city==='barcelona'?'. ¿Qué disponibilidad tiene Valentina?':'. ¿Qué disponibilidad tenéis?')+'\n\nReferencia: WEB-LAMINADO-CEJAS-'+city.toUpperCase()+'-DIRECTO-O-DESCONOCIDO');
 const faq=[
- ['es','¿Qué incluye el laminado de cejas por menos de 50 € en Barcelona?',
+ ['es','¿Qué incluye el laminado de cejas sin tinte en Barcelona?',
   'Por '+sin.price+' estudiamos las proporciones de tu rostro, diseñamos la forma, depilamos el contorno y orientamos el pelo. Si te gusta el tono de tus cejas, no necesitas tinte.'],
- ['es','¿Puedo añadir color por menos de 60 €?',
+ ['es','¿Puedo añadir color al laminado?',
   'Sí. En Barcelona, Natural Brow™ cuesta '+con.price+' en total. Por 10 € más añadimos tinte híbrido personalizado al laminado. Es una opción si las puntas son claras y sueles maquillarlas para definirlas.'],
  ['es','¿Qué diferencia hay entre el tinte y el efecto peinado?',
   'El tinte aporta color, pero no cambia la dirección del pelo. El laminado, también llamado lifting de cejas, permite peinarlo hacia donde necesitas. Podemos dejar el inicio más suelto y ordenar solo la parte que cae.'],
@@ -34,7 +34,7 @@ const faq=[
  ['ca','On puc reservar un laminat de celles a l’Eixample?',
   'A Nohuska Barcelona, al carrer de Provença, 238, baixos 2. El laminat amb disseny i depilació costa '+sin.price+' sense tint i '+con.price+' amb tint híbrid. Demana cita per WhatsApp.'],
  ['en','Can I book brow lamination in Barcelona with shaping and tint?',
-  'Yes. Brow mapping, shaping and lamination cost €'+parseInt(sin.price)+' in Barcelona. Natural Brow™ includes a customised hybrid tint for €'+parseInt(con.price)+' in total. Contact us on WhatsApp to book in Eixample.']
+  'Yes. Brow mapping, shaping, hair removal and lamination cost €'+parseInt(sin.price)+' in Barcelona. Natural Brow™ includes a customised hybrid tint for €'+parseInt(con.price)+' in total. Contact us on WhatsApp to book in Eixample.']
 ];
 function graph(){
   const provider=ref(base+'#barcelona'),web=ref(url+'#webpage'),pic=ref(url+'#foto'),crumb=ref(url+'#breadcrumbs');
@@ -99,7 +99,7 @@ function render(){
     '<p>Si buscas dibujar trazos donde no hay pelo, conoce la <a href="/tratamientos/micropigmentacion-cejas-barcelona.html">micropigmentación de cejas en Barcelona</a>.</p></div></section>\n'+
     '<section class="section"><div class="container content"><span class="label">Barcelona · Con cita previa</span><h2>Nos vemos en <em>Provença.</em></h2>'+
     '<p>Estamos en <a href="/barcelona.html#como-llegar">Carrer de Provença, 238, bajos 2, 08008 Barcelona</a>, entre Enric Granados y Balmes, cerca de Rambla de Catalunya y Passeig de Gràcia. Puedes venir en FGC hasta Provença o en metro hasta Diagonal (L3 y L5).</p>'+
-    '<p>Atención personalizada exclusivamente con cita previa. Consulta nuestra disponibilidad por WhatsApp. La cita queda reservada cuando confirmamos contigo el día y la hora. Si prefieres el Vallès Oriental, consulta el <a href="/'+gran+'">laminado de cejas en Granollers</a>.</p>'+
+    '<p>Tu cita queda reservada cuando confirmamos contigo el día y la hora por WhatsApp. Al llegar, pregunta por Valentina de Nohuska Beauty Lab. Te atenderá en una cabina privada dentro de un espacio compartido. Si prefieres el Vallès Oriental, consulta el <a href="/'+gran+'">laminado de cejas en Granollers</a>.</p>'+
     '<div class="actions">'+link(null,'Consultar por WhatsApp','class="btn btn--ink"')+'<a class="btn btn--line" data-studio-city="barcelona" data-service="laminado-cejas" href="tel:+34624011715">Llamar · 624 011 715</a></div></div></section>'+tail);
 }
 const directory='tratamientos/guia-tratamientos-nohuska.html';

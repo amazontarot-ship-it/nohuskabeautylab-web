@@ -73,7 +73,8 @@ for(const file of files){
    ['No debe confundirse con la cita: unos 45 minutos sin tinte o aproximadamente 1 hora con tinte.','No debe confundirse con la cita: aproximadamente 1 hora, con o sin tinte.'],
    ['unos 45 minutos','aproximadamente 1 hora'],['Curvatura sobre tu pestaña, sin fibras · 45 min aprox.','Curvatura sobre tu pestaña, sin fibras · 1 h aprox.'],
    ['cita de unos <strong>45 minutos</strong>','cita de aproximadamente <strong>1 hora</strong>']
-  ])expectedBody=expectedBody.replaceAll(from,to);
+ ])expectedBody=expectedBody.replaceAll(from,to);
+ if(file.startsWith('guias/'))expectedBody=require('./comercial.cjs').format(file,expectedBody);
  }
  for(const re of [/<h1\b[\s\S]*?<\/h1>/g,/<link[^>]*rel="canonical"[^>]*>/g,/<(?:img|video|source)\b[^>]*>/g,/<option\b[\s\S]*?<\/option>/g,/href="(?:https:\/\/wa\.me\/|tel:)[^"]*"/g])assert.deepEqual(matches(h,re),matches(old,re),file+': protected identity/contact field');
  assert.deepEqual(matches(body(h),/\d+(?:[.,]\d+)?\s*(?:€|&euro;)/g),matches(expectedBody,/\d+(?:[.,]\d+)?\s*(?:€|&euro;)/g),file+': confirmed visible prices');

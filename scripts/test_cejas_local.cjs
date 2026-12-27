@@ -23,7 +23,7 @@ for(const file of pages){
   const expected=local?before.replaceAll('Nanoblading%20manual%20en%20Barcelona%20ciudad.', 'Nanoblading%20manual%20%28277%20%E2%82%AC%29%20en%20Barcelona%20ciudad.'):before;
   const added=contacts(h).filter(tag=>/data-cta-position="directo-(faq-microblading|caso-microblading|nanoblading|cita-nanoblading)"/.test(tag));
   assert.equal(added.length,manual?2:0,file);
-  assert.deepEqual(contacts(h).filter(tag=>!added.includes(tag)),contacts(require('./multisede.cjs').format(file,expected)),file);
+  assert.deepEqual(contacts(h).filter(tag=>!added.includes(tag)),contacts(bcn.format(file,expected)),file);
   const nodes=[...h.matchAll(/<script type="application\/ld\+json">([^]*?)<\/script>/g)].flatMap(([,raw])=>{
     const d=JSON.parse(raw);
     return d['@graph']||[d];
@@ -58,7 +58,7 @@ for(const file of pages){
       }else assert.equal(svc.offers.potentialAction.target,target);
       const section=local?h.match(/<p class="lead">.*?<\/p>/)[0]:h.match(/<details><summary>¿Qué incluyen los 257[^]*?<\/details>/)[0];
       assert(added.some(tag=>section.includes(tag)));
-      assert(section.includes('WhatsApp')&&section.includes(local?'277 €':'257 €')&&section.includes('50 €'));
+      assert(section.includes('WhatsApp')&&section.includes(local?'299 €':'257 €')&&section.includes(local?'80 €':'50 €'));
       const actions=nodes.find(x=>x['@type']==='WebPage').potentialAction;
       assert.equal(actions.filter(a=>a.object?.['@id']===svc['@id']&&a.target===target).length,1);
       const md=fs.readFileSync(path.join(root,'llms.txt'),'utf8');
@@ -67,7 +67,8 @@ for(const file of pages){
     assert(contacts(h).some(tag=>tag.includes('href="'+target+'"')),key+' '+file);
     const url=new URL(target),msg=url.searchParams.get('text');
     assert.equal(url.origin+url.pathname,'https://wa.me/34624011715');
-    assert(msg.toLowerCase().includes(key+' manual ('+(key==='microblading'?257:277)+' €)'));
+    const price=key==='microblading'?(local?279:257):(local?299:277);
+    assert(msg.toLowerCase().includes(key+' manual ('+price+' €)'));
     assert(msg.includes('WEB-'+key.toUpperCase()+'-'+(local?'BARCELONA':'GRANOLLERS')+'-'));
     offers++;
   }

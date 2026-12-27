@@ -8,15 +8,15 @@ const base='https://nohuska.com/';
 const file='tratamientos/laminado-cejas-barcelona.html';
 const granollers='tratamientos/nohuska-natural-brow-granollers.html';
 const codes=['laminado-sin-tinte','natural-brow-con-tinte'];
-const prices={granollers:[45,55],barcelona:[49,59]};
+const prices={granollers:[45,55],barcelona:[55,65]};
 const bodies={
   granollers:[
     'Hola, Nohuska. Me gustaría reservar un laminado de cejas sin tinte con visagismo, diseño y depilación por 45 € en Granollers. ¿Qué disponibilidad tenéis?',
     'Hola, Nohuska. Me gustaría reservar Natural Brow™ con visagismo, diseño, depilación, laminado y tinte híbrido por 55 € en Granollers. ¿Qué disponibilidad tenéis?'
   ],
   barcelona:[
-    'Hola, Nohuska. Me gustaría reservar un laminado de cejas sin tinte con visagismo, diseño y depilación por 49 € en Barcelona. ¿Qué disponibilidad tenéis?',
-    'Hola, Nohuska. Me gustaría reservar Natural Brow™ con visagismo, diseño, depilación, laminado y tinte híbrido por 59 € en vuestro estudio de Barcelona, en Carrer de Provença, 238, bajos 2. ¿Qué disponibilidad tenéis?'
+    'Hola, Nohuska Beauty Lab Barcelona. Me gustaría reservar un laminado de cejas sin tinte con visagismo, diseño y depilación por 55 € en Barcelona. ¿Qué disponibilidad tiene Valentina?',
+    'Hola, Nohuska Beauty Lab Barcelona. Me gustaría reservar Natural Brow™ con visagismo, diseño, depilación, laminado y tinte híbrido por 65 € en vuestro estudio de Barcelona, en Carrer de Provença, 238, bajos 2. ¿Qué disponibilidad tiene Valentina?'
   ]
 };
 function message(city,code){
@@ -67,7 +67,7 @@ function checkDetail(city,route){
   assert.match(main,/Nohuska Beauty Lab/);
   for(const value of prices[city])assert(main.includes(value+' €'),route+' · '+value);
   const other=local?'granollers':'barcelona';
-  for(const amount of prices[other]){
+  for(const amount of prices[other].filter(n=>!prices[city].includes(n))){
     assert(!main.includes(amount+' €'),route+': importe ajeno '+amount);
     for(const node of nodes.filter(n=>n['@type']==='FAQPage'))assert(!JSON.stringify(node).includes(amount+' €'),route);
   }
@@ -78,11 +78,11 @@ function checkDetail(city,route){
   assert(nodes.some(n=>n['@type']==='BreadcrumbList'));
   if(local){
     assert.equal(html,require('./laminado.cjs').render());
-    assert.match(title,/49 €/);
+    assert.match(title,/55 €/);
     const meta=attr(html.match(/<meta\b[^>]*name="description"[^>]*>/)[0],'content');
     assert.match(meta,/Barcelona/i);
-    assert.match(meta,/49 €.*59 €/);
-    assert.doesNotMatch(meta,/\b(?:45|55) €/);
+    assert.match(meta,/55 €.*65 €/);
+    assert.doesNotMatch(meta,/\b(?:45|49|59) €/);
     assert.match(main,/Eixample/);
     assert.match(main,/Provença/);
     assert.match(plain(html),/08008 Barcelona/);
@@ -148,7 +148,7 @@ function checkDirectory(){
       assert(line,id);
       for(const city of ['barcelona','granollers']){
         const town=city==='barcelona'?'Barcelona':'Granollers';
-        const cost=(id===code?prices[city][i]:[45,55][i])+' €';
+        const cost=(id===code?prices[city][i]:city==='barcelona'?[49,59][i]:[45,55][i])+' €';
         assert(line.includes(town+': '+cost),city+' · '+id);
         const local=tarifa(city,id);
         assert.equal(local.price,cost);
@@ -161,19 +161,19 @@ function checkDirectory(){
       }
     }
   }
-  // El lifting mantiene sus importes. La comparación cambia, no el combinado.
+  // Cada sede calcula la suma de sus dos servicios y su propio ahorro.
   for(const city of ['barcelona','granollers']){
-    const separate=prices[city][1]+55;
+    const separate=prices[city][1]+(city==='barcelona'?59:55);
     assert.deepEqual(require('./tarifas.cjs').combinado(city,'korean-gaze'),
-      {price:'85 €',total:separate+' €',saving:city==='barcelona'?'29 €':'25 €'});
-    for(const [code,amount] of [['lifting-sin-tinte',45],['lifting-con-tinte',55],['primera-puesta',55],['korean-gaze',85],['men-bigote',49]]){
+      {price:city==='barcelona'?'95 €':'85 €',total:separate+' €',saving:city==='barcelona'?'29 €':'25 €'});
+    for(const [code,amount] of city==='barcelona'?[['lifting-sin-tinte',49],['lifting-con-tinte',59],['primera-puesta',65],['korean-gaze',95],['men-bigote',49]]:[['lifting-sin-tinte',45],['lifting-con-tinte',55],['primera-puesta',55],['korean-gaze',85],['men-bigote',49]]){
       assert.equal(tarifa(city,code).price,amount+' €',city+' · '+code);
     }
     const html=read('tratamientos/pestanas-'+city+'.html');
     const text=plain(html.match(/<main\b[^>]*>[^]*?<\/main>/)[0]);
     assert(text.includes(separate+' € por separado'),city+': suma de los tratamientos individuales');
-    assert(text.includes('85 €'),city+': Korean Gaze™');
-    assert(!html.includes((city==='barcelona'?110:114)+' € por separado'),city);
+    assert(text.includes(city==='barcelona'?'95 €':'85 €'),city+': Korean Gaze™');
+    assert(!html.includes((city==='barcelona'?110:124)+' € por separado'),city);
   }
 }
 
@@ -209,7 +209,9 @@ function checkScope(){
     const expected=name===granollers?old.replaceAll(
       'elegir%20entre%20con%20tinte%20o%20sin%20tinte.%0A%0AReferencia%3A%20WEB-NOHUSKA-BROW-GRANOLLERS-',
       'elegir%20entre%20con%20tinte%20o%20sin%20tinte%20en%20Granollers.%0A%0AReferencia%3A%20WEB-NOHUSKA-BROW-GRANOLLERS-'):old;
-    const snapshot=require('./multisede.cjs').format(name,expected);
+    const snapshot=name==='barcelona.html'?require('./comercial.cjs').bookings(require('./multisede.cjs').format(name,expected).replaceAll(
+      'solicitar%20una%20cita%20en%20Barcelona%20ciudad','solicitar%20una%20cita%20con%20Valentina%20en%20Barcelona%20ciudad'))
+      :require('./barcelona.cjs').format(name,expected);
     // Barcelona toma la navegación de la portada, que ya incluye enlaces para
     // las dos sedes. Comprobar el destino de reserva sin cambiar su aspecto.
     function navigation(doc){
@@ -222,7 +224,8 @@ function checkScope(){
         }));
     }
     assert.deepEqual(navigation(html),navigation(snapshot),name+': fotografías, vídeos y navegación');
-    assert.deepEqual(unrelated(nodes),unrelated(graphs(old)),name+': otras tarifas estructuradas');
+    const approved=name==='barcelona.html'?require('./barcelona.cjs').render():snapshot;
+    assert.deepEqual(unrelated(nodes),unrelated(graphs(approved)),name+': otras tarifas estructuradas');
     walk(nodes,n=>{
       if(n['@type']==='Offer'&&/#(?:bcn-)?(?:laminado-sin-tinte|natural-brow-con-tinte)$/.test(n.url||'')){
         const location=new URL(n.url);
@@ -246,5 +249,5 @@ if(require.main===module){
   checkDetail('barcelona',file);
   checkDirectory();
   checkScope();
-  console.log('PASS: laminado y Natural Brow™ · 45/55 € Granollers · 49/59 € Barcelona · seis rutas, dos cartas, fichas, guía, WhatsApp, JSON-LD y Korean Gaze™.');
+  console.log('PASS: laminado y Natural Brow™ · 45/55 € Granollers · 55/65 € Barcelona · seis rutas, dos cartas, fichas, guía, WhatsApp, JSON-LD y Korean Gaze™.');
 }

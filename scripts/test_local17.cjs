@@ -47,6 +47,7 @@ function snapshot(revision,paths) {
   }));
 }
 const original=snapshot(baseline,files);
+const previousLocations=snapshot('a158233',files);
 const published=snapshot('c65223a434a73345f4b947bd1d11d5a5e79c6728',files.concat('llms.txt'));
 const bookings=snapshot('5387f12d04df25d03b00e15dbef655c93330a053',files.concat(facial.file,'llms.txt'));
 const manual=snapshot('3ada89821e7c2f34b7069e4b70406d224b50a2e5',files.concat(facial.file));
@@ -62,7 +63,7 @@ for(const [file,before] of liftBefore){
   const withFallback=require('./recuperacion.cjs').format(file,extensions.format(file,before));
   assert.equal(bodyWithoutAnswers(read(file)),bodyWithoutAnswers(bcn.format(file,withFallback)),'Misma interfaz: '+file);
   const contacts=h=>h.match(/<a [^>]+href="(?:tel:|https:\/\/wa.me\/)[^>]+>[^]*?<\/a>/g);
-  assert.deepEqual(contacts(read(file)),contacts(require('./multisede.cjs').format(file,withFallback)),'Mismas reservas por sede: '+file);
+  assert.deepEqual(contacts(read(file)),contacts(bcn.format(file,withFallback)),'Mismas reservas por sede: '+file);
 }
 // La plantilla compartida de pestañas ya incorpora el pie actualizado de las dos sedes.
 assert.equal(bcn.format(facial.file,bookings.get(facial.file)),bcn.format(facial.file,facial.renderBase()));
@@ -102,8 +103,9 @@ for (const file of files) {
   assert.equal(h,local.format(file,prior),file);
   assert.equal(h,local.format(file,h),'Idempotencia '+file);
   assert.deepEqual(h.match(fixed),prior.match(fixed),file);
-  assert.equal(previous,reserva.format(file,h),file);
-  assert.equal(previous,reserva.format(file,previous),'Idempotencia de reservas '+file);
+  // El enlace de diseño de 2026-12-17 debe leerse de la guía de ese mismo lote.
+  assert.equal(previous,reserva.format(file,h,f=>bookings.get(f)),file);
+  assert.equal(previous,reserva.format(file,previous,f=>bookings.get(f)),'Idempotencia de reservas '+file);
   assert.equal(previous!==h,reserva.pages.has(file),'Alcance de reservas '+file);
   assert.deepEqual(controls(previous),controls(h),file);
   for(const html of [h,previous,current]){
@@ -111,7 +113,7 @@ for (const file of files) {
     if(html===current){
       assert(footer.includes('Granollers')&&footer.includes('Barcelona')&&/href="\/?barcelona\.html"/.test(footer),file);
     }else assert(footer.includes('en Granollers y Barcelona ciudad.'),file);
-    const locationBaseline=html===current?bcn.format(file,prior):prior;
+    const locationBaseline=html===current?previousLocations.get(file):prior;
     assert.deepEqual(html.match(/"streetAddress":"[^"]+"|"latitude":[^,}]+|"longitude":[^,}]+/g),
       locationBaseline.match(/"streetAddress":"[^"]+"|"latitude":[^,}]+|"longitude":[^,}]+/g),file);
     for(const [,href] of html.matchAll(/<a [^>]*href="(\/[^"]+)"/g)) {
@@ -141,10 +143,10 @@ for (const city of ['granollers','barcelona']) {
   const booking=main.match(/<a data-cta-position="directo-microblading"[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/);
   assert.match(main,/<h1>Microblading[^<]+<\/h1>/);
   assert(main.indexOf(booking[0])<main.search(/nanoblading manual/i),file);
-  assert.match(booking[2],/microblading.+257 €/);
+  assert.match(booking[2],city==='barcelona'?/microblading.+279 €/:/microblading.+257 €/);
   assert.equal(booking[1],service.potentialAction.target);
   const text=new URL(booking[1]).searchParams.get('text');
-  assert.match(text,/Microblading manual \(257 €\)/);
+  assert.match(text,city==='barcelona'?/Microblading manual \(279 €\)/:/Microblading manual \(257 €\)/);
   assert(text.includes('WEB-MICROBLADING-'+city.toUpperCase()+'-'));
   const localAnchor=city==='barcelona' ? 'bcn-correccion' : 'cita-microblading';
   if(city==='barcelona')assert(main.includes('href="#'+localAnchor+'"'));
@@ -155,7 +157,7 @@ for (const city of ['granollers','barcelona']) {
   assert.deepEqual(faq.mainEntity.map(q=>[q.name,q.acceptedAnswer.text]),
     [...main.matchAll(/<details><summary>(.*?)<\/summary><p>(.*?)<\/p><\/details>/g)]
       .map(([,name,body])=>[name,body.replace(/<[^>]+>/g,'')]));
-  assert(faq.mainEntity.some(q=>/microblading/.test(q.name)&&/50 €/.test(q.acceptedAnswer.text)));
+  assert(faq.mainEntity.some(q=>/microblading/.test(q.name)&&q.acceptedAnswer.text.includes(city==='barcelona'?'80 €':'50 €')));
 }
 assert.equal(bookings.get('llms.txt'),reserva.llms(published.get('llms.txt'),f=>bookings.get(f)));
 const priorDirectory=extensions.llms(lift.llms(updated.microbladingRate('llms.txt',bookings.get('llms.txt'))));
@@ -182,7 +184,7 @@ for (const [id,price,code] of [['bcn-diseno-cejas',15,'DISENO-CEJAS'],['higiene-
     .potentialAction.find(a=>a['@id']===service.potentialAction['@id']);
   assert(new URL(action.target).searchParams.get('text').includes('WEB-'+code+'-BARCELONA-'));
   for(const html of [originalGuide,read(guide)])
-    assert(html.split('id="'+id+'"')[1].split('>')[0].includes('href="'+action.target+'"'));
+    assert(html.split('id="'+id+'"')[1].split('>')[0].includes('href="'+(html===originalGuide?action.target:require('./comercial.cjs').reservation(action.target))+'"'));
 }
 // La valoración histórica permanece en la guía; la cita de 50 € ahora tiene ficha propia.
 const catalogue=graph(guide);
@@ -191,7 +193,7 @@ const design=catalogue.find(n=>n['@id']===designId);
 assert.equal(design.offers.availableAtOrFrom['@id'],site+'#barcelona');
 assert.deepEqual(design,graph(guide,bcn.format(guide,originalGuide)).find(n=>n['@id']===designId));
 const facialService=graph(facial.file).find(n=>n['@id']===site+facial.file+'#service');
-assert.equal(facialService.offers.price,'50.00');
+assert.equal(facialService.offers.price,'75.00');
 assert.deepEqual(facialService.areaServed,[{'@type':'City',name:'Barcelona'}]);
 assert.equal(facialService.offers.availableAtOrFrom['@id'],site+'#barcelona');
 assert.deepEqual(catalogue.find(n=>n['@id']===facialService['@id']),facialService);

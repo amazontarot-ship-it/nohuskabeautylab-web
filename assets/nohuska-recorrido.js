@@ -54,7 +54,7 @@
       else link.textContent = "Consultar " + technique + " por WhatsApp";
     });
   }
-  // En Men, la elección de ciudad solo afecta a esta página. Las dos consultas
+  // En Men, la elección de ciudad también actualiza la carta local. Las dos consultas
   // explícitas de la cabecera de la carta conservan siempre sus destinos.
   var switchTown = document.querySelector("[data-men-switch]");
   var menLinks = switchTown ? links.filter(function (original) {
@@ -66,6 +66,7 @@
     var town = city === "barcelona" ? "Barcelona ciudad" : "Granollers";
     if (city === "barcelona") {
       parts[0] = parts[0].replace(/\nSede: Granollers[^\n]*/, "\nSede: Barcelona ciudad · Carrer de Provença, 238, bajos 2.");
+      if (!parts[0].includes("Valentina")) parts[0] += "\nQuisiera consultar disponibilidad con Valentina.";
     }
     parts[0] = parts[0].replace(/\bGranollers\b/g, town);
     if (!parts[0].includes(town)) parts[0] += "\nCiudad: " + town + ".";
@@ -89,7 +90,8 @@
     switchTown.textContent = bcn ? "Ver carta para Granollers" : "Ver carta para Barcelona";
     document.querySelector("#carta .label").textContent = "Carta Nohuska Men · " + (bcn ? "Barcelona" : "Granollers");
     document.querySelectorAll("[data-men-barcelona]").forEach(function (value) {
-      value.textContent = bcn ? value.dataset.menBarcelona : value.dataset.menGranollers;
+      // El precio del programa va seguido del desglose en <span>; conservarlo.
+      value.firstChild.nodeValue = bcn ? value.dataset.menBarcelona : value.dataset.menGranollers;
     });
     document.querySelectorAll('a[href^="tel:"]').forEach(function (a) { a.dataset.studioCity = city; });
     menLinks.forEach(function (item) {
@@ -100,7 +102,7 @@
         var amount = bcn ? rates.priceBarcelona : rates.priceGranollers;
         target.link.textContent = amount;
         var label = target.link.getAttribute("aria-label");
-        if (label) target.link.setAttribute("aria-label", label.replace(/\d+ €/, amount));
+        if (label) target.link.setAttribute("aria-label", label.replace(/(?:Desde )?\d+ €/, amount));
       }
       // Una tarifa de Barcelona nunca se deduce de la carta de Granollers.
       if (bcn && target.link.dataset.waBarcelona) {

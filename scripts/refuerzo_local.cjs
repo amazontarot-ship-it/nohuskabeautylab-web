@@ -92,6 +92,7 @@ function format(file,html) {
       'En Nohuska Beauty Lab, la limpieza facial en Granollers cuesta <strong>50 €</strong> y dura unos 60 minutos. K-Beauty Luxury Facial incluye cosmética vegana, exfoliación, mascarilla, hidratación y masaje facial, cervical y capilar sin suplemento.');
   }
   if (file===skinBCN) {
+    if(!html.includes('La limpieza facial coreana de Nohuska Beauty Lab en Barcelona ciudad cuesta '+require('./tarifas.cjs').tarifa('barcelona','kbeauty').price+' y dura unos 60 minutos.'))
     change('En Nohuska Beauty Lab, K-Beauty Luxury Facial cuesta 50 € y dura unos 60 minutos. El precio incluye el masaje facial, cervical y capilar.',
       'La limpieza facial coreana de Nohuska Beauty Lab en Barcelona ciudad cuesta 50 € y dura unos 60 minutos. El ritual K-Beauty Luxury Facial incluye cosmética vegana y masaje facial, cervical y capilar. La valoración de tu piel es gratuita.');
     change('Escribe por WhatsApp al +34 624 011 715, indica que quieres la limpieza facial en Barcelona ciudad y dinos qué días te van bien.',
@@ -107,7 +108,9 @@ function format(file,html) {
   if (file===browsBCN) {
     change('<a href="#microblading">pedir cita para microblading en Barcelona por WhatsApp</a>',book('pedir cita para microblading en Barcelona por WhatsApp'));
     change('En Barcelona ciudad, la primera sesión de <a href="#microblading"', 'En Nohuska Beauty Lab en Barcelona ciudad, la primera sesión de <a href="#microblading"');
-    change('manual cuesta 257 €. La de <a href="#nanoblading"', 'manual cuesta 257 €. Valentina dibuja la forma contigo antes de trazar los pelos. La sesión de <a href="#nanoblading"');
+    const price=require('./tarifas.cjs').tarifa('barcelona','microblading').price;
+    if(!html.includes('manual cuesta '+price+'. Valentina dibuja la forma contigo antes de trazar los pelos. La sesión de <a href="#nanoblading"'))
+      change('manual cuesta 257 €. La de <a href="#nanoblading"', 'manual cuesta 257 €. Valentina dibuja la forma contigo antes de trazar los pelos. La sesión de <a href="#nanoblading"');
   }
   const questions = new Map([...html.matchAll(/<details><summary>([^<]+)<\/summary><p>([^]*?)<\/p><\/details>/g)]
     .map(([,name,body])=>[name,body.replace(/<[^>]*>/g,'')]));

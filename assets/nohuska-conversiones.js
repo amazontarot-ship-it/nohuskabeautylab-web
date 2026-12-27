@@ -669,13 +669,27 @@
       .replace(/\n\nReferencia: WEB-[A-Z0-9_-]+-DIRECTO-O-DESCONOCIDO$/, "");
     var town = city === "barcelona" ? "Barcelona ciudad" : "Granollers";
     var street = city === "barcelona" ? "Carrer de Provença, 238, bajos 2" : "Av. de Sant Esteve, 40";
+    // Sin selección se indican ambas tarifas; una vez elegida la sede solo queda la suya.
+    text = text.replace(/(Granollers \(desde [\d.]+ €\)) o (Barcelona ciudad \(desde [\d.]+ €\))/gi,
+      city === "barcelona" ? "$2" : "$1");
     text = text.replace(/Granollers o Barcelona(?: ciudad)?|Barcelona(?: ciudad)? o Granollers/gi, town);
+    if (city === "barcelona" && !text.includes("Valentina")) text += "\nQuisiera consultar disponibilidad con Valentina.";
     url.searchParams.set("text", text + "\nSede: " + town + " · " + street + ".");
     return url.href;
   }
   function bindBranch() {
     var customer = shared && !mensMenu && !/^\/(?:nohuska-partners|formacion)\.html$/.test(path);
     var dynamic = [];
+    if (path === "/smile.html") {
+      var label = document.querySelector("[data-smile-city]");
+      var toggle = document.querySelector("[data-smile-switch]");
+      if (label && toggle) dynamic.push(function (city) {
+        var bcn = city === "barcelona";
+        label.textContent = bcn ? "Carta · Barcelona" : "Carta · Granollers";
+        toggle.href = bcn ? "#cita-granollers" : "#cita-barcelona";
+        toggle.textContent = bcn ? "Ver carta para Granollers" : "Ver carta para Barcelona";
+      });
+    }
     document.querySelectorAll('a[href]').forEach(function (link) {
       var d = link.dataset;
       if (d.cambioSede !== undefined || d.contactIntent === "partnership") return;
@@ -685,7 +699,9 @@
         !isBranch(d.smpLocation) && !isBranch(d.freckleLocation);
       if (!generic && !d.hrefGranollers && !d.hrefBarcelona) return;
       var original = {href:link.href, city:d.studioCity};
+      var price = d.priceBarcelona && d.priceGranollers && link.querySelector(".pack-price");
       dynamic.push(function (city) {
+        if (price) price.textContent = city === "barcelona" ? d.priceBarcelona : d.priceGranollers;
         var target = city === "barcelona" ? d.hrefBarcelona : city === "granollers" ? d.hrefGranollers : "";
         var assigned = isBranch(city) && (target || generic);
         if (wa || phone || d.studioCity !== undefined || /google\.com\/maps/.test(original.href)) {
@@ -713,6 +729,31 @@
     window.addEventListener("pageshow", syncBranch);
   }
   if (shared || mensMenu) bindBranch();
+
+  // La técnica y la tarifa viajan con la elección de estudio. El fragmento
+  // solo sirve de clave: todos los destinos proceden del HTML de Nohuska.
+  function bindTreatmentSwitch() {
+    var config = document.body.dataset;
+    var destinations = new URLSearchParams(config.cambioAnclas);
+    var choice = document.querySelector("[data-consultation-choice]");
+    var switches = document.querySelectorAll("a[data-cambio-tratamiento]");
+    var manual = false;
+    function update() {
+      var key = window.location.hash.slice(1);
+      if (manual && choice && choice.value) {
+        var option = choice.options[choice.selectedIndex];
+        key = option.dataset.browMaintenance !== undefined ? "depilacion-cejas" : option.id || option.value;
+      }
+      var href = destinations.get(key) || config.cambioDefecto;
+      switches.forEach(function (link) { link.href = href; });
+    }
+    if (choice) choice.addEventListener("change", function () { manual = true; update(); });
+    window.addEventListener("hashchange", update);
+    window.addEventListener("popstate", update);
+    window.addEventListener("pageshow", update);
+    update();
+  }
+  if (document.body && document.body.dataset && document.body.dataset.cambioDefecto) bindTreatmentSwitch();
 
   document.querySelectorAll('a[href^="https://wa.me/34624011715"]').forEach(function (link, index) {
     prepareWhatsApp(link);

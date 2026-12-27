@@ -35,8 +35,9 @@ function appointment(h,code,city){
   const tag=h.match(new RegExp('<a '+marker+' [^>]*>'))?.[0];
   const url=tag?.match(/href="([^"]+)"/)?.[1];
   const ref='WEB-'+code.toUpperCase()+'-'+city.toUpperCase()+'-';
+  const price=require('./tarifas.cjs').tarifa(city,code).price;
   if(!url?.startsWith('https://wa.me/34624011715?text=')||!url.includes(ref)||
-     !new URL(url).searchParams.get('text').includes(code==='microblading'?'257 €':'277 €'))throw Error('Cita incorrecta: '+ref);
+     !new URL(url).searchParams.get('text').includes(price))throw Error('Cita incorrecta: '+ref);
   return url;
 }
 function book(h,code,city,position,label){
@@ -53,7 +54,7 @@ function content(file,h){
     const updated=require('./recuperacion.cjs').updatedAnswer(file,after);
     const published=require('./barcelona.cjs').publicCopy(updated);
     if(h.includes(after)||h.includes(updated)||h.includes(published)||h.includes(require('./mirada.cjs').updatedCopy(file,published)))return;
-    if(h.includes(require('./multisede.cjs').format(file,require('./mirada.cjs').updatedCopy(file,published))))return;
+    if(h.includes(require('./barcelona.cjs').format(file,require('./mirada.cjs').updatedCopy(file,published))))return;
     if(h.split(before).length!==2)throw Error('Texto no reconocido en '+file+': '+before.slice(0,55));
     h=h.replace(before,()=>after);
   };
@@ -80,7 +81,7 @@ function content(file,h){
   if(file===hub){
     edit('En el estudio de Barcelona ciudad, Valentina realiza <a href="/tratamientos/freckles-barcelona.html">',
       'En el estudio de Barcelona ciudad, Valentina realiza '+nanoLink()+' de cejas (277 € la primera sesión, unas 2 horas), <a href="/tratamientos/freckles-barcelona.html">');
-    edit('Nanoblading: 277 €, sin repaso.', '<a href="/'+bcn+'#nanoblading" style="color:inherit;text-decoration:inherit">Nanoblading</a>: 277 €, sin repaso.');
+    edit('Nanoblading: 277 €, sin repaso.</td>', nanoLink('Nanoblading')+': 277 €, sin repaso.</td>');
   }
   if(file===region){
     edit('microblading</a> y el nanoblading son opciones de micropigmentación que se valoran por separado según piel, pelo y trabajos anteriores. El objetivo es conservar tu expresión y trabajar con la forma real de la ceja, no imponer una plantilla.',
@@ -95,7 +96,10 @@ function content(file,h){
   if(file===bcn){
     // La consulta de cada alternativa debe conservar el estudio elegido.
     for(const [from,to] of bcnOptions)h=h.replaceAll('href="'+from+'"','href="'+to+'"');
-    edit('Nanoblading%20manual%20en%20Barcelona%20ciudad.', 'Nanoblading%20manual%20%28277%20%E2%82%AC%29%20en%20Barcelona%20ciudad.');
+    const nanoPrice=encodeURIComponent(require('./tarifas.cjs').tarifa('barcelona','nanoblading').price);
+    h=h.replaceAll('Nanoblading%20manual%20%28277%20%E2%82%AC%29%20en%20Barcelona%20ciudad.',
+      'Nanoblading%20manual%20%28'+nanoPrice+'%29%20en%20Barcelona%20ciudad.');
+    edit('Nanoblading%20manual%20en%20Barcelona%20ciudad.', 'Nanoblading%20manual%20%28'+nanoPrice+'%29%20en%20Barcelona%20ciudad.');
     edit('<h2>Microblading en Barcelona: cejas pelo a pelo</h2>','<h2>Nanoblading en Barcelona: cejas pelo a pelo</h2>');
     edit('¿Te dibujas la cola de la ceja cada mañana? En <strong>Nohuska Beauty Lab</strong>, Valentina estudia la dirección de tu pelo y te enseña el diseño en el espejo.',
       '¿Dónde se nota más el hueco: en la cola o al inicio de la ceja? En <strong>Nohuska Beauty Lab</strong>, Valentina te muestra el diseño en el espejo. Para un efecto hiperrealista, dibuja los trazos del nanoblading a mano, siguiendo la inclinación de tu pelo.');
@@ -190,7 +194,11 @@ function sitemap(xml){
 function llms(text,read){
   const line='- [Microblading y nanoblading en Barcelona](https://nohuska.com/tratamientos/micropigmentacion-cejas-barcelona.html): 257 € y 277 € respectivamente. Repaso aparte: 50 € a las 6–8 semanas.';
   const target=appointment(read(bcn),'nanoblading','barcelona');
-  if(!text.includes(line))throw Error('Falta la ficha de cejas en Barcelona');
+  if(!text.includes(line)){
+    const updated=require('./comercial.cjs').llms(line);
+    if(text.includes(updated)&&text.includes('[Reservar nanoblading en Barcelona por WhatsApp · 299 €]('+target+')'))return text;
+    throw Error('Falta la ficha de cejas en Barcelona');
+  }
   return text.split('\n').map(l=>l.startsWith(line)?
     line+' Nanoblading manual hiperrealista: unas 2 horas. Valoración gratuita, con cita previa. [Reservar nanoblading en Barcelona por WhatsApp · 277 €]('+target+')':l).join('\n');
 }

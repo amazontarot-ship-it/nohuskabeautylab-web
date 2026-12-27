@@ -5,10 +5,10 @@ const sync=require('./men360.cjs');
 const read=f=>fs.readFileSync(path.resolve(__dirname,'..',f),'utf8').replace(/\r/g,'');
 const index=read('llms.txt').split('\n');
 const barcelonaRates={
-  'MEN-PREMIUM':25,'MEN-MANTENIMIENTO':15,'MEN-FACIAL':50,'MEN-ESSENTIAL':72,
-  'MEN-SIGNATURE':90,'MEN-TOTAL':137,'MEN-DIAMOND':177,'MEN-LAMINADO':45,
-  'MEN-NATURAL-BROW':55,'MEN-BIGOTE':49,'MEN-MICROBLADING':257,'MEN-NANOBLADING':277,
-  'MEN-POWDER-BROWS':287,'MEN-TECNICA-MIXTA':327,'MEN-CORRECCION':350,'MEN-REPASO':50,'MEN-RETOQUE':177
+  'MEN-PREMIUM':29,'MEN-MANTENIMIENTO':15,'MEN-FACIAL':75,'MEN-ESSENTIAL':99,
+  'MEN-SIGNATURE':115,'MEN-TOTAL':159,'MEN-DIAMOND':209,'MEN-LAMINADO':49,
+  'MEN-NATURAL-BROW':59,'MEN-BIGOTE':49,'MEN-MICROBLADING':279,'MEN-NANOBLADING':299,
+  'MEN-POWDER-BROWS':289,'MEN-TECNICA-MIXTA':329,'MEN-CORRECCION':375,'MEN-REPASO':80,'MEN-RETOQUE':177
 };
 const nodes=h=>[...h.matchAll(/<script type="application\/ld\+json"[^>]*>([^]*?)<\/script>/g)]
   .flatMap(m=>{const doc=JSON.parse(m[1]);return doc['@graph']||[doc]});
@@ -27,8 +27,8 @@ for(const f of sync.pages){
   for(const s of services){
     assert.equal(s.potentialAction.length,2);
     const code=s['@id'].split('#tarifa-')[1];
+    assert.deepEqual(s.offers.eligibleRegion,{'@type':'City',name:'Granollers'});
     if(['men-laminado','men-natural-brow'].includes(code)){
-      assert.deepEqual(s.offers.eligibleRegion,{'@type':'City',name:'Granollers'});
       assert.equal(s.offers.price,code==='men-laminado'?'45.00':'55.00');
     }
     for(const city of ['Granollers','Barcelona']){
@@ -44,7 +44,8 @@ for(const f of sync.pages){
       }else{
         const code=msg.match(/WEB-(MEN-[A-Z-]+)-BARCELONA-/)[1];
         assert.deepEqual([...msg.matchAll(/(\d+) €/g)].map(m=>Number(m[1])),[barcelonaRates[code]],code);
-        assert.equal(/desde 350 €/i.test(msg),code==='MEN-CORRECCION');
+        assert.equal(/desde 375 €/i.test(msg),code==='MEN-CORRECCION');
+        assert(msg.includes('Valentina'),code);
         assert.doesNotMatch(msg,/Granollers/i);
       }
       const token='[WhatsApp '+city+'](';

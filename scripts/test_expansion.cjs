@@ -71,20 +71,23 @@ for(const f of files){
  const brows=require('./cejas_local.cjs');
  expected=brows.metadata(f,expected);
  expected=require('./signature_freckles.cjs').metadata(f,expected);
- expected=require('./men360.cjs').metadata(f,require('./capilar_local.cjs').metadata(f,expected));
+ // De este histórico solo se comparan controles y medios, no las ofertas ya retiradas.
+ expected=require('./men360.cjs').metadata(f,require('./capilar_local.cjs').metadata(f,
+   expected.replace(/<script type="application\/ld\+json"[^>]*>[^]*?<\/script>/g,'')));
  const season=f==='navidad-2026.html'?require('./temporada.cjs'):text=>text;
   const multi=require('./multisede.cjs');
-  assert.deepEqual(now.match(protectedTags),multi.format(f,season(expected)).match(protectedTags),f);
- const withOriginalRates=f==='tratamientos/micropigmentacion-capilar-barcelona.html'?now.replace(require('./scalp_profile.cjs').densityPrice(),''):now;
+  const project=h=>require('./barcelona.cjs').format(f,h.replace(/<script type="application\/ld\+json"[^>]*>[^]*?<\/script>/g,''));
+  assert.deepEqual(now.match(protectedTags),project(season(expected)).match(protectedTags),f);
+const withOriginalRates=f==='tratamientos/micropigmentacion-capilar-barcelona.html'?now.replace(require('./barcelona.cjs').format(f,require('./scalp_profile.cjs').densityPrice()),''):now;
  const established=contacts(withOriginalRates).filter(t=>!attr(t,'id')?.startsWith('bcn-')&&!/^(directo-|reserva-local-)/.test(attr(t,'data-cta-position')));
  const controls=f==='tratamientos/nohuska-men-granollers.html'?require('./sedes.cjs').men(season(old)):season(old);
   const updated=require('./laminado.cjs').format(f,controls)
     .replace(/<a [^>]+>/g,tag=>withPrice(f,tag));
-  const historical=contacts(multi.format(f,updated));
+  const historical=contacts(project(updated));
  if (extensions.pages.has(f)) {
    const priorBatch=require('./catalogue_history.cjs').before(f,'extensiones_local');
    const currentRates=require('./recuperacion.cjs').metadata(f,season(priorBatch));
-   assert.deepEqual(contacts(multi.format(f,require('./laminado.cjs').format(f,currentRates))).filter(t=>!attr(t,'id')?.startsWith('bcn-')&&!/^(directo-|reserva-local-)/.test(attr(t,'data-cta-position'))),historical,f);
+   assert.deepEqual(contacts(project(currentRates)).filter(t=>!attr(t,'id')?.startsWith('bcn-')&&!/^(directo-|reserva-local-)/.test(attr(t,'data-cta-position'))),historical,f);
    const assembled=require('./capilar_local.cjs').format(f,brows.format(f,extensions.format(f,priorBatch)));
    assert.equal(now,require('./men360.cjs').format(f,assembled),f+': extensiones, cejas y enlaces por ciudad');
  } else assert.deepEqual(established,historical,f);
@@ -95,7 +98,7 @@ for(const f of files){
  const ld=[...now.matchAll(/<script type="application\/ld\+json"[^>]*>([^]*?)<\/script>/g)]
   .map(m=>JSON.parse(m[1])).flatMap(x=>x['@graph']||[x]);
  if(f==='tratamientos/pestanas-barcelona.html'){
-   for(const [id,price] of [['lifting-sin-tinte',45],['lifting-con-tinte',55],['tinte-pestanas',10],['korean-gaze',85]]){
+   for(const [id,price] of [['lifting-sin-tinte',49],['lifting-con-tinte',59],['tinte-pestanas',15],['korean-gaze',95]]){
      const [tag]=contacts(now).filter(t=>attr(t,'id')===id);
      const url=attr(tag,'href'), message=new URL(url).searchParams.get('text');
      assert(message.includes('('+price+' €) en Barcelona ciudad.'),id);

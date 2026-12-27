@@ -82,7 +82,7 @@ function checkMedia(file,h) {
     assert.equal(new URL(attr(player,'poster'),url).href,video.thumbnailUrl);
     assert(images.has(video.thumbnailUrl),file+': '+poster);
     assert.equal(video['@id'],src);
-    assert.equal(video.publisher['@id'],site+'#business');
+    assert.equal(video.publisher['@id'],site+(file.endsWith('-barcelona.html')?'#organization':'#business'));
     assert.equal(video.isPartOf['@id'],web['@id']);
     assert.equal(video.about['@id'],site+(file===menu ? local : file.startsWith('guias/') ? 'pecas/index.html' :
       file==='tratamientos/micropigmentacion-barcelona.html' ? bcn : file)+'#service');
@@ -147,13 +147,17 @@ function checkLink(file,a,type,city) {
   const suffix='\n\nReferencia: WEB-'+service.toUpperCase()+'-'+city.toUpperCase()+'-DIRECTO-O-DESCONOCIDO';
   assert(msg.endsWith(suffix),hint+': referencia de reserva');
   const body=msg.slice(0,-suffix.length);
-  assert.match(body,city==='barcelona'?/Barcelona ciudad/:city==='granollers'?/Granollers/:/Granollers o Barcelona ciudad/,hint);
+  const sharedRate=city==='espana'&&type==='signature_freckles';
+  assert.match(body,sharedRate?/Granollers \(desde 190 €\) o Barcelona ciudad \(desde 199 €\)/:
+    city==='barcelona'?/Barcelona ciudad/:city==='granollers'?/Granollers/:/Granollers o Barcelona ciudad/,hint);
   if(city!=='espana')assert.doesNotMatch(body,city==='barcelona'?/Granollers/i:/Barcelona/i,hint);
   if(type.startsWith('freckles_'))assert.equal(type,'freckles_'+city,hint);
-  const [technique,price]=expectedTypes[type];
+  const [technique,standard]=expectedTypes[type];
+  const price=city==='barcelona'?({0:0,190:199,65:69,110:119,150:159})[standard]:standard;
   assert.match(body,technique,hint);
-  assert.deepEqual([...body.matchAll(/(\d+)\s*€/g)].map(m=>Number(m[1])),price?[price]:[],hint);
+  assert.deepEqual([...body.matchAll(/(\d+)\s*€/g)].map(m=>Number(m[1])),sharedRate?[190,199]:price?[price]:[],hint);
   if(price===190)assert.match(body,/desde 190 €/i,hint);
+  if(price===199)assert.match(body,/desde 199 €/i,hint);
   if(zones.includes(type))assert.match(body,/según zona y diseño/i,hint);
   const intent=attr(a,'data-contact-intent');
   assert(['appointment','valuation','quote'].includes(intent),hint);
@@ -223,5 +227,5 @@ for(const [file,ids] of [[bcn,['cita-pecas','valoracion-gratuita','valoracion-lu
 }
 assert(!/freckles-barcelona\.html#(?:reservar|informacion)\)/.test(instructions));
 assert(html.get(local).includes('¿Unas pocas pecas en la nariz o también en las mejillas?</strong> En la valoración gratuita hablamos del efecto que te gusta.'));
-assert(html.get('tratamientos/micropigmentacion-barcelona.html').includes('lunares de belleza a 65 €'));
+assert(html.get('tratamientos/micropigmentacion-barcelona.html').includes('lunares de belleza a 69 €'));
 console.log('PASS: 10 páginas, vídeos y fotos de pecas, sitemap, anclas, precios y enlaces WhatsApp de pecas y lunares.');

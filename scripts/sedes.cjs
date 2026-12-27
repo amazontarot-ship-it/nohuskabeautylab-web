@@ -3,18 +3,13 @@ const {tarifa,combinado}=require('./tarifas.cjs');
 const bcn=code=>tarifa('barcelona',code);
 function men(h){
   const codes={diseno:'men-mantenimiento',premium:'men-premium',laminado:'men-laminado','natural-brow':'men-natural-brow',bigote:'men-bigote',microblading:'men-microblading',nanoblading:'men-nanoblading',micropigmentacion:'men-microblading',capilar:'capilar-entradas'};
-  const brows=new Set(['men-laminado','men-natural-brow']);
   h=h.replace(/<a [^>]+data-studio-city="granollers"[^>]*>/g,tag=>{
     const code=tag.match(/WEB-(MEN-[A-Z-]+)-GRANOLLERS-/)?.[1]?.toLowerCase();
     if(!code)return tag;
     const rate=bcn(code);
-    let href=rate.url;
-    if(!tag.includes('data-rate-id=')){
-      const message='Hola Nohuska, me interesa la experiencia '+rate.name+' ('+rate.price+'). ¿Qué días tenéis disponibles?\nCiudad: Barcelona ciudad.';
-      href=href.split('?text=')[0]+'?text='+encodeURIComponent(message+'\n\nReferencia: WEB-'+code.toUpperCase()+'-BARCELONA-DIRECTO-O-DESCONOCIDO');
-    }
-    const prices=brows.has(code)?' data-price-granollers="'+tarifa('granollers',code).price+'" data-price-barcelona="'+rate.price+'"':'';
-    return tag.replace(/ data-(?:wa-barcelona|price-granollers|price-barcelona)="[^"]*"/g,'').slice(0,-1)+prices+' data-wa-barcelona="'+href+'">';
+    // Los botones de los programas conservan su propio texto, no se sustituyen por un importe.
+    const prices=tag.includes('data-rate-id=')?' data-price-granollers="'+tarifa('granollers',code).price+'" data-price-barcelona="'+rate.price+'"':'';
+    return tag.replace(/ data-(?:wa-barcelona|price-granollers|price-barcelona)="[^"]*"/g,'').slice(0,-1)+prices+' data-wa-barcelona="'+rate.url+'">';
   });
   h=h.replace(/<option [^>]+>[^<]+<\/option>/g,option=>{
     const code=codes[option.match(/id="opcion-men-([^"]+)"/)?.[1]] || (option.includes('value="limpieza-facial"')?'men-facial':null);
@@ -29,26 +24,27 @@ function men(h){
   }).replace(/nohuska-recorrido\.js\?v=[\w-]+/,'nohuska-recorrido.js?v=20261227-laminado')
     .replace('>Carta Nohuska Men</span>','>Carta Nohuska Men · Granollers</span>');
 
-  // El precio del ritual no cambia. Calcular el valor por separado en cada sede.
+  // Sin JavaScript la carta de Barcelona tiene su propio destino y tarifas.
+  h=h.replace(/<a data-men-switch="" href="[^"]*"/,'<a data-men-switch="" href="/tratamientos/carta-barcelona.html#nohuska-men"');
+  // Recalcular importe, precio por separado y ahorro para las dos ciudades.
   h=h.replace(/<h3 id="men-(essential|signature|total|diamond)">[^]*?<\/article>/g,(card,id)=>{
     const sums=city=>{
-      const {total,saving}=combinado(city,'men-'+id);
-      return [total,'Ahorro de '+saving];
+      const {price,total,saving}=combinado(city,'men-'+id);
+      return [price,total,'Ahorro de '+saving];
     };
     const gr=sums('granollers'),bc=sums('barcelona');
-    const values=i=>id==='essential'&&gr[i]===bc[i]? '>'+gr[i]:
-      ' data-men-granollers="'+gr[i]+'" data-men-barcelona="'+bc[i]+'">'+gr[i];
-    return card.replace(/<s(?: data-men-[^>]*)?>\d+ €<\/s>/,'<s'+values(0)+'</s>')
-      .replace(/<p class="program-val"(?: data-men-[^>]*)?>Ahorro de \d+ €<\/p>/,'<p class="program-val"'+values(1)+'</p>');
+    const values=i=>' data-men-granollers="'+gr[i]+'" data-men-barcelona="'+bc[i]+'">'+gr[i];
+    return card.replace(/<p class="program-price"(?: data-men-[^>]*)?>\d+ €/,'<p class="program-price"'+values(0))
+      .replace(/<s(?: data-men-[^>]*)?>\d+ €<\/s>/,'<s'+values(1)+'</s>')
+      .replace(/<p class="program-val"(?: data-men-[^>]*)?>Ahorro de \d+ €<\/p>/,'<p class="program-val"'+values(2)+'</p>');
   });
   return h.replace(/(<script type="application\/ld\+json"[^>]*>)([^]*?)<\/script>/g,(block,open,raw)=>{
     const doc=JSON.parse(raw);
     for(const node of doc['@graph']||[doc]){
       if(node['@type']!=='Service'||!Array.isArray(node.potentialAction))continue;
-      const code=node['@id']?.split('#tarifa-')[1];
-      if(!brows.has(code))continue;
       const action=node.potentialAction.find(a=>a.name.includes('Barcelona'));
-      if(!action)throw Error('Falta la cita en Barcelona: '+code);
+      const code=action?.target.match(/WEB-(MEN-[A-Z-]+)-BARCELONA-/)?.[1].toLowerCase();
+      if(!code)throw Error('Falta la cita en Barcelona: '+node.name);
       action.target=bcn(code).url;
       node.offers.eligibleRegion={'@type':'City',name:'Granollers'};
     }

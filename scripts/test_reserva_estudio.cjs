@@ -10,13 +10,13 @@ const graph = file=>[...read(file).matchAll(/<script type="application\/ld\+json
   .flatMap(m=>JSON.parse(m[1])['@graph']||[JSON.parse(m[1])]);
 const routes = [
   ['limpieza-facial-coreana-granollers','service',50,'kbeauty'],
-  ['limpieza-facial-barcelona','service',50,'kbeauty'],
+  ['limpieza-facial-barcelona','service',75,'kbeauty'],
   ['extensiones-pestanas-granollers','pelo-a-pelo',55,'extensiones-pelo-a-pelo'],
-  ['pestanas-barcelona','pelo-a-pelo',55,'pelo-a-pelo'],
+  ['pestanas-barcelona','pelo-a-pelo',65,'pelo-a-pelo'],
   ['micropigmentacion-cejas-granollers','microblading',257,'microblading'],
-  ['micropigmentacion-cejas-barcelona','microblading',257,'microblading'],
+  ['micropigmentacion-cejas-barcelona','microblading',279,'microblading'],
   ['cejas-granollers','diseno-cejas',15,'diseno-cejas'],
-  ['guia-tratamientos-nohuska','bcn-diseno-cejas-servicio',15,'diseno-cejas']
+  ['guia-tratamientos-nohuska','bcn-diseno-cejas-servicio',20,'diseno-cejas']
 ];
 const directory = read('llms.txt').split('## Consultas por tratamiento y estudio')[1].split('## ')[0];
 const links = [...directory.matchAll(/\]\((https:\/\/wa\.me\/[^)]+)\)/g)].map(m=>m[1]);
@@ -44,7 +44,7 @@ for (const [slug,anchor,price,code] of routes) {
 }
 // En las cuatro fichas, la cita de texto lleva al mismo chat que el botón principal.
 // Comprobación independiente de las tarifas y de la procedencia, sin enviar mensajes.
-for(const [slug,id,price,code] of routes.filter(([,id,amount])=>amount===50||id==='microblading')){
+for(const [slug,id,price,code] of routes.filter(([,id,amount])=>[50,75].includes(amount)||id==='microblading')){
   const file='tratamientos/'+slug+'.html';
   const page=graph(file).find(n=>n['@type']==='WebPage');
   const service=graph(file).find(n=>n['@id']===site+file+'#'+id);
@@ -64,12 +64,12 @@ for(const [slug,id,price,code] of routes.filter(([,id,amount])=>amount===50||id=
   assert.match(request.name,/por WhatsApp$/);
   assert(!read(file).match(/href="https?:\/\/[^"]*(?:booksy|treatwell)/i));
   const faqs=graph(file).find(n=>n['@type']==='FAQPage').mainEntity;
-  const answer=faqs.find(q=>q.name.startsWith(price===50?'¿Cuánto cuesta':'¿Qué incluyen los 257') ||
+  const answer=faqs.find(q=>q.name.startsWith(code==='kbeauty'?'¿Cuánto cuesta':'¿Qué incluyen los 257') ||
     q.name.startsWith('¿Cuánto cuestan el microblading')).acceptedAnswer.text;
   assert(answer.toLowerCase().includes(city),file);
   assert(answer.includes(price+' €'),file);
-  if(price===50)assert.match(answer,/60 minutos.*vegana.*masaje facial, cervical y capilar/);
-  else assert.match(answer,/50 €.*6[-–]8 semanas|6[-–]8 semanas.*50 €/);
+  if(code==='kbeauty')assert.match(answer,/60 minutos.*vegana.*masaje facial, cervical y capilar/);
+  else assert.match(answer,city==='barcelona'?/80 €.*6[-–]8 semanas|6[-–]8 semanas.*80 €/:/50 €.*6[-–]8 semanas|6[-–]8 semanas.*50 €/);
 }
 const html = read(facial);
 const salon=graph(facial).find(n=>n['@id']===site+'#barcelona');
@@ -84,7 +84,7 @@ assert.match(html,/<link href="https:\/\/nohuska\.com\/tratamientos\/limpieza-fa
 const faq = graph(facial).find(n=>n['@type']==='FAQPage');
 const visible = [...html.matchAll(/<summary>([^<]+)<\/summary><p>(.*?)<\/p>/g)].map(m=>[m[1],m[2].replace(/<\/?a\b[^>]*>/g,'')]);
 assert.equal(visible.length,5);
-assert(visible.some(([q,a])=>q.includes('masculina')&&a.includes('50 €')&&a.includes('60 minutos')&&a.includes('masaje facial, cervical y capilar')));
+assert(visible.some(([q,a])=>q.includes('masculina')&&a.includes('75 €')&&a.includes('60 minutos')&&a.includes('masaje facial, cervical y capilar')));
 assert.deepEqual(visible,faq.mainEntity.map(q=>[q.name,q.acceptedAnswer.text]));
 const consultation = graph(facial).find(n=>n['@id']===site+facial+'#valoracion');
 assert.equal(consultation.offers.price,'0.00');

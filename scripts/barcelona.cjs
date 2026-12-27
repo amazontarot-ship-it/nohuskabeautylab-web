@@ -11,6 +11,8 @@ const sedes = require('./sedes.cjs');
 const lam = require('./laminado.cjs');
 const multi = require('./multisede.cjs');
 const cartas = require('./carta_barcelona.cjs');
+const comercial = require('./comercial.cjs');
+const fichas = require('./fichas_bcn.cjs');
 const street = 'Carrer de Provença, 238, bajos 2';
 const priority = new Set(['pestanas-granollers','extensiones-pestanas-granollers','lifting-pestanas-granollers',
   'nohuska-natural-brow-granollers','pestanas-valles-oriental','cejas-valles-oriental','micropigmentacion-valles-oriental']
@@ -144,8 +146,8 @@ function metadata(file,html){
 
 function format(file,html){
   if(file===page)return html;
-  if(file===lam.page)return lam.render();
-  if(file===multi.carta)return cartas.render();
+  if(file===lam.page)return comercial.bookings(lam.render());
+  if(file===multi.carta)return comercial.bookings(cartas.render());
   let h=publicCopy(html).replaceAll('puedes pedir cita con Valentina.', 'puedes pedir cita con Nohuska.');
   if(file==='contacto.html'&&!h.includes('<small>Barcelona · Eixample</small>')){
     h=h.replace('<li><small>Horario</small>', '<li><small>Barcelona · Eixample</small><a target="_blank" rel="noopener" href="'+esc(maps)+'">'+street+', 08008 Barcelona</a></li>\n    <li><small>Horario</small>')
@@ -175,10 +177,11 @@ function format(file,html){
     return out;
   });
   if(file==='tratamientos/nohuska-men-granollers.html')h=sedes.men(h);
-  return multi.format(file,lam.format(file,metadata(file,require('./mirada.cjs').format(file,h))));
+  const formatted=multi.format(file,lam.format(file,metadata(file,require('./mirada.cjs').format(file,h))));
+  return comercial.format(file,local(file)?fichas.format(file,formatted):formatted);
 }
 function llms(t){
-  return multi.llms(lam.llms(sedes.guide(publicCopy(t)).replace('[Estudio de Barcelona ciudad]('+oldPlace+')','[Estudio de Barcelona ciudad]('+url+')')));
+  return comercial.llms(multi.llms(lam.llms(sedes.guide(publicCopy(t)).replace('[Estudio de Barcelona ciudad]('+oldPlace+')','[Estudio de Barcelona ciudad]('+url+')'))));
 }
 function sitemap(t){
   const next=t.replace(/(<loc>https:\/\/nohuska\.com\/([^<]*)<\/loc>\s*<lastmod>)\d{4}-\d\d-\d\d/g,
@@ -209,7 +212,7 @@ const cards=[
 const questions=[
  ['es','¿Dónde está Nohuska Beauty Lab Barcelona?', 'En '+street+', 08008 Barcelona, en l’Antiga Esquerra de l’Eixample, entre Enric Granados y Balmes. Atención personalizada exclusivamente con cita previa. Consulta nuestra disponibilidad por WhatsApp.'],
  ['es','¿Cómo llego si vengo desde Passeig de Gràcia o Rambla de Catalunya?', 'Sigue la calle Provença hacia Balmes y continúa hasta el número 238. Si vienes en transporte público, la estación de FGC Provença tiene accesos por Balmes. Consulta tu ruta antes de salir.'],
- ['es','¿Puedo pedir una valoración gratuita en el Eixample?', 'Sí. Indica por WhatsApp qué te gustaría realzar, qué tratamiento te interesa y qué días te van bien. La cita queda reservada cuando confirmamos contigo el estudio, la fecha y la hora.'],
+ ['es','¿Puedo pedir una valoración gratuita en el Eixample?', 'Sí. Escribe directamente a Nohuska Beauty Lab Barcelona por WhatsApp. Cuéntanos qué tratamiento te interesa y qué días te van bien. Tu cita con Valentina queda reservada cuando confirmamos contigo el estudio, la fecha y la hora.'],
  ['es','¿Qué diferencia hay entre el laminado y el nanoblading?', 'El laminado orienta el pelo que ya tienes, sin agujas ni pigmentación de la piel. El nanoblading dibuja trazos con pigmento para dar continuidad a la ceja donde faltan pelos. Antes de decidir, valoramos tu piel y el resultado que buscas.'],
  ['ca','On puc fer-me les celles i les pestanyes a l’Eixample?', 'A Nohuska, al carrer de Provença, 238, baixos 2, Barcelona. Pots combinar el laminat de celles i el lífting coreà de pestanyes amb tint en una sola visita. Atenció personalitzada exclusivament amb cita prèvia. Consulta la nostra disponibilitat per WhatsApp.'],
  ['en','Can I book a consultation in Barcelona?', 'Yes. Message us on WhatsApp to request a free consultation for freckles, brows, lip blush or scalp micropigmentation at Carrer de Provença, 238, bajos 2, Barcelona. Personalised service by appointment only. Contact us on WhatsApp to check availability.']
@@ -217,7 +220,7 @@ const questions=[
 function whatsapp(code='consulta',label='',valuation=false){
   if(code==='natural-brow-con-tinte')return sedes.bcn(code).url;
   const purpose=valuation?'una valoración gratuita':'una cita';
-  return 'https://wa.me/34624011715?text='+encodeURIComponent('Hola, Nohuska. Me gustaría solicitar '+purpose+
+  return 'https://wa.me/34624011715?text='+encodeURIComponent('Hola, Nohuska Beauty Lab Barcelona. Me gustaría solicitar '+purpose+' con Valentina'+
     (label?' para '+label:'')+' en Barcelona ciudad, en '+street+'. ¿Qué disponibilidad tenéis?\n\nReferencia: WEB-'+
     code.toUpperCase()+'-BARCELONA-DIRECTO-O-DESCONOCIDO');
 }
@@ -291,6 +294,7 @@ function render(){
 <section class="section" id="como-llegar"><div class="container content faq">
 <span class="label">Barcelona · Cómo llegar</span>
 <h2>Tu visita a <em>Provença.</em></h2>
+<p>Tu cita es con Valentina de Nohuska Beauty Lab Barcelona. Te atendemos de forma personalizada en una cabina privada dentro de un espacio compartido en el Eixample. Al llegar, pregunta por Valentina de Nohuska Beauty Lab.</p>
 <p>${street}, 08008 Barcelona. Entre Enric Granados y Balmes. Puedes venir en FGC hasta Provença o en metro hasta Diagonal (L3 y L5).</p>
 <div class="conversion-actions booking-actions"><a href="${esc(maps)}" class="btn btn--line" target="_blank" rel="noopener">Cómo llegar · Google Maps</a><a href="contacto.html#cita-granollers">¿Prefieres Granollers?</a></div>
 <div id="faq">${faq}</div></div></section></main>
@@ -309,6 +313,6 @@ if(require.main===module){
   write('llms.txt',llms(read('llms.txt')));
   write('sitemap.xml',sitemap(read('sitemap.xml')));
   write(page,render());
-  write(lam.page,lam.render());
-  write(multi.carta,cartas.render());
+  write(lam.page,format(lam.page));
+  write(multi.carta,format(multi.carta));
 }

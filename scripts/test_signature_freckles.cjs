@@ -12,6 +12,15 @@ const graph=h=>[...h.matchAll(/<script type="application\/ld\+json"[^>]*>([^]*?)
   .flatMap(m=>{const obj=JSON.parse(m[1]);return obj['@graph']||[obj]});
 const keep=h=>h.match(/<(header|footer|nav|h1|style|select|button)\b[^>]*>[^]*?<\/\1>|<(?:link|video|source|input|script src)\b[^>]*>|<a [^>]*href="(?:tel:|https:\/\/wa.me\/)[^"]*"[^>]*>[^]*?<\/a>|"(?:latitude|longitude|streetAddress|postalCode)":[^,}]+/g);
 const prices=h=>h.replace(/<script\b[^>]*>[^]*?<\/script>/g,'').match(/(?:[Dd]esde )?[\d.,]+ €|Gratis/g);
+// Mantener las tarifas visibles de Granollers y distinguir las menciones de Barcelona
+// en páginas compartidas. Estas expectativas no se calculan con el generador de la web.
+const revisedPrices=new Map([
+  ['tratamientos/freckles-barcelona.html',[...Array(4).fill('desde 199 €'),'69 €','119 €','159 €','199 €','Desde 199 €']],
+  ['pecas/como-tener-pecas-naturales.html',['desde 190 €','desde 199 €']],
+  ['pecas/index.html',['190 €','desde 199 €','69 €','65 €']],
+  ['tratamientos/freckles-valles-oriental.html',['desde 190 €','190 €','199 €']],
+  ['tratamientos/freckles-espana.html',['Desde 190 €','desde 199 €']]
+]);
 let controls=0,images=0;
 for(const file of s.pages){
   const orig=before(file),h=read(file),url=base+file;
@@ -21,7 +30,7 @@ for(const file of s.pages){
     /^(?:pecas\/|guias\/|tratamientos\/freckles-)/.test(file)?'<style media="(max-width:820px)">main .page-hero .hero-video > video{width:min(100%,540px,62svh * 540 / 946);aspect-ratio:auto 540/946}</style>':'';
   if(expected)assert.equal(h.split(expected).length,2,'Reserva de espacio móvil: '+file);
   assert.deepEqual(keep(h.replace(expected,'')),keep(bcn.format(file,orig)),file);
-  assert.deepEqual(prices(h),prices(orig),file);
+  assert.deepEqual(prices(h),revisedPrices.get(file)??prices(orig),file);
   assert(!/fantasma dorada|contraste avellana|canela cálida|(?:nº|número) 1 de Barcelona/i.test(h));
   const sources=d=>(d.match(/<img\b[^>]*>/g)||[]).map(t=>t.replace(/ (?:alt|width|height)="[^"]*"/g,''));
   assert.deepEqual(sources(h),sources(orig),file);

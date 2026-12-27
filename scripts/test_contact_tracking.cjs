@@ -75,6 +75,7 @@ function createPage(options = {}) {
     querySelector(selector) { return fixture ? fixture.query(selector) : { name: "heading" }; },
     querySelectorAll(selector) {
       if (selector === "a[href]") return elements.filter(el => el.tagName === "a" && el.href);
+      if (selector === "a[data-cambio-tratamiento]") return elements.filter(el => el.tagName === "a" && el.dataset.cambioTratamiento !== undefined);
       if (fixture && selector === ".header-cta a, .mobile-bar a, a.wa-float") return fixture.sticky;
       if (fixture && selector.includes('a[href^="https://wa.me/')) return fixture.wa;
       if (fixture && selector.includes('a[href^="tel:')) return fixture.tel;
@@ -90,6 +91,7 @@ function createPage(options = {}) {
     }
   };
   if (options.sede) document.body.dataset.sede = options.sede;
+  if (options.bodyData) Object.assign(document.body.dataset, options.bodyData);
   const window = {
     addEventListener(type,fn) { (listeners[type] ||= []).push(fn); },
     IntersectionObserver: options.observer,
@@ -642,7 +644,7 @@ for (const technique of ["nanoblading","microblading"]) {
   assert.deepEqual(contactSnapshot(other),fixed);
   for (const a of bookings) {
     assert.equal(a.href,rate.href);
-    assert.match(paramsOf(a),new RegExp(technique+" manual \\("+(technique==="microblading"?257:277)+" €\\) en Barcelona ciudad","i"));
+    assert.match(paramsOf(a),new RegExp(technique+" manual \\("+(technique==="microblading"?279:299)+" €\\) en Barcelona ciudad","i"));
     assert.ok(paramsOf(a).endsWith("WEB-"+technique.toUpperCase()+"-BARCELONA-CHATGPT"));
     a.click();
   }
@@ -692,7 +694,8 @@ for (const url of [frecklesUrl,faceMenu,granFreckles]) {
     const initial=createPage({...options,url:url+"#"+hash});
     assert.deepEqual(contactSnapshot(sticky),contactSnapshot(initial.fixture.sticky),url+"#"+hash);
     assert.deepEqual(contactSnapshot(fixed),untouched);
-    const price={pack_duo:110,pack_fortuna:150,lunar_suerte:65,beauty_spot:65,valoracion_lunares:0}[type]??190;
+    const price=isCity?({pack_duo:119,pack_fortuna:159,beauty_spot:69,valoracion_lunares:0}[type]??199)
+      :({pack_duo:110,pack_fortuna:150,lunar_suerte:65,valoracion_lunares:0}[type]??190);
     for(const [index,a] of sticky.entries()) {
       const call=baseline[index][0].startsWith("tel:");
       const booking=!call && baseline[index][1].contactIntent==="appointment" && type!=="valoracion_lunares";
@@ -705,6 +708,7 @@ for (const url of [frecklesUrl,faceMenu,granFreckles]) {
         assert.match(message,booking?/Quisiera pedir cita/i:/valoración gratuita/i);
         assert.deepEqual([...message.matchAll(/(\d+) €/g)].map(m=>Number(m[1])),price?[price]:[]);
         if(price===190)assert.match(message,/desde 190 €/i);
+        if(price===199)assert.match(message,/desde 199 €/i);
         assert.equal(message.split("Referencia: ").length,2);
         assert(message.endsWith("WEB-"+a.dataset.service.toUpperCase()+"-"+city.toUpperCase()+"-CHATGPT"));
       }

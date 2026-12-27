@@ -27,8 +27,19 @@ let linksBarcelona=0;
 const barcelonaIntents=[];
 const barcelonaRates=new Map(),approvedRates=new Map();
 const amounts=message=>(message.match(/(?:desde |\+)?\d+(?:[.,]\d+)? €|gratis/ig)||[]).map(t=>t.toLowerCase());
-// Mantener el histórico publicado de Barcelona sin inferir su tarifa de la carta de Granollers.
-// No constituye aprobación de nuevas tarifas ni autorización para sincronizar las dos sedes.
+// Las únicas variaciones frente al contrato histórico son la identificación
+// del estudio, los nombres aprobados y la tarifa de cada técnica en Barcelona.
+const approvedBCN=require('./test_tarifas_bcn.cjs');
+function approvedMessage(city,code,old){
+  if(city==='granollers'||brows.codes.includes(code))return brows.approved(city,code,old);
+  return old.replace(/(?:Desde )?\+?[\d.]+ €/g,approvedBCN[code])
+    .replace(/^Hola, Nohuska(?: Beauty Lab)?\./,'Hola, Nohuska Beauty Lab Barcelona.')
+    .replace('¿Qué disponibilidad tenéis?', '¿Qué disponibilidad tiene Valentina?')
+    .replace('¿Podéis orientarme y decirme qué días tenéis disponibles?', '¿Podría orientarme Valentina y decirme qué días tiene disponibles?')
+    .replace('Diseño de cejas personalizado con depilación','Diseño de cejas personalizado con visagismo y depilación')
+    .replace('Diseño de cejas masculino Premium','Diseño de cejas masculino Premium con visagismo y depilación')
+    .replace('Nanoblading','Nanoblading hiperrealista');
+}
 const {tarifa}=require('./tarifas.cjs');
 assert.throws(()=>tarifa('barcelona','sin-tarifa'));
 assert.throws(()=>tarifa('sin-sede','microblading'));
@@ -43,7 +54,7 @@ for(const line of publishedDirectory.split(/\r?\n/)){
   assert(!messagesBarcelona.has(code),code);
   for(const city of towns){
     const local=tarifa(city,code),old=city==='barcelona'?url:line.match(/\[WhatsApp Granollers\]\(([^)]+)\)/)[1];
-    const msg=brows.approved(city,code,new URL(old).searchParams.get('text'));
+    const msg=approvedMessage(city,code,new URL(old).searchParams.get('text'));
     assert.equal(new URL(local.url).searchParams.get('text'),msg,city+' · '+code);
     assert.equal(local.code,code);
     assert.equal(new URL(local.url).origin+new URL(local.url).pathname,'https://wa.me/34624011715');
@@ -52,7 +63,7 @@ for(const line of publishedDirectory.split(/\r?\n/)){
       assert.equal(local.intent,'appointment');
     }else assert(msg.includes('('+local.price+')')||local.price==='Tras valoración'&&local.intent==='valuation',city+' · '+code);
   }
-  messagesBarcelona.set(code,brows.approved('barcelona',code,text));
+  messagesBarcelona.set(code,approvedMessage('barcelona',code,text));
 }
 assert.equal(messagesBarcelona.size,87);
 let direct=0,facialLinks=0,browLinks=0;
@@ -110,6 +121,7 @@ for(const file of files){
       assert.doesNotMatch(body,/Granollers/i);
       if(rate!==undefined){
         const approved=tarifa('barcelona',rate);
+        assert.equal(approved.price,approvedBCN[rate],label);
         assert.equal(service,rate,label);
         assert.equal(attr(tag,'data-contact-intent'),approved.intent,label);
         assert.equal(href,approved.url,label);
@@ -146,7 +158,7 @@ for(const file of files){
       assert.equal(attr(tag,'data-contact-intent'),'valuation',label);
       assert.equal(city,'barcelona',label);
       assert.equal(service,'capilar-femenino',label);
-      assert.match(body,/valoración gratuita.*Barcelona ciudad.*Densidad capilar femenina \(Desde 750 €\)/);
+      assert.match(body,/valoración gratuita.*Barcelona ciudad.*Densidad capilar femenina \(Desde 790 €\)/);
       direct++;
     }else if(/^(directo-|reserva-local-)/.test(attr(tag,'data-cta-position'))){
       assert.equal(attr(tag,'data-fixed-consultation'),'',label);

@@ -123,7 +123,7 @@ const bcnService=one(nodes(bcnHtml).filter(n=>n['@id']===bcnPage+'#service'),'Se
 assert.equal(bcnService['@type'],'Service');
 const bcnOffers=bcnService.offers;
 assert.deepEqual(bcnOffers.map(o=>[o.name,o.price,o.priceCurrency]),[
-  ['Nanoblading manual','277.00','EUR'],['Microblading manual','257.00','EUR']
+  ['Nanoblading manual','299.00','EUR'],['Microblading manual','279.00','EUR']
 ]);
 for(const [i,key] of ['nanoblading','microblading'].entries()){
   const offer=bcnOffers[i],target=bcnPage+'#'+key;
@@ -135,7 +135,7 @@ for(const [i,key] of ['nanoblading','microblading'].entries()){
   assert.equal(offer.priceSpecification,undefined);
   assert.equal(offer.name.toLowerCase(),key+' manual');
   one([...bcnHtml.matchAll(/<[^>]+\sid="[^"]+"[^>]*>/g)].filter(m=>attr(m[0],'id')===key),target);
-  assert.match(offer.description,/Barcelona ciudad.*repaso aparte a las 6[-–]8 semanas: 50 €/i);
+  assert.match(offer.description,/Barcelona ciudad.*repaso aparte a las 6[-–]8 semanas: 80 €/i);
   assert.doesNotMatch(offer.description,/Granollers/i);
 }
 

@@ -156,16 +156,16 @@ function checkBarcelona(file,html,nodes){
 // Barcelona: el catálogo autorizado se valida sin tomar importes del generador ni de otros canales.
 const barcelonaRates=new Map([
  ['tratamientos/micropigmentacion-cejas-barcelona.html',[
-   ['nanoblading','Nanoblading manual',277],['microblading','Microblading manual',257]
+   ['nanoblading','Nanoblading manual',299],['microblading','Microblading manual',279]
  ]],
  ['tratamientos/micropigmentacion-labios-barcelona.html',[
-   ['lip-blush','Lip Blush',285],['candy-lips','Candy Lips',285],['powder-lips','Powder Lips',285],
+   ['lip-blush','Lip Blush',299],['candy-lips','Candy Lips',299],['powder-lips','Powder Lips',299],
    ['labios-3d','Labios 3D',325],['dark-lips','Dark Lips',350,true]
  ]],
  ['tratamientos/pestanas-barcelona.html',[
-   ['lifting-sin-tinte','Lifting coreano sin tinte',45],['lifting-con-tinte','Lifting coreano con tinte vegano',55],
-   ['pelo-a-pelo','Extensiones pelo a pelo',55],['volumen','Extensiones de volumen',55],
-   ['tinte-pestanas','Tinte de pestañas',10],['korean-gaze','Korean Gaze™',85]
+   ['lifting-sin-tinte','Lifting coreano sin tinte',49],['lifting-con-tinte','Lifting coreano con tinte vegano',59],
+   ['pelo-a-pelo','Extensiones pelo a pelo',65],['volumen','Extensiones de volumen',65],
+   ['tinte-pestanas','Tinte de pestañas',15],['korean-gaze','Korean Gaze™',95]
  ]]
 ]);
 for(const file of barcelonaRates.keys())assert(files.includes(file),file);
@@ -226,17 +226,17 @@ for(const file of files){
      if(card.includes('data-service="natural-brow-con-tinte"')){
        assert.equal(detail,browsBCN.file);
        assert.equal(location.hash,'#natural-brow-con-tinte');
-       assert.equal(display,'59 €');
+       assert.equal(display,'65 €');
        assert.equal(msg,browsBCN.message('barcelona','natural-brow-con-tinte'));
      }else assert(msg.includes(service.name+' ('+display+')'));
    }
    // Ambas opciones de cada técnica, con y sin tinte, deben llevar a la
    // solicitud correcta de Barcelona, sin depender de un selector JavaScript.
    for(const [detail,option,amount] of [
-     ['laminado-cejas-barcelona','laminado-sin-tinte',49],
-     ['laminado-cejas-barcelona','natural-brow-con-tinte',59],
-     ['pestanas-barcelona','lifting-sin-tinte',45],
-     ['pestanas-barcelona','lifting-con-tinte',55]
+     ['laminado-cejas-barcelona','laminado-sin-tinte',55],
+     ['laminado-cejas-barcelona','natural-brow-con-tinte',65],
+     ['pestanas-barcelona','lifting-sin-tinte',49],
+     ['pestanas-barcelona','lifting-con-tinte',59]
    ]){
      const file='tratamientos/'+detail+'.html',code=option.replace(/^bcn-/,'');
      assert(html.includes('href="/'+file+'#'+option+'"'),option);
@@ -278,7 +278,7 @@ for(const file of files){
        assert.equal(cost.startsWith('Desde '),Boolean(offer.priceSpecification),code);
      }
    }
-   assert(rows.get('korean-gaze').includes('Por separado, 114 € · Ahorro de 29 €'));
+   assert(rows.get('korean-gaze').includes('Por separado, 124 € · Ahorro de 29 €'));
    continue;
  }
  if(file===browsBCN.file){
@@ -286,7 +286,7 @@ for(const file of files){
    const offers=[];
    walk(nodes,n=>{if(n['@type']==='Offer'&&n.price!==undefined)offers.push(n)});
    const amounts=new Set(offers.filter(o=>Number(o.price)>0).map(o=>o.price));
-   assert.deepEqual(amounts,new Set(['49.00','59.00']));
+   assert.deepEqual(amounts,new Set(['55.00','65.00']));
    assert(offers.every(o=>o.priceCurrency==='EUR'&&o.seller?.['@id']===branchId));
    continue; // Ficha nueva: contrato completo en test_laminado.cjs.
  }
@@ -301,7 +301,7 @@ for(const file of files){
  // La ficha facial de Barcelona no existía en el histórico; confirmar sus dos importes de forma independiente.
  const approved=file===facial.file?null:execFileSync('git',['show',profile.source+':'+file],{cwd:root,encoding:'utf8'});
  const expected=file===facial.file?[
-   ['Limpieza facial en Barcelona ciudad · K-Beauty Luxury Facial','50.00',undefined,'EUR'],
+   ['Limpieza facial en Barcelona ciudad · K-Beauty Luxury Facial','75.00',undefined,'EUR'],
    ['Valoración gratuita de la piel en Barcelona ciudad','0.00',undefined,'EUR']
  ]:prices(graphs(approved));
  if(file==='tratamientos/micropigmentacion-cejas-granollers.html'){
@@ -312,6 +312,8 @@ for(const file of files){
  if(file==='tratamientos/micropigmentacion-cejas-barcelona.html'){
    const micro=expected.find(row=>row[0]==='Microblading manual');
    assert.equal(micro[1],'257.00','Tarifa del histórico de diciembre');
+   micro[1]='279.00';
+   expected.find(row=>row[0]==='Nanoblading manual')[1]='299.00';
  }
  if(barcelonaRates.has(file)){
    const url='https://nohuska.com/'+file, rates=barcelonaRates.get(file);
@@ -357,7 +359,7 @@ for(const file of files){
  assert(!/el estudio no está en Barcelona ciudad|no tenemos sede en Barcelona|el estudio está únicamente en|Valentina se desplaza a Barcelona|No\. Todas las citas se realizan en/i.test(html),file+': inconsistent studio location');
  if(/(?:micropigmentacion-capilar|freckles-|micropigmentacion-pecas|^pecas\/)/.test(file)){
    const city=file.endsWith('-barcelona.html'), freckles=!file.includes('capilar');
-   assert(nodes.some(s=>s['@type']==='Person'&&s['@id']==='https://nohuska.com/#valentina'&&s.worksFor['@id']==='https://nohuska.com/#business'));
+   assert(nodes.some(s=>s['@type']==='Person'&&s['@id']==='https://nohuska.com/#valentina'&&s.worksFor['@id']==='https://nohuska.com/#'+(city?'organization':'business')));
    if(city){
      const service=nodes.find(s=>s['@type']==='Service');
      assert(service.areaServed.some(x=>x['@type']==='City'&&x.name==='Barcelona'));
@@ -377,8 +379,8 @@ for(const file of files){
        assert.equal(density.availableChannel.serviceUrl,service.url+'#valoracion-densidad-femenina');
        const cta=main.match(/<a [^>]+id="valoracion-densidad-femenina"[^>]+>/)[0];
        const request=new URL(cta.match(/href="([^"]+)"/)[1]).searchParams.get('text');
-       assert(cta.includes('data-contact-intent="valuation"')&&/capilar femenina en Barcelona ciudad.*densidad sin rapar/i.test(request));
-       assert(main.includes('id="densidad-femenina"')&&main.includes('450 € en total por tres sesiones')&&main.includes('densidad capilar femenina parte de 750 €'));
+       assert(cta.includes('data-contact-intent="valuation"')&&/capilar femenina \(Desde 790 €\) en Barcelona ciudad.*densidad sin rapar/i.test(request));
+       assert(main.includes('id="densidad-femenina"')&&main.includes('540 € en total por tres sesiones')&&main.includes('densidad capilar femenina parte de 790 €'));
        assert(main.includes('si es posible trabajar sin rapar')&&density.serviceType==='Densidad capilar femenina');
        const crumbs=nodes.find(x=>x['@type']==='BreadcrumbList').itemListElement;
        assert.deepEqual(crumbs.map(x=>x.item),['https://nohuska.com/',service.url]);
@@ -400,7 +402,7 @@ for(const file of files){
    if(freckles){
      const local=city||file.endsWith('micropigmentacion-pecas-granollers.html');
      for(const m of html.matchAll(/<title>.*?<\/title>|<meta [^>]+>/g)){
-       if(local&&/description"/.test(m[0]))assert.match(m[0],/desde 190 € según/,file);
+       if(local&&/description"/.test(m[0]))assert.match(m[0],city?/desde 199 € según/:/desde 190 € según/,file);
        else assert(!/€|EUR\b/.test(m[0]),file);
      }
      if(local)assert(!html.includes('data-nosnippet>190 €'),file);
@@ -412,14 +414,14 @@ for(const file of files){
      assert.equal(url.pathname,'/34624011715');
      if(freckles){
        assert(/pecas|freckles|lunar/i.test(msg)&&msg.includes('Nohuska Beauty Lab')&&msg.includes('Referencia: WEB-'),file);
-       if(!msg.includes('Me interesa Valoración gratuita de'))assert(/(?:[Dd]esde 190|65|110|150) €/.test(msg),file);
+       if(!msg.includes('Me interesa Valoración gratuita de'))assert((city?/(?:[Dd]esde 199|69|119|159) €/:/(?:[Dd]esde 190|65|110|150) €/).test(msg),file);
      }else assert(/capilar/i.test(msg),file);
      if(city)assert(msg.includes('Barcelona')&&!msg.includes('Granollers'),file);
    }
  }
  if(file==='tratamientos/micropigmentacion-capilar-barcelona.html'){
-   expected.push(['Entradas','450.00',undefined,'EUR']);
-   for(const min of [650,550,1200,750,250,297,397,497,597])expected.push([undefined,undefined,min.toFixed(2),'EUR']);
+   expected.push(['Entradas','540.00',undefined,'EUR']);
+   for(const min of [720,590,1290,790,275,325,425,525,650])expected.push([undefined,undefined,min.toFixed(2),'EUR']);
  }
  if(file==='tratamientos/micropigmentacion-capilar-granollers.html'){
    const card=source=>[...source.split('id="carta"').pop().replace(/<a [^>]+data-rate-id="[^"]+"[^>]*>([^<]+)<\/a>/g,'$1').matchAll(/<span class="name">([^<]+)<\/span>\s*<span class="amount">(Desde )?([\d.]+) €<\/span>/g)]
@@ -591,14 +593,14 @@ for(const file of files){
    for(const a of svc.potentialAction)assert(read('llms.txt').includes(']('+a.target+')'));
  }
  if(['tratamientos/freckles-barcelona.html','tratamientos/micropigmentacion-pecas-granollers.html'].includes(file))
-   expected.push([undefined,undefined,'190.00','EUR'],['Valoración gratuita de pecas','0.00',undefined,'EUR']);
+   expected.push([undefined,undefined,file.endsWith('-barcelona.html')?'199.00':'190.00','EUR'],['Valoración gratuita de pecas','0.00',undefined,'EUR']);
  if(['tratamientos/freckles-barcelona.html','tratamientos/micropigmentacion-granollers.html'].includes(file)){
    for(const [name,price] of [['Lunar de la suerte · Beauty Spot','65.00'],['Pack Dúo · 2 lunares','110.00'],['Pack Fortuna · 3 lunares','150.00'],['Valoración gratuita de lunares','0.00']])
-     expected.push([name,price,undefined,'EUR']);
+     expected.push([name,file.endsWith('-barcelona.html')?({'65.00':'69.00','110.00':'119.00','150.00':'159.00'}[price]||price):price,undefined,'EUR']);
  }
  if(file==='tratamientos/guia-tratamientos-nohuska.html'){
-   expected.push(['Diseño de cejas en Barcelona ciudad','15.00',undefined,'EUR'],
-                 ['Limpieza facial en Barcelona ciudad · K-Beauty Luxury Facial','50.00',undefined,'EUR']);
+   expected.push(['Diseño de cejas en Barcelona ciudad','20.00',undefined,'EUR'],
+                 ['Limpieza facial en Barcelona ciudad · K-Beauty Luxury Facial','75.00',undefined,'EUR']);
  }
  assert.deepEqual(prices(nodes),expected,file+': confirmed tariffs including minimum prices');
 }
@@ -661,7 +663,7 @@ for(const file of [new URL(facialURL).pathname.slice(1),'tratamientos/limpieza-f
  if(guide){
    const bc=find('appointment','data-href-barcelona');
    assert.equal(bc.origin+bc.pathname,'https://wa.me/34624011715');
-   assert.match(bc.searchParams.get('text'),/50 € en Barcelona ciudad.*\n\nReferencia: WEB-KBEAUTY-BARCELONA-/);
+   assert.match(bc.searchParams.get('text'),/75 €\) en Barcelona ciudad.*\n\nReferencia: WEB-KBEAUTY-BARCELONA-/);
    assert.match(find('valuation').searchParams.get('text'),/WEB-LIMPIEZA-FACIAL-SIN-ESPECIFICAR-/);
    assert.match(find('appointment','href').searchParams.get('text'),/WEB-KBEAUTY-SIN-ESPECIFICAR-/);
  }
