@@ -11,10 +11,35 @@ function repair(h) {
     return tag;
   });
 }
+// Las dos páginas comparan varias técnicas. La reserva de cabecera y pie
+// no debe presuponer una primera puesta ni perder la sede o la atribución.
+function repairLashBooking(file,src) {
+  const shared=file==='guias/lifting-o-extensiones-pestanas.html';
+  if(!shared&&file!=='tratamientos/pestanas-valles-oriental.html')return src;
+  let count=0;
+  const corrected=src.replace(/<a [^>]+>Reservar<\/a>/g, tag=>{
+    if(!tag.includes('data-service="pestanas"')||!tag.includes('data-contact-intent="appointment"'))return tag;
+    return tag.replace(/((?:data-href-(?:granollers|barcelona)|href)="https:\/\/wa\.me\/34624011715\?text=)([^"]+)"/g,(_,prefix,text)=>{
+      const city=prefix.startsWith('data-href-barcelona')?'Barcelona':
+        prefix.startsWith('data-href-granollers')||!shared?'Granollers':'';
+      const reference='WEB-PESTANAS-'+(city.toUpperCase()||'SIN-ESPECIFICAR')+'-';
+      const draft=decodeURIComponent(text);
+      const marker=draft.indexOf('\n\nReferencia: '+reference);
+      assert.ok(marker>0,file+' · falta referencia '+reference);
+      const neutral='Hola, Nohuska. Me gustaría pedir cita para mis pestañas'+(city?' en '+city:'')+'. ¿Qué disponibilidad tenéis?';
+      const previous=draft.slice(0,marker);
+      assert.ok(previous===neutral||/(?:extensiones|Primera puesta) pelo a pelo o volumen/.test(previous),file+' · revisar mensaje de cita');
+      count++;
+      return prefix+encodeURIComponent(neutral+draft.slice(marker))+'"';
+    });
+  });
+  assert.equal(count,shared?6:2,file+' · enlaces generales y variantes por sede');
+  return corrected;
+}
 function build(root) {
   let total=0;
   for(const name of fs.readdirSync(root,{recursive:true}).filter(x=>x.endsWith('.html')&&!x.startsWith('.github')&&!x.startsWith('scripts'))) {
-    const file=path.join(root,name),src=fs.readFileSync(file,'utf8'),out=repair(src);
+    const file=path.join(root,name),src=fs.readFileSync(file,'utf8'),out=repairLashBooking(name.replaceAll('\\','/'),repair(src));
     const count=out.split(readUrl).length-1;
     total+=count;
     if(out!==src)fs.writeFileSync(file,out);
@@ -30,5 +55,5 @@ function build(root) {
   assert.equal(corrected.split(general).length-1,2);
   if(corrected!==src)fs.writeFileSync(file,corrected);
 }
-module.exports={repair,build};
+module.exports={repair,repairLashBooking,build};
 if(require.main===module)build(process.cwd());

@@ -26,7 +26,23 @@ const identity = h => h.match(/<title>[^]*?<\/title>|<h1\b[^]*?<\/h1>|<header\b[
 let questions = 0;
 pages.forEach((f,i)=>{
   const before = execFileSync('git',['show',base+':'+f],{encoding:'utf8'}).replace(/\r/g,'');
-  assert.deepEqual(identity(html[i]),identity(before),f);
+  const mixed=['guias/lifting-o-extensiones-pestanas.html','tratamientos/pestanas-valles-oriental.html'].includes(f);
+  const expected=mixed?require('./review_links.cjs').repairLashBooking(f,before):before;
+  assert.deepEqual(identity(html[i]),identity(expected),f);
+  if(mixed){
+    const buttons=html[i].match(/<a [^>]+>Reservar<\/a>/g);
+    assert.equal(buttons.length,2);
+    for(const tag of buttons){
+      for(const field of f.startsWith('guias/')?['href','data-href-barcelona','data-href-granollers']:['href']){
+        const u=new URL(attr(tag,field));
+        assert.equal(u.origin+u.pathname,'https://wa.me/34624011715');
+        const city=field==='data-href-barcelona'?'Barcelona':field==='data-href-granollers'||!f.startsWith('guias/')?'Granollers':'';
+        const body=u.searchParams.get('text');
+        assert.ok(body.startsWith('Hola, Nohuska. Me gustaría pedir cita para mis pestañas'+(city?' en '+city:'')+'. ¿Qué disponibilidad tenéis?\n\nReferencia: WEB-PESTANAS-'+(city.toUpperCase()||'SIN-ESPECIFICAR')+'-'));
+        assert.doesNotMatch(body,/volumen|primera puesta|extensiones|€|lifting/i);
+      }
+    }
+  }
   if (i===4) {
     const fixed = h => h.replace(ld,'').replace(/<details>[^]*?<\/details>/,'');
     assert.equal(fixed(html[i]),fixed(require('./review_links.cjs').repair(before)),'Laminado: primera FAQ y destino de lectura de opiniones');
