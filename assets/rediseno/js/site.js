@@ -4,6 +4,8 @@ document.documentElement.classList.add("js");
   const nav = document.querySelector("[data-nav]");
   const toggle = document.querySelector("[data-menu-toggle]");
   const dropdowns = [...document.querySelectorAll("[data-dropdown]")];
+  const menuLabels = document.documentElement.lang === "en" ? ["Open menu", "Close menu"] :
+    document.documentElement.lang === "ca" ? ["Obre el menú", "Tanca el menú"] : ["Abrir menú", "Cerrar menú"];
 
   const setDropdown = (button, open) => {
     button.setAttribute("aria-expanded", String(open));
@@ -21,7 +23,7 @@ document.documentElement.classList.add("js");
   const setMenu = open => {
     nav.classList.toggle("is-open", open);
     toggle.setAttribute("aria-expanded", String(open));
-    toggle.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+    toggle.setAttribute("aria-label", menuLabels[open ? 1 : 0]);
     if (!open) closeAll();
   };
   toggle?.addEventListener("click", () => setMenu(!nav.classList.contains("is-open")));
@@ -90,7 +92,7 @@ document.querySelectorAll("[data-map-load]").forEach(button => {
   });
   button.addEventListener("click", () => {
     const frame = document.createElement("iframe");
-    const place = barcelona ? "Carrer de Provença, 238, bajos 2, 08008 Barcelona" :
+    const place = barcelona ? "Carrer de Provença, 238, bajos, 08008 Barcelona" :
       "Nohuska Beauty Lab, Avinguda Sant Esteve 40, Granollers";
     frame.src = "https://www.google.com/maps?q=" + encodeURIComponent(place) + "&output=embed";
     frame.title = "Mapa: Nohuska Beauty Lab en " + (barcelona ? "Barcelona" : "Granollers");

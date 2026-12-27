@@ -189,7 +189,7 @@ for (const tag of barcelonaLinks) {
   const [body] = message.split("\n\nReferencia:");
   assert.equal(waData.studioCity, "barcelona");
   assert.match(body, /Barcelona/);
-  assert.match(body, /Carrer de Provença, 238, bajos 2\b/);
+  assert.match(body, /Carrer de Provença, 238, bajos\b/);
   for (const consent of [undefined, "denied", "granted"]) {
     const page = createPage({inline:true, consent, url:profileURL, message, waData});
     page.wa.click();

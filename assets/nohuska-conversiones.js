@@ -165,6 +165,9 @@
   }
 
   var path = window.location.pathname.replace(/\/{2,}/g, "/").toLowerCase();
+  // Idioma de estas fichas, no el del navegador ni el de la campaña.
+  var browLanguage = /^\/(?:en\/brow-lamination|ca\/laminat-celles)-(?:granollers|barcelona)\.html$/.test(path)
+    ? path.slice(1, 3) : "";
   var serviceRules = [
     ["henna-lips", "henna-lips"],
     ["ritual-nohuska-masaje", "ritual-nohuska"],
@@ -190,6 +193,7 @@
   ];
 
   function getService() {
+    if (browLanguage) return "laminado-cejas";
     for (var i = 0; i < serviceRules.length; i += 1) {
       if (path.indexOf(serviceRules[i][0]) !== -1) return serviceRules[i][1];
     }
@@ -351,7 +355,9 @@
   }
 
   function buildReference(serviceName, contactLocation) {
-    var result = "WEB-" + serviceName.toUpperCase() + "-" + (contactLocation || locationName).toUpperCase() + "-" + source.toUpperCase();
+    var result = "WEB-" + serviceName.toUpperCase() + "-" + (contactLocation || locationName).toUpperCase();
+    if (browLanguage) result += "-" + browLanguage.toUpperCase();
+    result += "-" + source.toUpperCase();
     if (campaign !== "sin-campana") result += "-" + campaign.toUpperCase();
     return result;
   }
@@ -364,15 +370,18 @@
     var commercial = /^\/tratamientos\/[a-z0-9-]+\.html$/.test(path) &&
       !/\/(henna-lips|ritual-nohuska|guia-|centro-estetica)/.test(path);
     var code = commercial ? path.split("/").pop().replace(".html", "") :
-      path === "/smile.html" ? "smile" : "";
+      browLanguage ? service : path === "/smile.html" ? "smile" : "";
     var targets = new Map();
     function watch(el, name) {
       if (el && !observedViews.has(name)) targets.set(el, name);
     }
     if (code) watch(document.querySelector("main h1"), "view_treatment");
     if (code || path === "/tratamientos/guia-tratamientos-nohuska.html") {
-      document.querySelectorAll("main .amount, main .program-price, main td, main strong, main p, main a[data-contact-intent]").forEach(function (el) {
-        if (/\d\s*€/.test(el.textContent) && !el.querySelector("select, option")) watch(el, "view_prices");
+      var prices = browLanguage ? "main h3, main p, main a[data-contact-intent]" :
+        "main .amount, main .program-price, main td, main strong, main p, main a[data-contact-intent]";
+      document.querySelectorAll(prices).forEach(function (el) {
+        if ((/\d\s*€/.test(el.textContent) || browLanguage && /€\s*\d/.test(el.textContent)) &&
+            !el.querySelector("select, option")) watch(el, "view_prices");
       });
     }
     document.querySelectorAll("main .results-gallery img, main #resultado img, main #resultados img").forEach(function (el) {
@@ -389,6 +398,7 @@
         if (!entry.isIntersecting || entry.intersectionRatio < 0.5 || observedViews.has(name)) return;
         observedViews.add(name);
         var data = {service: code || service, location: locationName, source: source, campaign: campaign, page_path: path};
+        if (browLanguage) data.page_language = browLanguage;
         if (isContactQa()) { data.debug_mode = true; data.test_event = true; }
         window.gtag("event", name, data);
         targets.forEach(function (event, el) { if (event === name) observer.unobserve(el); });
@@ -587,6 +597,7 @@
       cta_position: link.dataset.ctaPosition || String(position),
       page_path: path
     };
+    if (browLanguage) eventData.page_language = browLanguage;
     if (isContactQa()) {
       eventData.debug_mode = true;
       eventData.test_event = true;
@@ -644,6 +655,10 @@
       var message = url.searchParams.get("text") || "Hola Nohuska, quiero información.";
       var linkService = normalizeService(link.dataset.service || service);
       // Solo retirar el sufijo de reserva sin JS. Las referencias de otras fuentes se conservan.
+      if (browLanguage && link.dataset.webReference !== undefined) {
+        var fallback = "\n\nReferencia: WEB-" + [linkService, contactLocation(link), browLanguage].join("-").toUpperCase() + "-DIRECTO-O-DESCONOCIDO";
+        if (message.endsWith(fallback)) message = message.slice(0, -fallback.length);
+      }
       if (freckleTypes.includes(link.dataset.freckleType)) {
         message = message.replace(/\n\nReferencia: WEB-[A-Z0-9_-]+-(GRANOLLERS|BARCELONA|VALLES-ORIENTAL|ESPANA)-DIRECTO-O-DESCONOCIDO$/, "");
       }
@@ -668,7 +683,7 @@
     var text = (url.searchParams.get("text") || "Hola, Nohuska.")
       .replace(/\n\nReferencia: WEB-[A-Z0-9_-]+-DIRECTO-O-DESCONOCIDO$/, "");
     var town = city === "barcelona" ? "Barcelona ciudad" : "Granollers";
-    var street = city === "barcelona" ? "Carrer de Provença, 238, bajos 2" : "Av. de Sant Esteve, 40";
+    var street = city === "barcelona" ? "Carrer de Provença, 238, bajos" : "Av. de Sant Esteve, 40";
     // Sin selección se indican ambas tarifas; una vez elegida la sede solo queda la suya.
     text = text.replace(/(Granollers \(desde [\d.]+ €\)) o (Barcelona ciudad \(desde [\d.]+ €\))/gi,
       city === "barcelona" ? "$2" : "$1");
@@ -974,6 +989,7 @@
         cta_position: link.dataset.ctaPosition || "mapa-" + (index + 1),
         page_path: path
       };
+      if (browLanguage) eventData.page_language = browLanguage;
       window.gtag("event", "maps_click", eventData);
     });
   });

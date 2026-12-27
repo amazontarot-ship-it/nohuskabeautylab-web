@@ -78,8 +78,8 @@ function format(file,h){
   if(slug==='micropigmentacion-cejas'){
     const total=code=>(number(code)+number('repaso-nohuska'))+' €';
     h=h.replace('retoque no incluido.','repaso no incluido.')
-      .replaceAll('bajos 2. También puedes elegir Granollers al reservar.',
-        'bajos 2. Al llegar, pregunta por Valentina de Nohuska Beauty Lab. También puedes elegir Granollers al reservar.')
+      .replaceAll('bajos. También puedes elegir Granollers al reservar.',
+        'bajos. Al llegar, pregunta por Valentina de Nohuska Beauty Lab. También puedes elegir Granollers al reservar.')
       .replace(/(id="bcn-tecnica-mixta"[^>]*>[^<]+<\/a>\.)(?: Con un repaso[^<]+)?<\/p>/,(_,link)=>
         link+' Con un repaso, el total es de '+total('microblading')+' para microblading, '+total('nanoblading')+
         ' para nanoblading, '+total('powder-brows')+' para Powder Brows y '+total('tecnica-mixta')+' para técnica mixta.</p>');

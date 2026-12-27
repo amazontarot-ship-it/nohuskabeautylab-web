@@ -142,8 +142,9 @@ def audit() -> dict:
 
         if path.stat().st_size > MAX_HTML_BYTES:
             issues.append(issue("warning", path, f"HTML pesado: {path.stat().st_size // 1024} KB"))
-        if parser.lang != "es":
-            issues.append(issue("warning", path, "El idioma HTML debe ser es"))
+        expected_lang = {"ca": "ca", "en": "en"}.get(path.relative_to(ROOT).parts[0], "es")
+        if parser.lang != expected_lang:
+            issues.append(issue("warning", path, f"El idioma HTML debe ser {expected_lang}"))
         if is_indexable:
             if not parser.title:
                 issues.append(issue("error", path, "Falta el título SEO"))

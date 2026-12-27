@@ -24,7 +24,7 @@ assert(cityPages.includes('tratamientos/carta-barcelona.html'));
 assert(cityPages.includes(browsBCN.file));
 const branches=new Set([...cityPages,'barcelona.html','index.html','contacto.html','valentina.html','tratamientos/guia-tratamientos-nohuska.html']);
 for(const file of branches)assert(files.includes(file),file);
-const street='Carrer de Provença, 238, bajos 2';
+const street='Carrer de Provença, 238, bajos';
 const reviewPages=new Set(['index.html','valentina.html',...['extensiones-pestanas','lifting-pestanas',
   'micropigmentacion-labios','micropigmentacion-pecas'].map(slug=>'tratamientos/'+slug+'-granollers.html')]);
 const oldLocation=/(?:dirección|ubicación|indicaciones|cómo llegar)[^.<"]{0,55}(?:privad[ao]|por WhatsApp|al reservar)|(?:por|en) privado (?:la dirección|cómo llegar|la ubicación)|próximamente en Barcelona|Barcelona sin dirección/i;
@@ -44,7 +44,7 @@ function checkCommercialCopy(file,html){
  // Incluir los mensajes de WhatsApp, las consultas de Maps, las FAQ y el JSON-LD.
  const decoded=html.replace(/(?:%[0-9a-f]{2})+/gi,t=>decodeURIComponent(t));
  assert.doesNotMatch(decoded,oldLocation,file);
- assert.doesNotMatch(decoded,/Provença,?\s+238\b(?!,\s+(?:bajos|baixos) 2\b)|(?:bajos|baixos) 2 2\b/i,file+': falta o sobra el número de local');
+ assert.doesNotMatch(decoded,/Provença,?\s+238\b(?!,\s+(?:bajos|baixos)\b)|(?:bajos|baixos)\s+\d+\b/i,file+': dirección incompleta o con puerta');
  // La FAQ sobre laminado masculino no compara establecimientos.
  const text=plain(decoded).replaceAll('Sí, con los mismos precios. Si el pelo crece hacia abajo','Si el pelo crece hacia abajo');
  assert.doesNotMatch(text,/\bmismas (?:técnicas y )?(?:tarifas|precios)\b|tarifas (?:son )?las mismas|\bmismos precios\b|precios (?:son )?los mismos|(?:precios|tarifas) (?:idéntic[oa]s|iguales) en ambas/i,file+': no equiparar tarifas de estudios distintos');
@@ -818,7 +818,7 @@ assert.equal(read('assets/rediseno/css/site.css').replace(/\r/g,''),baseline('as
 // Se autoriza adaptar la carga del mapa a la sede, no el resto del comportamiento.
 const script='assets/rediseno/js/site.js',js=read(script).replace(/\r/g,'');
 const mapBlock=/\/\/ Google map only after an explicit click[^]*?(?=\/\/ Google reviews through)/;
-assert.equal(js.replace(mapBlock,''),baseline(script).replace(/\r/g,'').replace(mapBlock,''));
+assert.equal(js.replace(mapBlock,''),require('./menu_expected.cjs')(baseline(script).replace(/\r/g,'')).replace(mapBlock,''));
 const mapJS=js.match(mapBlock)[0];
 assert(mapJS.includes('nohuska:sede')&&mapJS.includes(street)&&mapJS.includes('Granollers'));
 assert.match(mapJS,/button\.addEventListener\("click"[^]*?document\.createElement\("iframe"\)[^]*?https:\/\/www\.google\.com\/maps\?q=/);

@@ -65,7 +65,7 @@
     var parts = url.searchParams.get("text").split("\n\nReferencia: ");
     var town = city === "barcelona" ? "Barcelona ciudad" : "Granollers";
     if (city === "barcelona") {
-      parts[0] = parts[0].replace(/\nSede: Granollers[^\n]*/, "\nSede: Barcelona ciudad · Carrer de Provença, 238, bajos 2.");
+      parts[0] = parts[0].replace(/\nSede: Granollers[^\n]*/, "\nSede: Barcelona ciudad · Carrer de Provença, 238, bajos.");
       if (!parts[0].includes("Valentina")) parts[0] += "\nQuisiera consultar disponibilidad con Valentina.";
     }
     parts[0] = parts[0].replace(/\bGranollers\b/g, town);

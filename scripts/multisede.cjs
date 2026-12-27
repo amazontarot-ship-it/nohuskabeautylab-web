@@ -7,7 +7,7 @@ const base='https://nohuska.com/', dir='tratamientos/';
 const carta=dir+'carta-barcelona.html', men=dir+'nohuska-men-granollers.html';
 const sede={
   granollers:{name:'Granollers',address:'Avinguda Sant Esteve, 40',postal:'08402',id:base+'#business'},
-  barcelona:{name:'Barcelona',address:'Carrer de Provença, 238, bajos 2',postal:'08008',id:base+'#barcelona'}
+  barcelona:{name:'Barcelona',address:'Carrer de Provença, 238, bajos',postal:'08008',id:base+'#barcelona'}
 };
 function ficha(file){
   file=file.replace(/^\//,'').split(/[?#]/)[0];
@@ -170,7 +170,7 @@ function treatmentSwitch(file,h){
     h=h.replace(/<li>(?:<a data-estudio-granollers[^>]*>)?(Avinguda Sant Esteve, 40<br\s*\/?>08402 Granollers)(?:<\/a>)?<\/li>/,
       '<li><a data-estudio-granollers="" href="'+fallback+'" data-cambio-sede="granollers" data-cambio-tratamiento="">$1</a></li>');
   }else{
-    h=h.replace(/<a [^>]+>(?=Carrer de Provença, 238, bajos 2<br)/,tag=>set(tag,'data-cambio-tratamiento',''));
+    h=h.replace(/<a [^>]+>(?=Carrer de Provença, 238, bajos<br)/,tag=>set(tag,'data-cambio-tratamiento',''));
   }
   return h.replace(/<a [^>]+>(?=Prefiero Granollers<\/a>)/g,tag=>set(set(tag,'href',fallback),'data-cambio-tratamiento',''));
 }
@@ -326,12 +326,12 @@ function format(file,h){
         '$1 <a data-smile-switch href="/'+carta+'#nohuska-smile" data-cambio-sede="barcelona">Ver carta para Barcelona</a>.</p>');
   }
   h=h.replace(/<body\b[^>]*>/,tag=>set(tag,'data-sede',city))
-    .replace(/(src="[^"]*assets\/(?:rediseno\/js\/(?:site|legacy-links)|nohuska-(?:conversiones|recorrido))\.js)(?:\?v=[^"]*)?"/g,'$1?v=20261228-sedes3"')
+    .replace(/(src="[^"]*assets\/(?:rediseno\/js\/(?:site|legacy-links)|nohuska-(?:conversiones|recorrido))\.js)(?:\?v=[^"]*)?"/g,'$1?v=20261227-cejas4"')
     .replace('<span class="label">Mapa de Granollers</span>','<span class="label" data-map-title>Mapa de Granollers</span>');
   if(h.includes('data-menu-toggle')&&!h.includes('sedes-sin-js.css'))
     h=h.replace('</head>','<noscript><link rel="stylesheet" href="/assets/rediseno/css/sedes-sin-js.css"></noscript></head>');
   if(['404.html','aviso-legal.html','privacidad.html'].includes(file)&&!h.includes('data-retorno-sede'))
-    h=h.replace('</body>','<script defer data-retorno-sede src="/assets/rediseno/js/legacy-links.js?v=20261228-sedes3"></script></body>');
+    h=h.replace('</body>','<script defer data-retorno-sede src="/assets/rediseno/js/legacy-links.js?v=20261227-cejas4"></script></body>');
   if(file==='404.html')h=h.replaceAll(' href="index.html"',' href="/"');
   {
     h=h.replace(/<a\b[^>]*>[\s\S]*?<\/a>/g,anchor=>{

@@ -73,7 +73,7 @@ for(const [slug,id,price,code] of routes.filter(([,id,amount])=>[50,75].includes
 }
 const html = read(facial);
 const salon=graph(facial).find(n=>n['@id']===site+'#barcelona');
-assert.equal(salon.address.streetAddress,'Carrer de Provença, 238, bajos 2');
+assert.equal(salon.address.streetAddress,'Carrer de Provença, 238, bajos');
 assert.equal(salon.address.postalCode,'08008');
 assert.equal(salon.address.addressLocality,'Barcelona');
 assert.equal(salon.url,site+'barcelona.html');

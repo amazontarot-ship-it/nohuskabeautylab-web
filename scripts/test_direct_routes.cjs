@@ -148,6 +148,11 @@ for(const file of files){
       assert.doesNotMatch(body,/Granollers/i);
       if(brows.codes.includes(service))assert.equal(message,brows.message(city,service),label);
       browLinks++;
+    }else if(file===brows.granollers&&attr(tag,'data-cta-position')==='faq-'+service){
+      assert.equal(city,'granollers',label);
+      assert(['mantenimiento-cejas','diseno-cejas','tinte-hibrido',...brows.codes].includes(service),label);
+      assert.equal(href,tarifa(city,service).url,label);
+      browLinks++;
     }else if(file===facial){
       assert.equal(city,'barcelona',label);
       assert.match(body,/Barcelona ciudad/);

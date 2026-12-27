@@ -17,7 +17,7 @@ for(const f of files){
  assert(!/click[-+ ]?lash|\bhilo\b/i.test(current),f+': servicio inactivo');
  if(!f.endsWith('.html'))continue;
  const fixed=/<(?:img|video|source|link|style|h1|nav|header|footer)\b[^>]*>|<(title|header|footer|nav|style|h1)>[^]*?<\/\1>/g;
- assert.deepEqual(current.match(fixed),require('./multisede.cjs').format(f,prior).match(fixed),f);
+ assert.deepEqual(current.replace(/<link rel="alternate" hreflang="(?:en|ca|es|x-default)" [^>]+>/g,'').match(fixed),require('./multisede.cjs').format(f,prior).match(fixed),f);
  const codes=f.endsWith('/lifting-pestanas-granollers.html')?['lifting-sin-tinte','lifting-con-tinte']:
   f.endsWith('/nohuska-natural-brow-granollers.html')?['laminado-sin-tinte','natural-brow-con-tinte']:null;
  if(!codes)continue;

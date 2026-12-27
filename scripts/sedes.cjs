@@ -52,8 +52,9 @@ function men(h){
   });
 }
 function publicCopy(h){
-  return h.replace(/(Provença, 238, ba(?:j|ix)os)(?! 2)/g,'$1 2')
-    .replace(/(Proven%C3%A7a%2C%20238%2C%20bajos)(?!%202)/gi,'$1%202')
+  return h.replace(/(Provença, 238, ba(?:j|ix)os) \d+\b/g,'$1')
+    .replace(/(Proven%C3%A7a%2C%20238%2C%20bajos)%20\d+\b/gi,'$1')
+    .replaceAll('238, bajos, cerca de Balmes.', '238, bajos.')
     .replaceAll('Mismas tarifas en Granollers y Barcelona ciudad.', 'Tarifas por estudio: Granollers y Barcelona ciudad.')
     .replaceAll('Cita previa con las mismas tarifas en Granollers','Cita previa en Granollers')
     .replaceAll('con cita previa y las mismas tarifas en ambos estudios', 'con cita previa en ambos estudios')

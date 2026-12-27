@@ -11,12 +11,12 @@ const codes=['laminado-sin-tinte','natural-brow-con-tinte'];
 const prices={granollers:[45,55],barcelona:[55,65]};
 const bodies={
   granollers:[
-    'Hola, Nohuska. Me gustaría reservar un laminado de cejas sin tinte con visagismo, diseño y depilación por 45 € en Granollers. ¿Qué disponibilidad tenéis?',
-    'Hola, Nohuska. Me gustaría reservar Natural Brow™ con visagismo, diseño, depilación, laminado y tinte híbrido por 55 € en Granollers. ¿Qué disponibilidad tenéis?'
+    'Hola, Nohuska Beauty Lab Granollers. Me gustaría reservar un laminado de cejas sin tinte, con visagismo, diseño y depilación por 45 €. ¿Qué disponibilidad tenéis?',
+    'Hola, Nohuska Beauty Lab Granollers. Me gustaría reservar Natural Brow™ con visagismo, diseño, depilación, laminado y tinte híbrido por 55 €. ¿Qué disponibilidad tenéis?'
   ],
   barcelona:[
-    'Hola, Nohuska Beauty Lab Barcelona. Me gustaría reservar un laminado de cejas sin tinte con visagismo, diseño y depilación por 55 € en Barcelona. ¿Qué disponibilidad tiene Valentina?',
-    'Hola, Nohuska Beauty Lab Barcelona. Me gustaría reservar Natural Brow™ con visagismo, diseño, depilación, laminado y tinte híbrido por 65 € en vuestro estudio de Barcelona, en Carrer de Provença, 238, bajos 2. ¿Qué disponibilidad tiene Valentina?'
+    'Hola, Nohuska Beauty Lab Barcelona. Me gustaría reservar un laminado de cejas sin tinte, con visagismo, diseño y depilación por 55 € en Barcelona. ¿Qué disponibilidad tiene Valentina?',
+    'Hola, Nohuska Beauty Lab Barcelona. Me gustaría reservar Natural Brow™ con visagismo, diseño, depilación, laminado y tinte híbrido por 65 € en vuestro estudio de Barcelona, en Carrer de Provença, 238, bajos. ¿Qué disponibilidad tiene Valentina?'
   ]
 };
 function message(city,code){
@@ -61,7 +61,7 @@ function checkDetail(city,route){
   assert.doesNotMatch(html,/<meta\b[^>]*(noindex|nofollow)|href="[^"]*(?:booksy|treatwell)/i);
   assert.equal(read('sitemap.xml').split('<loc>'+url+'</loc>').length,2);
   assert(read('llms.txt').includes(url));
-  assert(plain(html).includes(local?'Carrer de Provença, 238, bajos 2':'Avinguda Sant Esteve, 40'));
+  assert(plain(html).includes(local?'Carrer de Provença, 238, bajos':'Avinguda Sant Esteve, 40'));
   for(const term of [/visagismo/i,/diseño/i,/depilación/i,/tinte híbrido/i,/sin tinte/i,/Natural Brow/i,
       /valoración (?:personalizada )?gratuita/i,/\b(?:1 h|una hora|60 min)/i])assert.match(main,term,route);
   assert.match(main,/Nohuska Beauty Lab/);
@@ -209,7 +209,7 @@ function checkScope(){
     const expected=name===granollers?old.replaceAll(
       'elegir%20entre%20con%20tinte%20o%20sin%20tinte.%0A%0AReferencia%3A%20WEB-NOHUSKA-BROW-GRANOLLERS-',
       'elegir%20entre%20con%20tinte%20o%20sin%20tinte%20en%20Granollers.%0A%0AReferencia%3A%20WEB-NOHUSKA-BROW-GRANOLLERS-'):old;
-    const snapshot=name==='barcelona.html'?require('./comercial.cjs').bookings(require('./multisede.cjs').format(name,expected).replaceAll(
+    const snapshot=name==='barcelona.html'?require('./comercial.cjs').bookings(require('./multisede.cjs').format(name,require('./sedes.cjs').publicCopy(expected)).replaceAll(
       'solicitar%20una%20cita%20en%20Barcelona%20ciudad','solicitar%20una%20cita%20con%20Valentina%20en%20Barcelona%20ciudad'))
       :require('./barcelona.cjs').format(name,expected);
     // Barcelona toma la navegación de la portada, que ya incluye enlaces para

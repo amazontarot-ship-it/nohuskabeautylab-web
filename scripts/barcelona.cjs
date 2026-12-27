@@ -13,7 +13,8 @@ const multi = require('./multisede.cjs');
 const cartas = require('./carta_barcelona.cjs');
 const comercial = require('./comercial.cjs');
 const fichas = require('./fichas_bcn.cjs');
-const street = 'Carrer de Provença, 238, bajos 2';
+const brows = require('./brow_routes.cjs');
+const street = 'Carrer de Provença, 238, bajos';
 const priority = new Set(['pestanas-granollers','extensiones-pestanas-granollers','lifting-pestanas-granollers',
   'nohuska-natural-brow-granollers','pestanas-valles-oriental','cejas-valles-oriental','micropigmentacion-valles-oriental']
   .map(slug=>'tratamientos/'+slug+'.html'));
@@ -41,7 +42,7 @@ const edits = [
  ['Valentina te confirmará la fecha y la ubicación por privado.', 'Valentina confirmará contigo el estudio y la fecha.'],
  ['Te indicaremos por privado cómo llegar al estudio de Barcelona.', 'En el Eixample te atendemos en '+street+'.'],
  ['(dirección por privado)', '('+street+')'],
- ['Atendemos solo con cita previa y te indicamos cómo llegar por privado.', 'Te atendemos con cita previa en '+street+', cerca de Balmes.'],
+ ['Atendemos solo con cita previa y te indicamos cómo llegar por privado.', 'Te atendemos con cita previa en '+street+'.'],
  ['La dirección de Barcelona se facilita por privado.', 'En Barcelona estamos en '+street+', en el Eixample.'],
  ['por WhatsApp y recibir la dirección en privado', 'por WhatsApp. Te atendemos en '+street],
  ['Barcelona ciudad por WhatsApp, en '+street, 'Barcelona ciudad por WhatsApp. Te atendemos en '+street],
@@ -178,16 +179,16 @@ function format(file,html){
   });
   if(file==='tratamientos/nohuska-men-granollers.html')h=sedes.men(h);
   const formatted=multi.format(file,lam.format(file,metadata(file,require('./mirada.cjs').format(file,h))));
-  return comercial.format(file,local(file)?fichas.format(file,formatted):formatted);
+  return brows.format(file,comercial.format(file,local(file)?fichas.format(file,formatted):formatted));
 }
 function llms(t){
-  return comercial.llms(multi.llms(lam.llms(sedes.guide(publicCopy(t)).replace('[Estudio de Barcelona ciudad]('+oldPlace+')','[Estudio de Barcelona ciudad]('+url+')'))));
+  return brows.guide(comercial.llms(multi.llms(lam.llms(sedes.guide(publicCopy(t)).replace('[Estudio de Barcelona ciudad]('+oldPlace+')','[Estudio de Barcelona ciudad]('+url+')')))));
 }
 function sitemap(t){
   const next=t.replace(/(<loc>https:\/\/nohuska\.com\/([^<]*)<\/loc>\s*<lastmod>)\d{4}-\d\d-\d\d/g,
     (m,first,f)=>changed(f||'index.html')||priority.has(f)?first+date:m);
   const map=lam.sitemap(next.includes('<loc>'+url+'</loc>')?next:next.replace('</urlset>','  <url><loc>'+url+'</loc><lastmod>'+date+'</lastmod></url>\n</urlset>'));
-  return map.includes('<loc>'+base+multi.carta+'</loc>')?map:map.replace('</urlset>','  <url><loc>'+base+multi.carta+'</loc><lastmod>'+date+'</lastmod></url>\n</urlset>');
+  return brows.sitemap(map.includes('<loc>'+base+multi.carta+'</loc>')?map:map.replace('</urlset>','  <url><loc>'+base+multi.carta+'</loc><lastmod>'+date+'</lastmod></url>\n</urlset>'));
 }
 
 // Cada opción lleva a la información técnica y a una consulta de Barcelona, sin pasar por otro centro.
@@ -210,12 +211,12 @@ const cards=[
 });
 
 const questions=[
- ['es','¿Dónde está Nohuska Beauty Lab Barcelona?', 'En '+street+', 08008 Barcelona, en l’Antiga Esquerra de l’Eixample, entre Enric Granados y Balmes. Atención personalizada exclusivamente con cita previa. Consulta nuestra disponibilidad por WhatsApp.'],
- ['es','¿Cómo llego si vengo desde Passeig de Gràcia o Rambla de Catalunya?', 'Sigue la calle Provença hacia Balmes y continúa hasta el número 238. Si vienes en transporte público, la estación de FGC Provença tiene accesos por Balmes. Consulta tu ruta antes de salir.'],
+ ['es','¿Dónde está Nohuska Beauty Lab Barcelona?', 'En '+street+', 08008 Barcelona, en l’Antiga Esquerra de l’Eixample. Atención personalizada exclusivamente con cita previa. Consulta nuestra disponibilidad por WhatsApp.'],
+ ['es','¿Cómo llego en transporte público al estudio del Eixample?', 'Puedes venir en FGC hasta Provença o en metro hasta Diagonal (L3 y L5). Confirma tu cita por WhatsApp y pregunta por Valentina de Nohuska Beauty Lab al llegar.'],
  ['es','¿Puedo pedir una valoración gratuita en el Eixample?', 'Sí. Escribe directamente a Nohuska Beauty Lab Barcelona por WhatsApp. Cuéntanos qué tratamiento te interesa y qué días te van bien. Tu cita con Valentina queda reservada cuando confirmamos contigo el estudio, la fecha y la hora.'],
  ['es','¿Qué diferencia hay entre el laminado y el nanoblading?', 'El laminado orienta el pelo que ya tienes, sin agujas ni pigmentación de la piel. El nanoblading dibuja trazos con pigmento para dar continuidad a la ceja donde faltan pelos. Antes de decidir, valoramos tu piel y el resultado que buscas.'],
- ['ca','On puc fer-me les celles i les pestanyes a l’Eixample?', 'A Nohuska, al carrer de Provença, 238, baixos 2, Barcelona. Pots combinar el laminat de celles i el lífting coreà de pestanyes amb tint en una sola visita. Atenció personalitzada exclusivament amb cita prèvia. Consulta la nostra disponibilitat per WhatsApp.'],
- ['en','Can I book a consultation in Barcelona?', 'Yes. Message us on WhatsApp to request a free consultation for freckles, brows, lip blush or scalp micropigmentation at Carrer de Provença, 238, bajos 2, Barcelona. Personalised service by appointment only. Contact us on WhatsApp to check availability.']
+ ['ca','On puc fer-me les celles i les pestanyes a l’Eixample?', 'A Nohuska, al carrer de Provença, 238, baixos, Barcelona. Pots combinar el laminat de celles i el lífting coreà de pestanyes amb tint en una sola visita. Atenció personalitzada exclusivament amb cita prèvia. Consulta la nostra disponibilitat per WhatsApp.'],
+ ['en','Can I book a consultation in Barcelona?', 'Yes. Message us on WhatsApp to request a free consultation for freckles, brows, lip blush or scalp micropigmentation at Carrer de Provença, 238, bajos, Barcelona. Personalised service by appointment only. Contact us on WhatsApp to check availability.']
 ];
 function whatsapp(code='consulta',label='',valuation=false){
   if(code==='natural-brow-con-tinte')return sedes.bcn(code).url;
@@ -295,7 +296,7 @@ function render(){
 <span class="label">Barcelona · Cómo llegar</span>
 <h2>Tu visita a <em>Provença.</em></h2>
 <p>Tu cita es con Valentina de Nohuska Beauty Lab Barcelona. Te atendemos de forma personalizada en una cabina privada dentro de un espacio compartido en el Eixample. Al llegar, pregunta por Valentina de Nohuska Beauty Lab.</p>
-<p>${street}, 08008 Barcelona. Entre Enric Granados y Balmes. Puedes venir en FGC hasta Provença o en metro hasta Diagonal (L3 y L5).</p>
+<p>${street}, 08008 Barcelona. Puedes venir en FGC hasta Provença o en metro hasta Diagonal (L3 y L5).</p>
 <div class="conversion-actions booking-actions"><a href="${esc(maps)}" class="btn btn--line" target="_blank" rel="noopener">Cómo llegar · Google Maps</a><a href="contacto.html#cita-granollers">¿Prefieres Granollers?</a></div>
 <div id="faq">${faq}</div></div></section></main>
 `+localize(footer));
@@ -309,10 +310,14 @@ if(require.main===module){
   const write=(file,result)=>{
     if(!fs.existsSync(path.join(root,file))||read(file)!==result)fs.writeFileSync(path.join(root,file),result);
   };
-  for(const file of files)if(file!==page&&file!==lam.page&&file!==multi.carta)write(file,format(file,read(file)));
+  for(const file of files)if(!brows.entries.some(e=>e.file===file)&&file!==page&&file!==lam.page&&file!==multi.carta)write(file,format(file,read(file)));
   write('llms.txt',llms(read('llms.txt')));
   write('sitemap.xml',sitemap(read('sitemap.xml')));
   write(page,render());
   write(lam.page,format(lam.page));
   write(multi.carta,format(multi.carta));
+  for(const {file} of brows.entries){
+    fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});
+    write(file,brows.format(file));
+  }
 }

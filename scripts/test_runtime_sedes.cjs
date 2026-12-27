@@ -6,7 +6,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 const createPage = require("./test_contact_tracking.cjs");
 const base = "https://nohuska.com/";
-const branch = {barcelona:"Provença, 238, bajos 2", granollers:"Sant Esteve, 40"};
+const branch = {barcelona:"Provença, 238, bajos", granollers:"Sant Esteve, 40"};
 const consult = "Hola, Nohuska. Quiero una valoración en Granollers o Barcelona ciudad.";
 const text = link => new URL(link.href).searchParams.get("text");
 const reserve = message => "https://wa.me/34624011715?text=" + encodeURIComponent(message);

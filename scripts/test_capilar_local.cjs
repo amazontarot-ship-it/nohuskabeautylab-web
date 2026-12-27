@@ -34,7 +34,7 @@ for(const f of files){
   assert(!n['@id']?.endsWith('#estudio-barcelona'),f+': referencia de ubicación anterior');
   if(n['@id']===home+'#barcelona'){
    assert(!n.geo&&!n.identifier&&!n.review&&!n.aggregateRating);
-   if(n.address)assert.equal(n.address.streetAddress,'Carrer de Provença, 238, bajos 2');
+   if(n.address)assert.equal(n.address.streetAddress,'Carrer de Provença, 238, bajos');
   }
   if(n['@type']==='ImageObject'&&n.contentUrl?.includes('/capilar-')){
    assert(n.height&&n.width&&!n.contentLocation);

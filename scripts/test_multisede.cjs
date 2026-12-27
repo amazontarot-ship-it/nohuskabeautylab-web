@@ -7,7 +7,8 @@ const read=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r/g,'');
 const multi=require('./multisede.cjs'),rates=require('./tarifas.cjs'),gen=require('./barcelona.cjs');
 const files=['','guias','pecas','tratamientos'].flatMap(dir=>fs.readdirSync(path.join(root,dir))
  .filter(n=>n.endsWith('.html')).map(n=>path.posix.join(dir,n)));
-const pages=new Map(files.map(f=>[f,read(f)]));
+const translations=require('./brow_routes.cjs').entries.map(e=>e.file);
+const pages=new Map([...files,...translations].map(f=>[f,read(f)]));
 const old=f=>execFileSync('git',['show','ca12169726e7930c79ef846210d91e2c981362ef:'+f],{cwd:root,encoding:'utf8'}).replace(/\r/g,'');
 const visual=/<(?:img|video|source|link|style|h1|button|form)\b[^>]*>|<(style|h1)>[^]*?<\/\1>/g;
 const twoDays=/(?:dos|2|dues|two)\s+(?:d[ií]as|dies|jornad[ae]s|days)\s+(?:(?:a |por |per |la |cada |al )+)?(?:se[t m]*mana|semana|week)|twice a week/i;
@@ -41,7 +42,8 @@ function check(f,href,kind){
  }
 }
 
-for(const [f,h] of pages){
+for(const f of files){
+ const h=pages.get(f);
  assert(!twoDays.test(h)&&!/click[ +%-]?lash/i.test(h),f);
  if(f!==multi.carta){
    const initial=old(f);
@@ -50,7 +52,7 @@ for(const [f,h] of pages){
    const fallback='<noscript><link rel="stylesheet" href="/assets/rediseno/css/sedes-sin-js.css"></noscript>';
    if(h.includes('data-menu-toggle'))assert.equal(h.split(fallback).length,2,f);
    const withSizes=require('./fotos_adaptativas.cjs').format(f,initial);
-   assert.deepEqual(h.replace(fallback,'').match(visual),withSizes.match(visual),'Componentes visuales: '+f);
+   assert.deepEqual(h.replace(fallback,'').replace(/<link rel="alternate" hreflang="(?:en|ca|es|x-default)" [^>]+>/g,'').match(visual),withSizes.match(visual),'Componentes visuales: '+f);
    for(const [,id] of initial.matchAll(/\sid="([^"]+)"/g))assert(anchors.get(f).has(id),f+' #'+id);
  }
  assert.equal(gen.format(f,h)===h,true,'Idempotencia '+f);

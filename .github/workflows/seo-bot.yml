@@ -25,6 +25,9 @@ jobs:
         run: |
           node scripts/test_business_identity.cjs
           node scripts/test_multisede.cjs
+          node scripts/test_laminado.cjs
+          node scripts/test_brow_languages.cjs
+          node scripts/test_brow_attribution.cjs
           node scripts/test_tarifas_bcn.cjs
           node scripts/test_fotos_archivo.cjs
           node scripts/test_runtime_sedes.cjs

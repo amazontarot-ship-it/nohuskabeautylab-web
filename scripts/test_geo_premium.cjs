@@ -87,9 +87,9 @@ assert.equal(read(site),before(site).replace('/* ---------- Responsive ---------
 for(const file of ['assets/rediseno/css/indexed.css','robots.txt'])assert.equal(read(file),before(file),file+': no design or indexing change');
 const ui='assets/rediseno/js/site.js';
 const withoutMap=js=>js.replace(/\/\/ Google map only[^]*?(?=\/\/ Google reviews through)/,'');
-assert.equal(withoutMap(read(ui)),withoutMap(before(ui)),'Only contact map switches by city; all other interactions are unchanged');
+assert.equal(withoutMap(read(ui)),withoutMap(require('./menu_expected.cjs')(before(ui))),'Menu labels localised; only contact map switches by city; all other interactions are unchanged');
 assert(read(ui).includes('window.addEventListener("nohuska:sede"'));
-assert(read(ui).includes('Carrer de Provença, 238, bajos 2, 08008 Barcelona'));
+assert(read(ui).includes('Carrer de Provença, 238, bajos, 08008 Barcelona'));
 assert(read(ui).includes('Avinguda Sant Esteve 40, Granollers'));
 assert(read(ui).includes('frame.style.cssText = "width:100%;height:320px;border:0;border-radius:10px"'));
 const journey='assets/nohuska-recorrido.js';
@@ -128,8 +128,14 @@ const originalFlow=script.replace(/    prepareWhatsApp\(link\);\n(    if \(!link
   (_,listener)=>prepare[1]+listener.replace(/^/gm,'  ')+'\n'+prepare[2]);
 assert.notEqual(originalFlow,script,'Each WhatsApp link still registers a click action');
 amendedLines.set('        location: locationName,','        location: studioCity(link) || locationName,');
+// En las cuatro fichas traducidas se intercala el idioma entre la sede y el origen.
+// Normalizar únicamente este bloque exacto para comparar el resto con el flujo original.
+const referenceBase='    var result = "WEB-" + serviceName.toUpperCase() + "-" + (contactLocation || locationName).toUpperCase()';
+const localizedReference=referenceBase+';\n    if (browLanguage) result += "-" + browLanguage.toUpperCase();\n    result += "-" + source.toUpperCase();';
+assert(script.includes(localizedReference),'Keep city, optional language and traffic source in this order');
 // La rama de campaña de Barcelona precede a la detección de procedencia genérica.
 const lines=originalFlow
+ .replace(localizedReference,referenceBase+' + "-" + source.toUpperCase();')
  .replace('"perfil_empresa_granollers", "perfil_empresa_barcelona",','"perfil_empresa_granollers",')
  .replace('    } else if (campaignSource) {\n      source = allowedSources.', '    if (campaignSource) {\n      source = allowedSources.')
  .split('\n');

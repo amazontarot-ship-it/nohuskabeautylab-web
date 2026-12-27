@@ -18,8 +18,11 @@ const graph = (f,html=read(f))=>[...html.matchAll(/<script type="application\/ld
 const baseline = '0e2557a8f147d1e61acfd90abc6204058f101095';
 const urls = [...read('sitemap.xml').matchAll(/<loc>https:\/\/nohuska\.com\/([^<]*)<\/loc>/g)]
   .map(m=>m[1]||'index.html');
-assert.equal(urls.length,57);
-assert.equal(new Set(urls).size,57);
+const languages=require('./brow_routes.cjs').entries.map(e=>e.file);
+assert.equal(languages.length,4);
+for(const f of languages)assert(urls.includes(f));
+assert.equal(urls.length,61);
+assert.equal(new Set(urls).size,61);
 const carta='tratamientos/carta-barcelona.html';
 assert(urls.includes(carta));
 assert.equal(read(carta),require('./carta_barcelona.cjs').render());
@@ -29,7 +32,7 @@ assert.equal(read('barcelona.html'),bcn.render());
 const browsBCN=require('./test_laminado.cjs').file;
 assert(urls.includes(browsBCN));
 assert.equal(read(browsBCN),require('./laminado.cjs').render());
-const established = urls.filter(f=>f!=='barcelona.html'&&f!==browsBCN&&f!==carta);
+const established = urls.filter(f=>!languages.includes(f)&&f!=='barcelona.html'&&f!==browsBCN&&f!==carta);
 const files = established.filter(f=>f!==facial.file).concat('sitemap.xml');
 // Verificar cada lote contra la versión publicada antes de aplicar el siguiente.
 function snapshot(revision,paths) {
@@ -113,7 +116,7 @@ for (const file of files) {
     if(html===current){
       assert(footer.includes('Granollers')&&footer.includes('Barcelona')&&/href="\/?barcelona\.html"/.test(footer),file);
     }else assert(footer.includes('en Granollers y Barcelona ciudad.'),file);
-    const locationBaseline=html===current?previousLocations.get(file):prior;
+    const locationBaseline=html===current?require('./sedes.cjs').publicCopy(previousLocations.get(file)):prior;
     assert.deepEqual(html.match(/"streetAddress":"[^"]+"|"latitude":[^,}]+|"longitude":[^,}]+/g),
       locationBaseline.match(/"streetAddress":"[^"]+"|"latitude":[^,}]+|"longitude":[^,}]+/g),file);
     for(const [,href] of html.matchAll(/<a [^>]*href="(\/[^"]+)"/g)) {

@@ -190,7 +190,7 @@ function tarifa(city,code){
   if(!town || !row?.[city]) throw Error('Falta tarifa local: '+city+'/'+code);
   const price=row[city];
   const sede=city==='granollers'?'Granollers':code==='natural-brow-con-tinte'?
-    'vuestro estudio de Barcelona, en Carrer de Provença, 238, bajos 2':'Barcelona';
+    'vuestro estudio de Barcelona, en Carrer de Provença, 238, bajos':'Barcelona';
   let message=row.text.replace('{sede}',sede).replace('{importe}',price).replace('{ciudad}',town).replace('{tarifa}','('+price+')');
   if(city==='barcelona'){
     message=message.replace(/^Hola, Nohuska(?: Beauty Lab)?\./,'Hola, Nohuska Beauty Lab Barcelona.')
@@ -199,6 +199,9 @@ function tarifa(city,code){
       .replace('Diseño de cejas personalizado con depilación','Diseño de cejas personalizado con visagismo y depilación')
       .replace('Diseño de cejas masculino Premium','Diseño de cejas masculino Premium con visagismo y depilación')
       .replace('Nanoblading','Nanoblading hiperrealista');
+  }
+  if(code==='laminado-sin-tinte'||code==='natural-brow-con-tinte'){
+    message=message.replace('Hola, Nohuska.','Hola, Nohuska Beauty Lab Granollers.').replace('sin tinte con visagismo','sin tinte, con visagismo').replace(' en Granollers. ¿Qué disponibilidad tenéis?', '. ¿Qué disponibilidad tenéis?');
   }
   const ref='WEB-'+code.toUpperCase()+'-'+city.toUpperCase()+'-DIRECTO-O-DESCONOCIDO';
   const url='https://wa.me/34624011715?text='+encodeURIComponent(message+'\n\nReferencia: '+ref)

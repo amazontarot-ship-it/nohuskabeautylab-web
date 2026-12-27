@@ -7,7 +7,7 @@ const {tarifa,combinaciones,combinado}=require('./tarifas.cjs');
 const base='https://nohuska.com/',url=base+carta;
 const ref=id=>({'@id':id}),local=ref(sede.barcelona.id);
 const title='Carta de tratamientos y precios en Barcelona | Nohuska';
-const description='Consulta los precios de Nohuska Beauty Lab Barcelona en el Eixample. Elige tratamiento y pide tu cita por WhatsApp en Carrer de Provença, 238, bajos 2.';
+const description='Consulta los precios de Nohuska Beauty Lab Barcelona en el Eixample. Elige tratamiento y pide tu cita por WhatsApp en Carrer de Provença, 238, bajos.';
 const pages=['micropigmentacion-cejas-barcelona','pestanas-barcelona','micropigmentacion-labios-barcelona',
   'micropigmentacion-barcelona','limpieza-facial-barcelona','micropigmentacion-capilar-barcelona'];
 const labels={'natural-brow-con-tinte':'Natural Brow™ · Laminado con tinte híbrido','men-natural-brow':'Laminado masculino con tinte híbrido',
@@ -83,7 +83,7 @@ function render(){
     '<nav aria-label="Ruta de navegación" class="crumbs"><ol><li><a href="/index.html">Inicio</a></li><li><a href="/barcelona.html">Barcelona</a></li><li aria-current="page">Carta</li></ol></nav>'+
     '<span class="label">Nohuska Beauty Lab · Eixample</span><h1>Tu carta en <em>Barcelona.</em></h1>'+
     '<p class="lead">Pulsa el precio para pedir cita con Valentina de Nohuska Beauty Lab Barcelona por WhatsApp. La reserva se confirma cuando acordamos el día y la hora.</p>'+
-    '<p><a href="/barcelona.html#como-llegar">Carrer de Provença, 238, bajos 2 · 08008 Barcelona</a></p>'+
+    '<p><a href="/barcelona.html#como-llegar">Carrer de Provença, 238, bajos · 08008 Barcelona</a></p>'+
     '<div class="actions"><a class="btn btn--ink" href="#precios">Ver precios</a><a class="btn btn--line" href="/contacto.html#cita-granollers">Prefiero Granollers</a></div>'+
     '</div></div></section><section class="section section--alt" id="precios"><div class="container"><div class="prices">'+list+
     '</div></div></section></main>'+localize(shell.slice(shell.indexOf('</main>')+7)));
