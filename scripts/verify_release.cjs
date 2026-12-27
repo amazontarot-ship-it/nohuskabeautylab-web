@@ -14,8 +14,11 @@ for(const n of ['lash_languages','lash_copy','lash_tracking','build_lash_phase3'
 run(base,'scripts/build_lash_phase3.cjs');
 require('./build_pmu.cjs').build(out,out);
 require('./granollers_mirada.cjs').build(out,out);
+const original=fs.mkdtempSync(path.join(base,'../antes-de-pecas-'));
+fs.cpSync(out,original,{recursive:true});
+require('./build_freckles.cjs').build(original,out);
 const files=fs.readdirSync(out,{recursive:true}).map(f=>f.replaceAll('\\','/')).filter(f=>fs.statSync(path.join(out,f)).isFile());
-assert.equal(files.length,275);
+assert.equal(files.length,279);
 for(const f of files){
  const expected=fs.readFileSync(path.join(out,f)),actual=fs.readFileSync(path.join(root,f));
  const normalize=b=>b.toString().replace(/\r/g,'');

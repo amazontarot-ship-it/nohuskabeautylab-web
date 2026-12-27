@@ -175,6 +175,11 @@
   var pmuPage = /^\/(?:tratamientos\/micropigmentacion-cejas|en\/microblading-nanoblading|ca\/micropigmentacio-celles)-(?:granollers|barcelona)\.html$/.test(path);
   var pmuLanguage = pmuPage ? (path.startsWith("/tratamientos/") ? "es" : path.slice(1, 3)) : "";
   if (pmuPage && pmuLanguage !== "es") browLanguage = pmuLanguage;
+  // Solo las seis fichas con referencias localizadas, no las guías ni la carta facial.
+  var freckleLanguage = /^\/(?:tratamientos\/(?:freckles-barcelona|micropigmentacion-pecas-granollers)|(?:en\/freckles-tattoo|ca\/micropigmentacio-pigues)-(?:barcelona|granollers))\.html$/.test(path) &&
+    Array.from(document.querySelectorAll('a[href^="https://wa.me/34624011715"]')).some(function (a) {
+      return a.dataset.f6 !== undefined;
+    }) ? (path.startsWith("/tratamientos/") ? "es" : path.slice(1, 3)) : "";
   var serviceRules = [
     ["henna-lips", "henna-lips"],
     ["ritual-nohuska-masaje", "ritual-nohuska"],
@@ -200,6 +205,7 @@
   ];
 
   function getService() {
+    if (freckleLanguage) return "pecas";
     if (extensionPage) return "extensiones-pestanas";
     if (pmuPage) return "micropigmentacion-cejas";
     if (browLanguage) return "laminado-cejas";
@@ -379,24 +385,24 @@
     var commercial = /^\/tratamientos\/[a-z0-9-]+\.html$/.test(path) &&
       !/\/(henna-lips|ritual-nohuska|guia-|centro-estetica)/.test(path);
     var code = commercial ? path.split("/").pop().replace(".html", "") :
-      browLanguage ? service : path === "/smile.html" ? "smile" : "";
+      browLanguage || freckleLanguage ? service : path === "/smile.html" ? "smile" : "";
     var targets = new Map();
     function watch(el, name) {
       if (el && !observedViews.has(name)) targets.set(el, name);
     }
     if (code) watch(document.querySelector("main h1"), "view_treatment");
     if (code || path === "/tratamientos/guia-tratamientos-nohuska.html") {
-      var prices = browLanguage ? "main h3, main p, main a[data-contact-intent]" :
+      var prices = browLanguage || freckleLanguage ? "main h3, main p, main a[data-contact-intent]" :
         "main .amount, main .program-price, main td, main strong, main p, main a[data-contact-intent]";
       document.querySelectorAll(prices).forEach(function (el) {
-        if ((/\d\s*€/.test(el.textContent) || browLanguage && /€\s*\d/.test(el.textContent)) &&
+        if ((/\d\s*€/.test(el.textContent) || (browLanguage || freckleLanguage) && /€\s*\d/.test(el.textContent)) &&
             !el.querySelector("select, option")) watch(el, "view_prices");
       });
     }
     document.querySelectorAll("main .results-gallery img, main #resultado img, main #resultados img").forEach(function (el) {
       watch(el, "view_results");
     });
-    if (path === "/tratamientos/freckles-barcelona.html") {
+    if (freckleLanguage || path === "/tratamientos/freckles-barcelona.html") {
       watch(document.querySelector("main #resultados video"), "view_results");
     }
     if (!targets.size) return;
@@ -408,6 +414,7 @@
         observedViews.add(name);
         var data = {service: code || service, location: locationName, source: source, campaign: campaign, page_path: path};
         if (pmuPage || browLanguage || lashLanguage) data.page_language = pmuLanguage || lashLanguage || browLanguage;
+        if (freckleLanguage) data.page_language = freckleLanguage;
         if (isContactQa()) { data.debug_mode = true; data.test_event = true; }
         window.gtag("event", name, data);
         targets.forEach(function (event, el) { if (event === name) observer.unobserve(el); });
@@ -504,6 +511,7 @@
   };
   function freckleType(link) {
     var code = link.dataset.freckleType;
+    if (freckleLanguage && ["blush", "contouring", "ojeras"].includes(code)) return code;
     if (code === undefined && path === "/tratamientos/micropigmentacion-granollers.html") {
       code = freckleRates[link.dataset.rateId];
     }
@@ -608,6 +616,7 @@
       page_path: path
     };
     if (pmuPage || browLanguage || lashLanguage) eventData.page_language = pmuLanguage || lashLanguage || browLanguage;
+    if (freckleLanguage) eventData.page_language = freckleLanguage;
     if (isContactQa()) {
       eventData.debug_mode = true;
       eventData.test_event = true;
@@ -664,6 +673,15 @@
       var url = new URL(link.href);
       var message = url.searchParams.get("text") || "Hola Nohuska, quiero información.";
       var linkService = normalizeService(link.dataset.service || service);
+      if (freckleLanguage && link.dataset.f6 !== undefined) {
+        var adapted = message.replace(/(WEB-[A-Z0-9_-]+-(?:GRANOLLERS|BARCELONA)-(?:ES|EN|CA)-(?:VALORACION|RESERVA)-)DIRECTO-O-DESCONOCIDO$/, "$1" + source.toUpperCase());
+        if (adapted !== message) {
+          url.searchParams.set("text", adapted);
+          link.href = url.toString();
+        }
+        link.dataset.source = source;
+        return;
+      }
       // Solo retirar el sufijo de reserva sin JS. Las referencias de otras fuentes se conservan.
       if (browLanguage && link.dataset.webReference !== undefined) {
         var fallback = "\n\nReferencia: WEB-" + [linkService, contactLocation(link), browLanguage].join("-").toUpperCase() + "-DIRECTO-O-DESCONOCIDO";
@@ -809,7 +827,7 @@
   // Solo los contactos persistentes siguen un enlace profundo. Los precios y mensajes
   // provienen de la tarifa ya publicada, con su referencia y sin copiar texto del hash.
   var barcelonaBrows = path === "/tratamientos/micropigmentacion-cejas-barcelona.html";
-  if (barcelonaBrows || smpPage || /^\/tratamientos\/(freckles-barcelona|micropigmentacion(-pecas)?-granollers)\.html$/.test(path)) {
+  if (freckleLanguage || barcelonaBrows || smpPage || /^\/tratamientos\/(freckles-barcelona|micropigmentacion(-pecas)?-granollers)\.html$/.test(path)) {
     var barcelonaFreckles = path === "/tratamientos/freckles-barcelona.html";
     var facialMenu = path === "/tratamientos/micropigmentacion-granollers.html";
     var contactObserver = null;
@@ -821,6 +839,12 @@
         return /^(tel:|https:\/\/wa\.me\/34624011715\?)/.test(a.href);
       })
       .map(function (a) { return {link:a, href:a.href, original:Object.assign({}, a.dataset)}; });
+
+    var freckleContacts = freckleLanguage ?
+      Array.from(document.querySelectorAll('a[href^="https://wa.me/34624011715"]')).filter(function (a) {
+        return a.dataset.f6 !== undefined && contactLocation(a) === locationName && freckleType(a) &&
+          !sticky.some(function (item) { return item.link === a; });
+      }) : [];
 
     function restoreStickyContacts() {
       sticky.forEach(function (item) {
@@ -840,7 +864,14 @@
       var anchor = id && document.getElementById(id);
       if (!anchor) return;
       var target;
-      if (barcelonaBrows) {
+      if (freckleLanguage) {
+        var key = /^(lunares|lunares-de-la-suerte|valoracion-lunares)$/.test(id) ? "beauty-spot" : id;
+        if (!/^(beauty-spot|pack-duo|pack-fortuna|pecas-nariz|pecas-mejillas|pecas-full-face|blush|contouring|ojeras)$/.test(key)) return;
+        var zone = key.startsWith("pecas-");
+        target = freckleContacts.find(function (a) {
+          return zone ? a.id === key : a.dataset.service === key;
+        });
+      } else if (barcelonaBrows) {
         if (!/^(microblading|nanoblading)$/.test(id) || anchor.dataset.service !== id ||
             anchor.dataset.contactIntent !== "appointment" || studioCity(anchor) !== "barcelona") return;
         target = anchor;
@@ -867,6 +898,30 @@
       if (!text) return;
       sticky.forEach(function (item) {
         var a = item.link;
+        if (freckleLanguage) {
+          var call = item.href.startsWith("tel:");
+          var intent = id === "valoracion-lunares" ? "valuation" : item.original.contactIntent;
+          var choice = call || zone ? target : freckleContacts.find(function (link) {
+            return link.dataset.service === target.dataset.service && link.dataset.contactIntent === intent;
+          });
+          if (!choice) return;
+          a.dataset.service = choice.dataset.service;
+          a.dataset.freckleType = id === "valoracion-lunares" ? "valoracion_lunares" :
+            key === "beauty-spot" ? "beauty_spot" : freckleType(choice);
+          a.dataset.freckleLocation = contactLocation(choice);
+          if (!call) {
+            a.dataset.contactIntent = intent;
+            var appointment = zone && intent === "appointment" && choice.dataset.f6Appointment;
+            if (appointment && appointment.startsWith("https://wa.me/34624011715?text=")) {
+              a.href = appointment;
+              prepareWhatsApp(a);
+            } else {
+              a.dataset.contactIntent = choice.dataset.contactIntent;
+              a.href = choice.href;
+            }
+          }
+          return;
+        }
         a.dataset.service = target.dataset.service;
         if (barcelonaBrows) {
           a.href = target.href;
@@ -914,6 +969,7 @@
       contactObserver.observe(block);
     }
     window.addEventListener("hashchange", updateStickyContacts);
+    if (freckleLanguage) window.addEventListener("pageshow", updateStickyContacts);
     updateStickyContacts();
   }
 
@@ -1000,6 +1056,7 @@
         page_path: path
       };
       if (pmuPage || browLanguage || lashLanguage) eventData.page_language = pmuLanguage || lashLanguage || browLanguage;
+      if (freckleLanguage) eventData.page_language = freckleLanguage;
       window.gtag("event", "maps_click", eventData);
     });
   });
