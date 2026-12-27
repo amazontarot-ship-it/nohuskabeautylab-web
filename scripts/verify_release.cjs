@@ -13,6 +13,7 @@ for(const n of ['lash_languages','lash_copy','lash_tracking','build_lash_phase3'
 }
 run(base,'scripts/build_lash_phase3.cjs');
 require('./build_pmu.cjs').build(out,out);
+require('./granollers_mirada.cjs').build(out,out);
 const files=fs.readdirSync(out,{recursive:true}).map(f=>f.replaceAll('\\','/')).filter(f=>fs.statSync(path.join(out,f)).isFile());
 assert.equal(files.length,275);
 for(const f of files){

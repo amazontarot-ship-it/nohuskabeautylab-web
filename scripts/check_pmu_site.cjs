@@ -55,6 +55,9 @@ for(const c of ['granollers','barcelona']){
 for(const f of pages){
  const h=read(f);
  assert(!/257\s*€.{0,8}(?:en|a)\s*Barcelona|([0-9]+)\s*€\s*\[CIUDAD\]/i.test(h),f);
- if(/\/(?:laminado-cejas-barcelona|nohuska-natural-brow-granollers|extensiones-pestanas-|eyelash-extensions-|extensions-pestanyes-|laminat-celles-|brow-lamination-)/.test(f))assert.equal(h,old(f),f);
+ if(f==='tratamientos/nohuska-natural-brow-granollers.html'){
+  // Única actualización sobre estas fichas protegidas. Comparación íntegra, a partir de la versión original.
+  assert.equal(h,require('./granollers_mirada.cjs').laminado(old(f)),f);
+ }else if(/\/(?:laminado-cejas-barcelona|extensiones-pestanas-|eyelash-extensions-|extensions-pestanyes-|laminat-celles-|brow-lamination-)/.test(f))assert.equal(h,old(f),f);
 }
 console.log('PASS: PMU ES & retained URLs, prices, FAQ, media and previous language pages.',{questions,offerCount,contacts});
