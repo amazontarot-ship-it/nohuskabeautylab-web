@@ -27,7 +27,7 @@ for(const file of files){
   assert(!html.includes('seo-treatment.css')&&!html.includes('class="mobile-contact"'),file+': no old layout mixed in');
   if(html.includes('data-consultation-choice')){
     const enhanced=/\/(lifting-pestanas|nohuska-natural-brow)-granollers\.html$/.test(file);
-    const version=enhanced?'20261223-reservas':file==='tratamientos/nohuska-men-granollers.html'?'20261221-men':'20261208-diseno-indexadas';
+    const version=enhanced?'20261223-reservas':file==='tratamientos/nohuska-men-granollers.html'?'20261227-sedes':'20261208-diseno-indexadas';
     assert(html.includes('nohuska-recorrido.js?v='+version),file+': current selector version');
   }
  }

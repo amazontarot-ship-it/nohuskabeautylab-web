@@ -7,7 +7,11 @@ const base = 'https://nohuska.com/';
 const name = 'Nohuska Beauty Lab Barcelona';
 const page = 'barcelona.html';
 const url = base + page;
-const street = 'Carrer de Provença, 238, bajos';
+const sedes = require('./sedes.cjs');
+const street = 'Carrer de Provença, 238, bajos 2';
+const priority = new Set(['pestanas-granollers','extensiones-pestanas-granollers','lifting-pestanas-granollers',
+  'nohuska-natural-brow-granollers','pestanas-valles-oriental','cejas-valles-oriental','micropigmentacion-valles-oriental']
+  .map(slug=>'tratamientos/'+slug+'.html'));
 const maps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(street + ', 08008 Barcelona, España');
 const date = '2026-12-27';
 const ref = id => ({'@id': base+'#'+id});
@@ -47,8 +51,8 @@ const edits = [
  ['dirección de Barcelona por privado', 'Barcelona: '+street],
  ['con cita previa y dirección privada', 'con cita previa en '+street]
 ];
-const publicCopy = text => edits.reduce((out,[old,value]) => out.replaceAll(old,value),text)
-  .replace('href="/tratamientos/micropigmentacion-barcelona.html">estudio de Barcelona','href="/barcelona.html">estudio de Barcelona');
+const publicCopy = text => sedes.publicCopy(edits.reduce((out,[old,value]) => out.replaceAll(old,value),text)
+  .replace('href="/tratamientos/micropigmentacion-barcelona.html">estudio de Barcelona','href="/barcelona.html">estudio de Barcelona'));
 
 function entities(){
   return [
@@ -91,13 +95,13 @@ function connect(value,inCity=false){
 function metadata(file,html){
   let attached=html.includes('"branchCode":"BCN"');
   return html.replace(ld,(block,open,raw)=>{
-    if(!changed(file)&&!raw.includes(oldPlace)&&!raw.includes('https://nohuska.com/#barcelona"'))return block;
+    if(!changed(file)&&!priority.has(file)&&!raw.includes(oldPlace)&&!raw.includes('https://nohuska.com/#barcelona"'))return block;
     const doc=JSON.parse(raw);
     const nodes=doc['@graph']||[doc];
     for(const node of nodes){
       if(node['@id']===city['@id']||node['@id']===brand['@id'])continue;
       connect(node,local(file));
-      if(changed(file)&&node.dateModified)node.dateModified=date;
+      if((changed(file)||priority.has(file))&&node.dateModified)node.dateModified=date;
       if(local(file)&&node['@type']==='WebPage')node.contentLocation=city;
       if(node['@type']==='ContactPage')node.about=[ref('business'),city];
     }
@@ -122,7 +126,7 @@ function format(file,html){
   }
   if(file==='valentina.html')h=h.replace('Avinguda Sant Esteve, 40 · 08402 Granollers.</p>',
     'Avinguda Sant Esteve, 40 · 08402 Granollers.<br><a href="/barcelona.html">'+street+' · 08008 Barcelona.</a></p>');
-  if(file===menu)h=h.replace('En Granollers y Barcelona ciudad, las tarifas','En Granollers y '+cityLink+', las tarifas');
+  if(file===menu)h=h.replace('En Granollers y Barcelona ciudad, elige','En Granollers y '+cityLink+', elige');
   if(file==='mapa-del-sitio.html'&&!h.includes('>Barcelona · Eixample</a>'))
     h=h.replace('<h2>Nohuska</h2><a href="/">Inicio</a>','$&<a href="/barcelona.html">Barcelona · Eixample</a>');
   if(file==='index.html')
@@ -143,40 +147,44 @@ function format(file,html){
         '$1<li><a href="/barcelona.html">'+street+'<br>08008 Barcelona</a></li>');
     return out;
   });
-  return metadata(file,h);
+  if(file==='tratamientos/nohuska-men-granollers.html')h=sedes.men(h);
+  return metadata(file,require('./mirada.cjs').format(file,h));
 }
 function llms(t){
-  return publicCopy(t).replace('[Estudio de Barcelona ciudad]('+oldPlace+')','[Estudio de Barcelona ciudad]('+url+')');
+  return sedes.guide(publicCopy(t)).replace('[Estudio de Barcelona ciudad]('+oldPlace+')','[Estudio de Barcelona ciudad]('+url+')');
 }
 function sitemap(t){
   const next=t.replace(/(<loc>https:\/\/nohuska\.com\/([^<]*)<\/loc>\s*<lastmod>)\d{4}-\d\d-\d\d/g,
-    (m,first,f)=>changed(f||'index.html')?first+date:m);
+    (m,first,f)=>changed(f||'index.html')||priority.has(f)?first+date:m);
   return next.includes('<loc>'+url+'</loc>')?next:next.replace('</urlset>','  <url><loc>'+url+'</loc><lastmod>'+date+'</lastmod></url>\n</urlset>');
 }
 
 // Cada opción lleva a la información técnica y a una consulta de Barcelona, sin pasar por otro centro.
 const cards=[
- ['Cejas','Diseño de cejas','/'+menu+'#diseno-cejas','Visagismo y depilación para definir una forma nueva. Si solo quieres mantenerla, el mantenimiento cuesta 10 €.','diseno-cejas','15 €'],
- ['Laminado','Natural Brow™','/'+menu+'#experiencia-brow','Diseño y laminado con tinte híbrido. Si prefieres conservar tu color, el laminado sin tinte cuesta 45 €.','natural-brow-con-tinte','55 €'],
- ['Pelo a pelo','Nanoblading','/tratamientos/micropigmentacion-cejas-barcelona.html#nanoblading','Trazos manuales finos para integrar el diseño con tu pelo. Unas dos horas. El repaso a las 6–8 semanas cuesta 50 € aparte.','nanoblading','277 €'],
- ['Cejas','Microblading','/tratamientos/micropigmentacion-cejas-barcelona.html#microblading','Pelo a pelo manual. Si buscas un acabado sombreado, compara Powder Brows (287 €) y técnica mixta (327 €). Repaso aparte: 50 €.','microblading','257 €'],
- ['Pestaña natural','Lifting coreano con tinte vegano','/tratamientos/pestanas-barcelona.html#lifting-con-tinte','Curvatura y color sobre tu pestaña. También sin tinte por 45 €. Ambas citas duran alrededor de una hora.','lifting-con-tinte','55 €'],
- ['Extensiones','Extensiones pelo a pelo','/tratamientos/pestanas-barcelona.html#pelo-a-pelo','Definición personalizada. Primera puesta pelo a pelo o con volumen, unos 90 minutos. Relleno: 35 €.','pelo-a-pelo','55 €'],
- ['Labios','Lip Blush','/tratamientos/micropigmentacion-labios-barcelona.html#lip-blush','Color suave o más definido. Candy Lips y Powder Lips tienen la misma tarifa. Para neutralizar un tono oscuro, pide valoración de Dark Lips.','lip-blush','285 €'],
- ['Pecas','Signature Freckles','/tratamientos/freckles-barcelona.html#signature-freckles','Pecas hiperrealistas con técnica manual Handpoke. Elegimos juntas distribución e intensidad. También puedes pedir un lunar de belleza por 65 €.','freckles-barcelona','Desde 190 €'],
- ['Capilar','Densidad femenina','/tratamientos/micropigmentacion-capilar-barcelona.html#densidad-femenina','Para reducir el contraste visible en la raya. También valoramos entradas, coronilla, cicatrices y efecto rapado en hombres y mujeres.','capilar-femenino','Desde 750 €'],
- ['Higiene facial','K-Beauty Luxury Facial','/tratamientos/limpieza-facial-barcelona.html#ritual','Limpieza facial vegana inspirada en la cosmética coreana con masaje facial, cervical y capilar. Unos 60 minutos.','limpieza-facial','50 €'],
- ['Cuidado facial','Silk Skin Ritual','/'+menu+'#skincare','El ritual K-Beauty con dermaplaning. Para diseñar una rutina personalizada, consulta también K-Beauty Skin Consulting (35 €).','silk-skin-ritual','65 €'],
- ['Mirada','Korean Gaze™','/tratamientos/pestanas-barcelona.html#korean-gaze','Natural Brow™ y lifting coreano con tinte en la misma visita. Unos 90 minutos para cejas y pestañas.','korean-gaze','85 €']
-];
+ ['Cejas','Diseño de cejas','/'+menu+'#bcn-diseno-cejas','Visagismo y depilación para definir una forma nueva. Si solo quieres mantenerla, el mantenimiento cuesta '+sedes.bcn('mantenimiento-cejas').price+'.','diseno-cejas'],
+ ['Laminado','Natural Brow™','/'+menu+'#bcn-natural-brow-con-tinte','Laminado de cejas con tinte híbrido o <a href="/'+menu+'#bcn-laminado-sin-tinte">sin tinte</a> ('+sedes.bcn('laminado-sin-tinte').price+'). Visagismo, diseño y depilación en una hora.','natural-brow-con-tinte'],
+ ['Pelo a pelo','Nanoblading','/tratamientos/micropigmentacion-cejas-barcelona.html#nanoblading','Trazos manuales finos para integrar el diseño con tu pelo. Unas dos horas. El repaso a las 6–8 semanas cuesta '+sedes.bcn('repaso-nohuska').price+' aparte.','nanoblading'],
+ ['Cejas','Microblading','/tratamientos/micropigmentacion-cejas-barcelona.html#microblading','Pelo a pelo manual. Si buscas un acabado sombreado, compara Powder Brows ('+sedes.bcn('powder-brows').price+') y técnica mixta ('+sedes.bcn('tecnica-mixta').price+'). Repaso aparte: '+sedes.bcn('repaso-nohuska').price+'.','microblading'],
+ ['Pestaña natural','Lifting coreano con tinte vegano','/tratamientos/pestanas-barcelona.html#lifting-con-tinte','Curvatura y color sobre tu pestaña. También <a href="/tratamientos/pestanas-barcelona.html#lifting-sin-tinte">sin tinte</a> por '+sedes.bcn('lifting-sin-tinte').price+'. Ambas citas duran alrededor de una hora.','lifting-con-tinte'],
+ ['Extensiones','Extensiones pelo a pelo','/tratamientos/pestanas-barcelona.html#pelo-a-pelo','Definición personalizada. Primera puesta pelo a pelo o con volumen, unos 90 minutos. Relleno: '+sedes.bcn('relleno').price+'.','pelo-a-pelo'],
+ ['Labios','Lip Blush','/tratamientos/micropigmentacion-labios-barcelona.html#lip-blush','Color suave o más definido. Candy Lips y Powder Lips tienen la misma tarifa. Para neutralizar un tono oscuro, pide valoración de Dark Lips.','lip-blush'],
+ ['Pecas','Signature Freckles','/tratamientos/freckles-barcelona.html#signature-freckles','Pecas hiperrealistas con técnica manual Handpoke. Elegimos juntas distribución e intensidad. También puedes pedir un lunar de belleza por '+sedes.bcn('lunar').price+'.','freckles-barcelona'],
+ ['Capilar','Densidad femenina','/tratamientos/micropigmentacion-capilar-barcelona.html#densidad-femenina','Para reducir el contraste visible en la raya. También valoramos entradas, coronilla, cicatrices y efecto rapado en hombres y mujeres.','capilar-femenino'],
+ ['Higiene facial','K-Beauty Luxury Facial','/tratamientos/limpieza-facial-barcelona.html#ritual','Limpieza facial vegana inspirada en la cosmética coreana con masaje facial, cervical y capilar. Unos 60 minutos.','limpieza-facial'],
+ ['Cuidado facial','Silk Skin Ritual','/'+menu+'#bcn-silk-skin-ritual','El ritual K-Beauty con dermaplaning. Para diseñar una rutina personalizada, consulta también K-Beauty Skin Consulting ('+sedes.bcn('skin-consulting').price+').','silk-skin-ritual'],
+ ['Mirada','Korean Gaze™','/tratamientos/pestanas-barcelona.html#korean-gaze','Natural Brow™ y lifting coreano con tinte en la misma visita. Unos 90 minutos para cejas y pestañas.','korean-gaze']
+].map(card=>{
+  const aliases={'pelo-a-pelo':'primera-puesta','freckles-barcelona':'signature-freckles','limpieza-facial':'kbeauty'};
+  return [...card,sedes.bcn(aliases[card[4]]||card[4]).price];
+});
 
 const questions=[
- ['es','¿Dónde está Nohuska Beauty Lab Barcelona?', 'En '+street+', 08008 Barcelona, en l’Antiga Esquerra de l’Eixample, entre Enric Granados y Balmes. Valentina te atiende exclusivamente con cita previa.'],
+ ['es','¿Dónde está Nohuska Beauty Lab Barcelona?', 'En '+street+', 08008 Barcelona, en l’Antiga Esquerra de l’Eixample, entre Enric Granados y Balmes. Valentina te atiende dos días por semana, exclusivamente con cita previa.'],
  ['es','¿Cómo llego si vengo desde Passeig de Gràcia o Rambla de Catalunya?', 'Sigue la calle Provença hacia Balmes y continúa hasta el número 238. Si vienes en transporte público, la estación de FGC Provença tiene accesos por Balmes. Consulta tu ruta antes de salir.'],
  ['es','¿Puedo pedir una valoración gratuita en el Eixample?', 'Sí. Indica por WhatsApp qué te gustaría realzar, qué tratamiento te interesa y qué días te van bien. La cita queda reservada cuando Valentina confirma contigo el estudio, la fecha y la hora.'],
- ['es','¿Qué diferencia hay entre el laminado y el nanoblading?', 'El laminado orienta el pelo que ya tienes. El nanoblading dibuja trazos con pigmento para dar continuidad a la ceja donde faltan pelos. Antes de decidir, valoramos tu piel y el resultado que buscas.'],
- ['ca','On puc fer-me les celles i les pestanyes a l’Eixample?', 'A Nohuska, al carrer de Provença, 238, baixos, Barcelona. Pots combinar el laminat de celles i el lífting coreà de pestanyes amb tint en una sola visita. Demana cita prèvia per WhatsApp.'],
- ['en','Can I book a consultation in Barcelona?', 'Yes. Message Valentina on WhatsApp to request a free consultation for freckles, brows, lip blush or scalp micropigmentation at Carrer de Provença, 238, Barcelona. Visits are by appointment only.']
+ ['es','¿Qué diferencia hay entre el laminado y el nanoblading?', 'El laminado orienta el pelo que ya tienes, sin agujas ni pigmentación de la piel. El nanoblading dibuja trazos con pigmento para dar continuidad a la ceja donde faltan pelos. Antes de decidir, valoramos tu piel y el resultado que buscas.'],
+ ['ca','On puc fer-me les celles i les pestanyes a l’Eixample?', 'A Nohuska, al carrer de Provença, 238, baixos 2, Barcelona. Pots combinar el laminat de celles i el lífting coreà de pestanyes amb tint en una sola visita. Demana cita prèvia per WhatsApp.'],
+ ['en','Can I book a consultation in Barcelona?', 'Yes. Message Valentina on WhatsApp to request a free consultation for freckles, brows, lip blush or scalp micropigmentation at Carrer de Provença, 238, bajos 2, Barcelona. Visits are by appointment only.']
 ];
 function whatsapp(code='consulta',label='',valuation=false){
   const purpose=valuation?'una valoración gratuita':'una cita';
@@ -192,7 +200,7 @@ function contact(code,label,text,attrs='',valuation=false){
 function render(){
   const template=format('contacto.html',read('contacto.html'));
   const title=name+' | Micropigmentación y mirada';
-  const desc='Cejas, lifting coreano, micropigmentación y limpieza facial en el Eixample. Carrer de Provença, 238, bajos. Valoración gratuita y cita por WhatsApp.';
+  const desc='Cejas, lifting coreano, micropigmentación y limpieza facial en el Eixample. '+street+'. Valoración gratuita y cita por WhatsApp.';
   const photo='assets/rediseno/img/marina-antes-despues.jpg';
   const oldDesc=template.match(/<meta name="description" content="([^"]+)"/)[1];
   const head=template.split('<script type="application/ld+json">')[0]
@@ -241,7 +249,7 @@ function render(){
 <figure class="photo"><img alt="Antes y después real del nanoblading de Marina en Nohuska" fetchpriority="high" src="${photo}"></figure>
 </div></section>
 <section class="section" id="tratamientos"><div class="container">
-<header class="head"><h2>Tu cita en el <em>Eixample.</em></h2><p>Descubre <a href="resultados.html">resultados reales</a> y elige qué quieres realzar. Las tarifas son las mismas que en Granollers.</p></header>
+<header class="head"><h2>Tu cita en el <em>Eixample.</em></h2><p>Descubre <a href="resultados.html">resultados reales</a> y elige qué quieres realzar. Consulta los precios de Barcelona.</p></header>
 <div class="grid-3">${grid}</div>
 </div></section>
 <section class="section section--alt"><div class="container content">

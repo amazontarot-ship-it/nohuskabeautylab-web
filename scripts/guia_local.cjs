@@ -10,12 +10,12 @@ function format(html){
   };
   const bcn='pestanas-barcelona.html#', lips='micropigmentacion-labios-barcelona.html#';
   const swap=(from,to)=>{
-    if(html.includes(to)||html.includes(to.replace('En Granollers y Barcelona ciudad, las tarifas','En Granollers y <a href="/barcelona.html">Barcelona ciudad</a>, las tarifas')))return;
+    if(html.includes(to)||html.includes(to.replace('En Granollers y Barcelona ciudad, elige','En Granollers y <a href="/barcelona.html">Barcelona ciudad</a>, elige')))return;
     if(html.split(from).length!==2)throw Error('Revisar la guía de tratamientos: '+from);
     html=html.replace(from,()=>to);
   };
   swap('Si dudas entre dos, pide una valoración gratuita antes de reservar.',
-    'En Granollers y Barcelona ciudad, las tarifas son las mismas. Pide tu valoración gratuita por WhatsApp.');
+    'En Granollers y Barcelona ciudad, elige tu estudio al pedir cita. Pide tu valoración gratuita por WhatsApp.');
   swap('cejas pelo a pelo en Barcelona</a> y Granollers.',
     'cejas pelo a pelo en Barcelona</a> y '+link('micropigmentacion-cejas-granollers.html#nanoblading','Granollers')+'.');
   swap('Microblading: 257 €. Nanoblading manual: 277 €, sin repaso.',

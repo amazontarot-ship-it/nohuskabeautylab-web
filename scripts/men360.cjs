@@ -70,7 +70,8 @@ function menuRows(h){
   return {id,name,price,detail,target,min:/Desde/.test(a[1]),intent:attr(a[0],'data-contact-intent')};
  });
 }
-const toBarcelona=url=>url.replace('en%20Granollers','en%20Barcelona%20ciudad').replace('-GRANOLLERS-','-BARCELONA-').replaceAll('(','%28').replaceAll(')','%29');
+const {tarifa}=require('./tarifas.cjs');
+const toBarcelona=url=>tarifa('barcelona',new URL(url).searchParams.get('text').match(/WEB-(.+)-GRANOLLERS-/)[1].toLowerCase()).url;
 const action=(name,target)=>({'@type':'CommunicateAction',name,target});
 function menGraph(nodes,h){
  const rows=menuRows(h);
@@ -189,8 +190,8 @@ function officialContacts(t){
    return line.replace(/(\[Ver en Barcelona\]\([^)]+\) · )?\[WhatsApp Barcelona\]\((https:\/\/wa\.me\/34624011715\?text=[^)]+)\)$/, (link,view,url)=>{
      const msg=new URL(url).searchParams.get('text');
      if(!msg.includes('Barcelona ciudad')||!msg.includes('-BARCELONA-'))throw Error('Destino de carta sin ciudad');
-     const gr=msg.replace('Barcelona ciudad','Granollers').replace('-BARCELONA-','-GRANOLLERS-');
-     return '[WhatsApp Granollers](https://wa.me/34624011715?text='+encodeURIComponent(gr).replace(/\(/g,'%28').replace(/\)/g,'%29')+') · '+link;
+     const code=msg.match(/WEB-(.+)-BARCELONA-/)[1].toLowerCase();
+     return '[WhatsApp Granollers]('+tarifa('granollers',code).url+') · '+link;
    });
  }).join('\n');
 }

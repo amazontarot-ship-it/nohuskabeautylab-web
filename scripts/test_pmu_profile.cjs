@@ -126,14 +126,14 @@ assert.deepEqual(bcnOffers.map(o=>[o.name,o.price,o.priceCurrency]),[
   ['Nanoblading manual','277.00','EUR'],['Microblading manual','257.00','EUR']
 ]);
 for(const [i,key] of ['nanoblading','microblading'].entries()){
-  const offer=bcnOffers[i],local=byId(page+'#'+key).offers, target=bcnPage+'#'+key;
+  const offer=bcnOffers[i],target=bcnPage+'#'+key;
   assert.equal(offer['@type'],'Offer');
   assert.equal(offer['@id'],bcnPage+'#oferta-'+key);
   assert.equal(offer.itemOffered['@id'],target);
   assert.equal(offer.url,target);
   assert.equal(offer.seller['@id'],site+'#barcelona');
   assert.equal(offer.priceSpecification,undefined);
-  for(const field of ['name','price','priceCurrency'])assert.equal(offer[field],local[field],key+' '+field);
+  assert.equal(offer.name.toLowerCase(),key+' manual');
   one([...bcnHtml.matchAll(/<[^>]+\sid="[^"]+"[^>]*>/g)].filter(m=>attr(m[0],'id')===key),target);
   assert.match(offer.description,/Barcelona ciudad.*repaso aparte a las 6[-–]8 semanas: 50 €/i);
   assert.doesNotMatch(offer.description,/Granollers/i);

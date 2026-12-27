@@ -4,6 +4,12 @@ const fs=require('node:fs'),path=require('node:path');
 const sync=require('./men360.cjs');
 const read=f=>fs.readFileSync(path.resolve(__dirname,'..',f),'utf8').replace(/\r/g,'');
 const index=read('llms.txt').split('\n');
+const barcelonaRates={
+  'MEN-PREMIUM':25,'MEN-MANTENIMIENTO':15,'MEN-FACIAL':50,'MEN-ESSENTIAL':72,
+  'MEN-SIGNATURE':90,'MEN-TOTAL':137,'MEN-DIAMOND':177,'MEN-LAMINADO':45,
+  'MEN-NATURAL-BROW':55,'MEN-BIGOTE':49,'MEN-MICROBLADING':257,'MEN-NANOBLADING':277,
+  'MEN-POWDER-BROWS':287,'MEN-TECNICA-MIXTA':327,'MEN-CORRECCION':350,'MEN-REPASO':50,'MEN-RETOQUE':177
+};
 const nodes=h=>[...h.matchAll(/<script type="application\/ld\+json"[^>]*>([^]*?)<\/script>/g)]
   .flatMap(m=>{const doc=JSON.parse(m[1]);return doc['@graph']||[doc]});
 for(const f of sync.pages){
@@ -27,8 +33,15 @@ for(const f of sync.pages){
       assert.equal(u.origin+u.pathname,'https://wa.me/34624011715');
       const msg=u.searchParams.get('text');
       assert(msg.includes('en '+city)&&msg.includes('-'+city.toUpperCase()+'-'),s.name);
-      const amount=s.offers.price??s.offers.priceSpecification.minPrice;
-      assert(msg.includes(Number(amount)+' €'),s.name);
+      if(city==='Granollers'){
+        const amount=s.offers.price??s.offers.priceSpecification.minPrice;
+        assert(msg.includes(Number(amount)+' €'),s.name);
+      }else{
+        const code=msg.match(/WEB-(MEN-[A-Z-]+)-BARCELONA-/)[1];
+        assert.deepEqual([...msg.matchAll(/(\d+) €/g)].map(m=>Number(m[1])),[barcelonaRates[code]],code);
+        assert.equal(/desde 350 €/i.test(msg),code==='MEN-CORRECCION');
+        assert.doesNotMatch(msg,/Granollers/i);
+      }
       const token='[WhatsApp '+city+'](';
       const listed=index.some(line=>{
         if(!line.includes('#tarifa-men-')||!line.includes(token))return false;

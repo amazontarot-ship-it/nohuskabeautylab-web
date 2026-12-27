@@ -22,6 +22,31 @@ assert.equal(files.length,60);
 const barcelonaIntents=[];
 const barcelonaRates=new Map(),approvedRates=new Map();
 const amounts=message=>(message.match(/(?:desde |\+)?\d+(?:[.,]\d+)? €|gratis/ig)||[]).map(t=>t.toLowerCase());
+// Mantener el histórico publicado de Barcelona sin inferir su tarifa de la carta de Granollers.
+// No constituye aprobación de nuevas tarifas ni autorización para sincronizar las dos sedes.
+const {tarifa}=require('./tarifas.cjs');
+assert.throws(()=>tarifa('barcelona','sin-tarifa'));
+assert.throws(()=>tarifa('sin-sede','microblading'));
+const publishedDirectory=require('node:child_process').execFileSync('git',
+  ['show','5f746241bd421bd72597b0f4cb31b3acea382203:llms.txt'],{cwd:root,encoding:'utf8'});
+const messagesBarcelona=new Map();
+for(const line of publishedDirectory.split(/\r?\n/)){
+  if(!line.includes('[WhatsApp Granollers]')||!line.includes('[WhatsApp Barcelona]'))continue;
+  const url=line.match(/\[WhatsApp Barcelona\]\(([^)]+)\)$/)[1];
+  const text=new URL(url).searchParams.get('text');
+  const code=text.match(/\n\nReferencia: WEB-([A-Z0-9-]+)-BARCELONA-DIRECTO-O-DESCONOCIDO$/)[1].toLowerCase();
+  assert(!messagesBarcelona.has(code),code);
+  for(const city of towns){
+    const local=tarifa(city,code),old=city==='barcelona'?url:line.match(/\[WhatsApp Granollers\]\(([^)]+)\)/)[1];
+    const msg=new URL(old).searchParams.get('text');
+    assert.equal(new URL(local.url).searchParams.get('text'),msg,city+' · '+code);
+    assert.equal(local.code,code);
+    assert.equal(new URL(local.url).origin+new URL(local.url).pathname,'https://wa.me/34624011715');
+    assert(msg.includes('('+local.price+')')||local.price==='Tras valoración'&&local.intent==='valuation',city+' · '+code);
+  }
+  messagesBarcelona.set(code,text);
+}
+assert.equal(messagesBarcelona.size,87);
 let direct=0,facialLinks=0;
 let professional=0;
 for(const file of cards.keys())assert(files.includes(file),file);
@@ -100,6 +125,7 @@ for(const file of files){
     if(rate!==undefined){
       assert(cards.has(file),label+': tarifa fuera de carta');
       assert.equal(service,rate,label+': servicio distinto de la tarifa');
+      assert.equal(attr(tag,'data-contact-intent'),tarifa('granollers',service).intent,label+': intención de la tarifa local');
       assert(!prices.has(rate),label+': tarifa duplicada');
       const target=id||lists.at(-1),jump=base+file+'#'+target;
       assert(target&&ids.get(target)===1,label+': falta ancla única para '+rate);
@@ -116,7 +142,8 @@ for(const file of files){
       const bcn=alternate.searchParams.get('text');
       assert.match(bcn,/Barcelona ciudad/);
       assert.doesNotMatch(bcn,/granollers/i);
-      assert.equal(bcn.replace('Barcelona ciudad','Granollers').replace('-BARCELONA-','-GRANOLLERS-'),message,label+': sede alternativa, mismos precios y tratamiento');
+      assert.equal(bcn,messagesBarcelona.get(service),label+': mensaje de Barcelona distinto de su última tarifa publicada');
+      assert(bcn.endsWith('WEB-'+service.toUpperCase()+'-BARCELONA-DIRECTO-O-DESCONOCIDO'),label);
       approvedRates.set(service,amounts(bcn));
       assert(!allRates.has(jump),label+': dos tarifas comparten ancla');
       allRates.add(jump);
@@ -141,6 +168,7 @@ for(const file of files){
   total+=count;
 }
 assert.equal(allRates.size,87);
+assert.equal(approvedRates.size,messagesBarcelona.size);
 assert.equal(professional,4);
 assert.equal(direct,20); // 14 citas, dos valoraciones en Barcelona y cuatro alternativas sin script.
 assert.equal(facialLinks,10); // Incluye el enlace de higiene masculina de Barcelona.

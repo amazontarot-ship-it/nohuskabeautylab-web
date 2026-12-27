@@ -40,7 +40,8 @@
         ? message.split("\n\nReferencia: WEB-")[0] + "\nMe interesa: " + technique + "."
         : "Hola Nohuska, quiero " + request + (original.intent === "appointment" ? option.textContent : technique) + " en Granollers.";
       if (link.dataset.contactIntent === "quote") selectedMessage = "Hola Nohuska, quiero una valoración gratuita de " + technique + " en Granollers para conocer mi presupuesto.";
-      if (original.intent === "appointment" && option.dataset.bookingMessage) selectedMessage = option.dataset.bookingMessage;
+      if (original.intent === "appointment" && switchTown && choice.dataset.studioCity === "barcelona" && option.dataset.bookingBarcelona) selectedMessage = option.dataset.bookingBarcelona;
+      else if (original.intent === "appointment" && option.dataset.bookingMessage) selectedMessage = option.dataset.bookingMessage;
       else if (original.intent === "appointment" && option.dataset.bookingDetail) selectedMessage += " Incluye " + option.dataset.bookingDetail + ". ¿Qué disponibilidad hay?";
       if (original.intent === "valuation" && option.dataset.valuationMessage) selectedMessage = option.dataset.valuationMessage;
       url.searchParams.set("text", selectedMessage + finishMessage + suffix);
@@ -76,6 +77,11 @@
     var bcn = hash === "#cita-barcelona";
     var city = bcn ? "barcelona" : "granollers";
     choice.dataset.studioCity = city;
+    Array.from(choice.options).forEach(function (option) {
+      if (!option.dataset.labelBarcelona) return;
+      if (!option.dataset.labelGranollers) option.dataset.labelGranollers = option.textContent;
+      option.textContent = bcn ? option.dataset.labelBarcelona : option.dataset.labelGranollers;
+    });
     switchTown.href = bcn ? "#cita-granollers" : "#cita-barcelona";
     switchTown.textContent = bcn ? "Ver carta para Granollers" : "Ver carta para Barcelona";
     document.querySelector("#carta .label").textContent = "Carta Nohuska Men · " + (bcn ? "Barcelona" : "Granollers");
@@ -83,7 +89,13 @@
     menLinks.forEach(function (item) {
       var target = item.original;
       target.link.dataset.studioCity = city;
-      target.href = withTown(item.base, city);
+      // Una tarifa de Barcelona nunca se deduce de la carta de Granollers.
+      if (bcn && target.link.dataset.waBarcelona) {
+        var local = new URL(target.link.dataset.waBarcelona);
+        var source = new URL(item.base).searchParams.get("text").split("-GRANOLLERS-")[1];
+        if (source) local.searchParams.set("text", local.searchParams.get("text").replace(/-BARCELONA-.+$/, "-BARCELONA-" + source));
+        target.href = local.toString();
+      } else target.href = withTown(item.base, city);
       target.link.href = target.href;
     });
     update();

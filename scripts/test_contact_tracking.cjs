@@ -164,17 +164,23 @@ assert.equal(granted.scripts().length, 1);
 const barcelonaURL = "https://nohuska.com/barcelona.html";
 const profileURL = barcelonaURL + "?utm_source=google&utm_medium=organic&utm_campaign=perfil_empresa_barcelona";
 const barcelonaPage = fs.readFileSync(path.join(__dirname, "../barcelona.html"), "utf8");
-const barcelonaLinks = barcelonaPage.match(/<a\b[^>]*href="https:\/\/wa\.me\/34624011715\?[^"]+"[^>]*>/g);
+const whatsappTags = html => html.match(/<a\b[^>]*href="https:\/\/wa\.me\/34624011715\?[^"]+"[^>]*>/g);
+const barcelonaLinks = whatsappTags(barcelonaPage);
 assert(barcelonaLinks?.length, "Enlaces de reserva del estudio");
-for (const tag of barcelonaLinks) {
+function whatsappFixture(tag) {
   const waData = {};
   for (const [,key,value] of tag.matchAll(/ data-([\w-]+)="([^"]*)"/g)) {
     waData[key.replace(/-([a-z])/g, (_,c) => c.toUpperCase())] = value;
   }
   const message = new URL(tag.match(/href="([^"]+)"/)[1]).searchParams.get("text");
+  return {waData,message};
+}
+for (const tag of barcelonaLinks) {
+  const {waData,message} = whatsappFixture(tag);
   const [body] = message.split("\n\nReferencia:");
   assert.equal(waData.studioCity, "barcelona");
   assert.match(body, /Barcelona/);
+  assert.match(body, /Carrer de Provença, 238, bajos 2\b/);
   for (const consent of [undefined, "denied", "granted"]) {
     const page = createPage({inline:true, consent, url:profileURL, message, waData});
     page.wa.click();
@@ -221,6 +227,29 @@ for(const [url,referrer,expected] of [
 }
 // La campaña de entrada y la sede solicitada no son el mismo dato.
 const barcelonaSession = createPage({url:profileURL, consent:"granted"}).window.sessionStorage.values;
+// Las fichas reales deben mantener modalidad, estudio, precio y mensaje:
+// al navegar desde la campaña solo cambia el sufijo de procedencia.
+const treatments = path.join(__dirname, "../tratamientos");
+const barcelonaDetails = fs.readdirSync(treatments).filter(file => file.endsWith("-barcelona.html"));
+assert.equal(barcelonaDetails.length,7);
+let detailContacts = 0;
+for (const file of barcelonaDetails) {
+  const html = fs.readFileSync(path.join(treatments,file),"utf8");
+  for (const tag of whatsappTags(html)) {
+    const {waData,message} = whatsappFixture(tag);
+    const next = createPage({url:"https://nohuska.com/tratamientos/"+file, consent:"granted",
+      referrer:profileURL, session:barcelonaSession, waData, message});
+    next.wa.click();
+    const payload = next.events()[0][2];
+    assert.equal(payload.location,waData.studioCity || "barcelona",file);
+    assert.equal(payload.source,"google-maps",file);
+    assert.equal(payload.campaign,"perfil_empresa_barcelona",file);
+    assert.equal(new URL(next.wa.href).searchParams.get("text"),
+      message.replace(/DIRECTO-O-DESCONOCIDO$/,"GOOGLE-MAPS-PERFIL_EMPRESA_BARCELONA"),file);
+    detailContacts++;
+  }
+}
+assert.equal(detailContacts,102);
 for (const city of ["barcelona","granollers"]) {
   const next = createPage({url:"https://nohuska.com/tratamientos/pestanas-"+city+".html",
     consent:"granted", referrer:barcelonaURL, session:barcelonaSession,

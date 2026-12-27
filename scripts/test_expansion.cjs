@@ -73,7 +73,8 @@ for(const f of files){
  assert.deepEqual(now.match(protectedTags),season(expected).match(protectedTags),f);
  const withOriginalRates=f==='tratamientos/micropigmentacion-capilar-barcelona.html'?now.replace(require('./scalp_profile.cjs').densityPrice(),''):now;
  const established=contacts(withOriginalRates).filter(t=>!attr(t,'id')?.startsWith('bcn-')&&!/^(directo-|reserva-local-)/.test(attr(t,'data-cta-position')));
- const historical=contacts(season(old)).map(tag=>withPrice(f,tag));
+ const controls=f==='tratamientos/nohuska-men-granollers.html'?require('./sedes.cjs').men(season(old)):season(old);
+ const historical=contacts(controls).map(tag=>withPrice(f,tag));
  if (extensions.pages.has(f)) {
    const priorBatch=require('./catalogue_history.cjs').before(f,'extensiones_local');
    const currentRates=require('./recuperacion.cjs').metadata(f,season(priorBatch));
@@ -114,11 +115,16 @@ assert.equal(rates.size,88); // Histórico del 15 de diciembre.
 assert(rates.delete('click-lash'));
 assert.equal(rates.size,87);
 assert.equal(additions.size,18);
+// Los enlaces de la guía y las fichas deben corresponder a la carta de Barcelona.
+const contactsBarcelona=[...llms.matchAll(/\[WhatsApp Barcelona\]\((https:\/\/wa\.me\/34624011715\?text=[^)]+)\)/g)]
+  .map(([,href])=>new URL(href).searchParams.get('text'));
+const assessments=new Set(['blush','contouring','ojeras','dermapen-3','dermapen-facial','correccion']);
 for(const [code,tag] of additions){
- const original=rates.get(code);
- assert(original,code);
- assert.equal(attr(tag,'data-contact-intent'),attr(original,'data-contact-intent'));
- const text=t=>new URL(attr(t,'href')).searchParams.get('text');
- assert.equal(text(tag),text(original).replace('Granollers','Barcelona ciudad').replace('-GRANOLLERS-','-BARCELONA-'),code);
+ const message=new URL(attr(tag,'href')).searchParams.get('text');
+ assert.match(message,/Barcelona ciudad/);
+ assert.doesNotMatch(message,/Granollers/);
+ assert(message.endsWith('WEB-'+code.toUpperCase()+'-BARCELONA-DIRECTO-O-DESCONOCIDO'),code);
+ assert(contactsBarcelona.includes(message),code+': mensaje distinto de la carta de Barcelona');
+ assert.equal(attr(tag,'data-contact-intent'),assessments.has(code)?'valuation':'appointment',code);
 }
 console.log('PASS: 654 contactos históricos (6 con importe añadido), 87 tarifas activas, 18 enlaces BCN · HTML, acción, ficha e intención.');

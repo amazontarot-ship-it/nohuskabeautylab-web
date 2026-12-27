@@ -32,7 +32,10 @@ for(const f of files){
  function visit(n){
   if(!n||typeof n!=='object')return;
   assert(!n['@id']?.endsWith('#estudio-barcelona'),f+': referencia de ubicación anterior');
-  if(n['@id']===home+'#barcelona')assert(!n.geo&&!n.identifier&&!n.review&&!n.aggregateRating);
+  if(n['@id']===home+'#barcelona'){
+   assert(!n.geo&&!n.identifier&&!n.review&&!n.aggregateRating);
+   if(n.address)assert.equal(n.address.streetAddress,'Carrer de Provença, 238, bajos 2');
+  }
   if(n['@type']==='ImageObject'&&n.contentUrl?.includes('/capilar-')){
    assert(n.height&&n.width&&!n.contentLocation);
    assert(n.about[0]['@id'].startsWith(home+b+'#')&&n.about[1]['@id'].startsWith(home+g+'#'));

@@ -1,33 +1,13 @@
 'use strict';
 // A partir de las cartas aprobadas: una sola fuente para técnica, intención, precio y referencia.
-const fs=require('node:fs'),path=require('node:path');
-const {cards,rates}=require('./direct_routes.cjs');
+const {tarifa}=require('./tarifas.cjs');
 const home='https://nohuska.com/', guide='guia-tratamientos-nohuska';
 const fileFor=key=>'tratamientos/'+key+'.html';
-const wa='https://wa.me/34624011715?text=';
-const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const attr=(t,k)=>t.match(new RegExp(' '+k+'="([^"]*)"'))?.[1];
 const plain=s=>s.replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
 const link=(key,label)=>'<a href="/'+fileFor(key.split('#')[0])+(key.includes('#')?'#'+key.split('#')[1]:'')+'">'+label+'</a>';
 const cap='micropigmentacion-capilar-barcelona',brows='micropigmentacion-cejas-barcelona',lips='micropigmentacion-labios-barcelona';
-let catalog;
-function getRate(code){
- if(!catalog){
-   catalog=new Map();
-   for(const file of Object.keys(cards)){
-     const html=read(file);
-     for(const r of rates(html)){
-       const tag=html.match(new RegExp('<a [^>]+data-rate-id="'+r.code+'"[^>]*>'))[0];
-       const message=new URL(r.href).searchParams.get('text');
-       if(!message.includes('Granollers')||!message.includes('-GRANOLLERS-')||catalog.has(r.code))throw Error(r.code);
-       const bcn=message.replace('Granollers','Barcelona ciudad').replace('-GRANOLLERS-','-BARCELONA-');
-       catalog.set(r.code,{...r,intent:attr(tag,'data-contact-intent'),url:wa+encodeURIComponent(bcn).replaceAll('(','%28').replaceAll(')','%29')});
-     }
-   }
- }
- if(!catalog.has(code))throw Error('Tarifa desconocida: '+code);
- return catalog.get(code);
-}
+const getRate=code=>tarifa('barcelona',code);
 function consult(code,label,show=true){
  const r=getRate(code);
  return '<a id="bcn-'+code+'" href="'+r.url+'" data-fixed-consultation="" data-studio-city="barcelona" data-service="'+code+

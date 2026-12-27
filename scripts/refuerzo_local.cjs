@@ -52,7 +52,7 @@ function format(file,html) {
     const [context,words,to] = referrals.get(file);
     const referral='<a href="/'+to+'" style="color:inherit;text-decoration:inherit">'+words+'</a>';
     if (!html.includes(referral)) html=edit(html,context,context.replace(words,referral));
-    if (file===tr('micropigmentacion-barcelona')) {
+    if (file===tr('micropigmentacion-barcelona') && !html.includes('Si buscas un ritual sin pigmento, consulta la ')) {
       const phrase='tiene las mismas tarifas en ambos estudios.';
       const extended=phrase+' Si buscas un ritual sin pigmento, consulta la ';
       html=html.replace(/<main\b[^]*?<\/main>/,m=>edit(m,phrase,extended+'<a href="/'+skinBCN+'">limpieza facial en Barcelona</a>.'));

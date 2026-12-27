@@ -166,7 +166,7 @@ function format(file,h){
 }
 function summary(text,read){
  const lines=['','## Precios de Nohuska y citas por especialidad','',
-   'Mismas tarifas en Granollers y Barcelona ciudad. Cita previa por WhatsApp. La solicitud no equivale a una cita confirmada.',
+   'Tarifas por estudio: Granollers y Barcelona ciudad. Cita previa por WhatsApp. La solicitud no equivale a una cita confirmada.',
    'El nombre abre la tarifa oficial y su reserva para Granollers. El enlace de Barcelona abre la consulta de esa misma opción por WhatsApp.',''];
  for(const [file,[id,label]] of Object.entries(cards)){
    const h=read(file),url=urlFor(file);
@@ -175,9 +175,10 @@ function summary(text,read){
    for(const r of rates(h)){
      const text=new URL(r.href).searchParams.get('text');
      if(!text.includes('Granollers')||!text.includes('-GRANOLLERS-'))throw Error('Revisar la sede de '+r.code);
-     const bcn=wa+encodeURIComponent(text.replace('Granollers','Barcelona ciudad').replace('-GRANOLLERS-','-BARCELONA-'))
-        .replaceAll('(','%28').replaceAll(')','%29');
-     lines.push('- ['+r.name+']('+url+'#'+r.id+'): '+r.price+'. [WhatsApp Barcelona]('+bcn+')');
+     const {tarifa}=require('./tarifas.cjs');
+     const gr=tarifa('granollers',r.code), bcn=tarifa('barcelona',r.code);
+     if(gr.price!==r.price || new URL(gr.url).searchParams.get('text')!==text)throw Error('Revisar la carta de Granollers: '+r.code);
+     lines.push('- ['+r.name+']('+url+'#'+r.id+'): '+r.price+'. [WhatsApp Barcelona]('+bcn.url+')');
    }
    lines.push('');
  }

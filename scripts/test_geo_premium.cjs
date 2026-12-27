@@ -69,7 +69,12 @@ const desktopNav='a#dark-lips[data-fixed-consultation],a#korean-gaze[data-fixed-
 assert.equal(read(site),before(site).replace('/* ---------- Responsive ---------- */\n','$&'+desktopNav),'Only desktop menu spacing accommodates Partners');
 for(const file of ['assets/rediseno/css/indexed.css','assets/rediseno/js/site.js','robots.txt'])assert.equal(read(file),before(file),file+': no design or indexing change');
 const journey='assets/nohuska-recorrido.js';
-const classicJourney=read(journey).replace(/  \/\/ En Men, la elección[^]*?  var manualChoice/,'  var manualChoice').replace(/  if \(switchTown\) \{\n[^]*?  window.addEventListener\("hashchange", followSection\);/,'  window.addEventListener("hashchange", followSection);').replace('switchTown ? withTown(url.toString(), choice.dataset.studioCity) : url.toString()', 'url.toString()');
+const classicJourney=read(journey)
+ .replace('      if (original.intent === "appointment" && switchTown && choice.dataset.studioCity === "barcelona" && option.dataset.bookingBarcelona) selectedMessage = option.dataset.bookingBarcelona;\n      else if (original.intent === "appointment" && option.dataset.bookingMessage)',
+   '      if (original.intent === "appointment" && option.dataset.bookingMessage)')
+ .replace(/  \/\/ En Men, la elección[^]*?  var manualChoice/,'  var manualChoice')
+ .replace(/  if \(switchTown\) \{\n[^]*?  window.addEventListener\("hashchange", followSection\);/,'  window.addEventListener("hashchange", followSection);')
+ .replace('switchTown ? withTown(url.toString(), choice.dataset.studioCity) : url.toString()', 'url.toString()');
 const reveal=`  // Solo sustituir los enlaces de reserva directa si el selector ya funciona.
   var fallback = document.querySelector("[data-choice-fallback]");
   if (fallback) {
@@ -79,7 +84,7 @@ const reveal=`  // Solo sustituir los enlaces de reserva directa si el selector 
     fallback.hidden = true;
   }
 `;
-assert.equal(classicJourney,before(journey).replace('choice.value.toUpperCase()', '(option.dataset.referenceService || choice.value).toUpperCase()').replace('  followSection();\n})();','  followSection();\n'+reveal+'})();'),'Maintenance reference and progressive enhancement only');
+assert.equal(classicJourney,before(journey).replace('choice.value.toUpperCase()', '(option.dataset.referenceService || choice.value).toUpperCase()').replace('  followSection();\n})();','  followSection();\n'+reveal+'})();'),'Outside Men studio selection: maintenance reference and progressive enhancement only');
 // Preserve consent and attribution in order, accounting for the city override and shared click guard.
 const amendedLines=new Map([
  ['      if (message.indexOf("Referencia: WEB-") === -1) {','      if (link.dataset.contactIntent !== "partnership" && message.indexOf("Referencia: WEB-") === -1) {'],

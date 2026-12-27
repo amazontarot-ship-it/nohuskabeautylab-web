@@ -71,7 +71,7 @@ function inspect(n){
   assert(!n['@id']?.endsWith('#estudio-barcelona'));
   if(n['@id']===place){
     assert(!n.geo&&!n.identifier&&!n.review&&!n.aggregateRating);
-    if(n.address)assert.equal(n.address.streetAddress,'Carrer de Provença, 238, bajos');
+    if(n.address)assert.equal(n.address.streetAddress,'Carrer de Provença, 238, bajos 2');
   }
   if(n['@type']==='ImageObject'&&n.contentUrl?.endsWith('caso-micropigmentacion-pecas-nohuska-20261021.jpg')){
     assert.equal(n.about['@id'],base+hub+'#service');

@@ -89,6 +89,70 @@ for(const name of pages){
   }
  }
 }
+// Men: exercise the real hash switch and compare against each studio's own
+// published action, including a return trip with a manual selection in place.
+for(const probe of [false,true]){
+ const html=read('tratamientos/nohuska-men-granollers.html'),events={},location={hash:'#cita-barcelona'};
+ const on=(name,fn)=>(events[name]??=[]).push(fn),emit=name=>events[name].forEach(fn=>fn());
+ const options=getOptions(html).map(({attributes:a,textContent})=>({id:a.id,value:a.value,dataset:data(a),textContent}));
+ const choice={options,selectedIndex:0,dataset:data(attrs(html.match(/<select\b[^>]*data-consultation-choice[^>]*>/)[0])),
+   get value(){return this.options[this.selectedIndex].value},addEventListener:on};
+ const links=[...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map(m=>{
+   const a=attrs(m[1]);return {id:a.id,href:a.href,dataset:data(a),textContent:plain(m[2])};
+ }).filter(a=>a.href?.startsWith('https://wa.me/34624011715'));
+ const wa=href=>new URL(href).searchParams.get('text');
+ const actions=new Map();
+ for(const [,json] of html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)){
+   const doc=JSON.parse(json);
+   for(const node of doc['@graph']||[doc])if(node['@type']==='Service')for(const a of node.potentialAction){
+     const msg=wa(a.target);actions.set(msg.match(/WEB-(MEN-[A-Z-]+-(?:GRANOLLERS|BARCELONA))-/)[1],msg);
+   }
+ }
+ assert.equal(actions.size,34);
+ // Probe only the in-memory Granollers sources. Barcelona must never inherit
+ // these markers, even where today's independently published prices coincide.
+ const origin=probe?'GOOGLE-MAPS-PERFIL_EMPRESA_BARCELONA':'DIRECTO-O-DESCONOCIDO';
+ if(probe){
+   for(const link of links){
+     const url=new URL(link.href);
+     let msg=wa(link.href).replace('DIRECTO-O-DESCONOCIDO',origin);
+     if(link.dataset.studioCity==='granollers')msg=msg.replace(/(\d+) €/,'CONTROL $1 €');
+     url.searchParams.set('text',msg);link.href=url.href;
+   }
+   for(const opt of options){
+     if(opt.dataset.bookingMessage)opt.dataset.bookingMessage='CONTROL '+opt.dataset.bookingMessage;
+     else if(!opt.textContent.includes('Desde '))opt.textContent='CONTROL '+opt.textContent;
+   }
+ }
+ const switchTown={dataset:data(attrs(html.match(/<a\b[^>]*data-men-switch[^>]*>/)[0]))};
+ const fields={'[data-consultation-choice]':choice,'[data-men-switch]':switchTown,'#carta .label':{}};
+ const document={querySelector:s=>fields[s]||null,querySelectorAll:s=>s.includes('wa.me')?links:[],getElementById:id=>links.find(a=>a.id===id)};
+ vm.runInNewContext(read('assets/nohuska-recorrido.js'),{URL,document,window:{location,addEventListener:on}});
+ assert.equal(links.filter(a=>a.dataset.rateId).length,17);
+ for(let i=0;i<options.length;i++){
+   choice.selectedIndex=i;emit('change');
+   for(const city of probe?['barcelona']:['barcelona','granollers','barcelona']){
+     location.hash='#cita-'+city;emit('hashchange');emit('pageshow');
+     assert.equal(choice.selectedIndex,i);
+     assert.equal(switchTown.href,city==='barcelona'?'#cita-granollers':'#cita-barcelona');
+     for(const link of links){
+       const {studioCity,rateId,service,contactIntent}=link.dataset;
+       const msg=wa(link.href),destination=link.id?.startsWith('cita-')?link.id.slice(5):city;
+       assert.equal(studioCity,destination,msg);
+       assert(msg.endsWith('-'+destination.toUpperCase()+'-'+origin),msg);
+       if(destination==='barcelona')assert(!msg.includes('CONTROL'),msg);
+       assert.doesNotMatch(msg.split('\n\nReferencia: ')[0],destination==='barcelona'?/granollers/i:/barcelona/i);
+       const key=code=>actions.get((code+'-'+city).toUpperCase()).replace('DIRECTO-O-DESCONOCIDO',origin);
+       if(rateId)assert.equal(msg,key(rateId),rateId+' · '+city);
+       else if(service.startsWith('men-'))assert.equal(msg.match(/\d+ €/)[0],key(service).match(/\d+ €/)[0]);
+       else if(i&&contactIntent==='appointment'){
+         const code=options[i].id.slice(7).replace('men-diseno','men-mantenimiento');
+         assert.equal(msg.match(/\d+ €/)[0],key(code).match(/\d+ €/)[0],code+' · '+city);
+       }else if(contactIntent==='valuation'||contactIntent==='quote')assert.doesNotMatch(msg,/\d+ €/);
+     }
+   }
+ }
+}
 // Returning to advice must not erase the icon or reveal screen-reader text.
 let writes=0;const compact={href:'https://wa.me/34624011715?text=Consulta',dataset:{preserveLabel:'',contactIntent:'valuation'},get textContent(){return 'WhatsApp (pestaña nueva)'},set textContent(v){writes++}};
 const choice={options:[{textContent:'Orientación',value:'',dataset:{}}],selectedIndex:0,dataset:{},value:'',addEventListener(){}};
@@ -99,4 +163,4 @@ for(const dir of ['tratamientos','guias','pecas'])for(const file of fs.readdirSy
   if(a.href?.startsWith('https://wa.me/')){const u=new URL(a.href);assert.equal(u.pathname,'/34624011715');assert(u.searchParams.get('text')?.trim())}
  }
 }
-console.log('PASS: '+cases+' technique/reference combinations; confirmed options/messages, price vs quote, valuation, fixed volume, finish, fragments, reset, compact labels, telephone and WhatsApp destinations. No network or calls.');
+console.log('PASS: '+cases+' technique/reference combinations; 17 Men rates and 11 selector states by studio, options/messages, price vs quote, valuation, fixed volume, finish, fragments, reset, compact labels, telephone and WhatsApp. No network or calls.');
