@@ -26,10 +26,16 @@ function checkUrl(value,file){
 let serviceCount=0,offerCount=0;
 const partners='nohuska-partners.html';
 const facial=require('./facial_barcelona.cjs');
-assert(files.includes(partners)&&files.includes(facial.file)&&files.includes('barcelona.html')&&files.length===60);
+const browsBCN=require('./test_laminado.cjs').file;
+assert(files.includes(partners)&&files.includes(facial.file)&&files.includes('barcelona.html')&&files.includes(browsBCN)&&files.length===61);
 for(const file of files){
  const html=read(file),blocks=[...html.matchAll(block)];
  assert.equal(blocks.length,expected[file]?1:0,file+': exact schema scope');
+ if(file===browsBCN){
+   assert.equal(html,require('./laminado.cjs').render(),file);
+   for(const id of ['laminado-sin-tinte','natural-brow-con-tinte','valoracion-gratuita'])checkUrl('https://nohuska.com/'+file+'#'+id,file);
+   continue; // Ficha nueva, sin versión anterior.
+ }
  if(file==='barcelona.html'){
    assert.equal(html,require('./barcelona.cjs').render(),file);
    const salon=[...html.matchAll(/type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]

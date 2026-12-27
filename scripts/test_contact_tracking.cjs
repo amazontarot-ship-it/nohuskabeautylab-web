@@ -231,7 +231,10 @@ const barcelonaSession = createPage({url:profileURL, consent:"granted"}).window.
 // al navegar desde la campaña solo cambia el sufijo de procedencia.
 const treatments = path.join(__dirname, "../tratamientos");
 const barcelonaDetails = fs.readdirSync(treatments).filter(file => file.endsWith("-barcelona.html"));
-assert.equal(barcelonaDetails.length,7);
+const laminatedFile=path.basename(require('./test_laminado.cjs').file);
+assert.equal(barcelonaDetails.length,8);
+assert(barcelonaDetails.includes(laminatedFile));
+let laminatedContacts=0;
 let detailContacts = 0;
 for (const file of barcelonaDetails) {
   const html = fs.readFileSync(path.join(treatments,file),"utf8");
@@ -246,10 +249,44 @@ for (const file of barcelonaDetails) {
     assert.equal(payload.campaign,"perfil_empresa_barcelona",file);
     assert.equal(new URL(next.wa.href).searchParams.get("text"),
       message.replace(/DIRECTO-O-DESCONOCIDO$/,"GOOGLE-MAPS-PERFIL_EMPRESA_BARCELONA"),file);
-    detailContacts++;
+    if(file===laminatedFile)laminatedContacts++;
+    else detailContacts++;
   }
 }
 assert.equal(detailContacts,102);
+assert(laminatedContacts>=3);
+// Seis recorridos reales con fuente de IA. El DOM simulado no envía tráfico
+// ni convierte un clic o un inicio de reserva en una solicitud recibida.
+const browContract=require('./test_laminado.cjs');
+for(const [city,file] of [['granollers',browContract.granollers],['barcelona',browContract.file]]){
+  const tags=whatsappTags(fs.readFileSync(path.join(__dirname,'..',file),'utf8'));
+  for(const key of [...browContract.codes,'valoracion-gratuita']){
+    const appointment=key!=='valoracion-gratuita';
+    const tag=tags.find(t=>t.includes(appointment?'data-service="'+key+'"':'id="'+key+'"'));
+    assert(tag,file+' · '+key);
+    const {waData,message}=whatsappFixture(tag);
+    for(const consent of ['denied','granted']){
+      const fixture=createPage({url:'https://nohuska.com/'+file,referrer:'https://chatgpt.com/',
+        inline:true,consent,message,waData:{...waData}});
+      fixture.wa.click();
+      assert.equal(new URL(fixture.wa.href).searchParams.get('text'),
+        message.replace(/DIRECTO-O-DESCONOCIDO$/,'CHATGPT'),city+' · '+key);
+      if(consent==='denied'){
+        assert.equal(fixture.events().length,0);
+        assert.equal(fixture.scripts().length,0);
+        continue;
+      }
+      const expected=appointment?['click_whatsapp','booking_start']:['click_whatsapp'];
+      assert.deepEqual(Array.from(fixture.events(),e=>e[1]),expected);
+      for(const [,,event] of fixture.events()){
+        assert.equal(event.service,appointment?key:'laminado-cejas');
+        assert.equal(event.location,city);
+        assert.equal(event.contact_intent,appointment?'appointment':'valuation');
+        assert.equal(event.source,'chatgpt');
+      }
+    }
+  }
+}
 for (const city of ["barcelona","granollers"]) {
   const next = createPage({url:"https://nohuska.com/tratamientos/pestanas-"+city+".html",
     consent:"granted", referrer:barcelonaURL, session:barcelonaSession,

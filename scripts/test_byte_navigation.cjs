@@ -27,12 +27,13 @@ for(const file of files){
   assert(!html.includes('seo-treatment.css')&&!html.includes('class="mobile-contact"'),file+': no old layout mixed in');
   if(html.includes('data-consultation-choice')){
     const enhanced=/\/(lifting-pestanas|nohuska-natural-brow)-granollers\.html$/.test(file);
-    const version=enhanced?'20261223-reservas':file==='tratamientos/nohuska-men-granollers.html'?'20261227-sedes':'20261208-diseno-indexadas';
+    const version=enhanced?'20261223-reservas':file==='tratamientos/nohuska-men-granollers.html'?'20261227-laminado':'20261208-diseno-indexadas';
     assert(html.includes('nohuska-recorrido.js?v='+version),file+': current selector version');
   }
  }
 }
-assert.equal(migrated,47);
+assert.equal(migrated,48);
+assert(read(require('./test_laminado.cjs').file).includes('indexed.css'));
 assert(read('barcelona.html').includes('indexed.css'));
 assert(read(require('./facial_barcelona.cjs').file).includes('indexed.css'));
 console.log('PASS: '+migrated+' new-layout routes, shared menu/consent controls, all local fragments and '+contacts+' WhatsApp/telephone destinations. Selector intent/labels are covered by test_iris_journey.');

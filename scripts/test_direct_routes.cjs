@@ -18,7 +18,9 @@ const facial=require('./facial_barcelona.cjs').file;
 let total=0,withRoutes=0,cityLinks=0,feedback=0;
 assert(files.includes(facial));
 assert(files.includes('barcelona.html'));
-assert.equal(files.length,60);
+const brows=require('./test_laminado.cjs');
+assert(files.includes(brows.file));
+assert.equal(files.length,61);
 const barcelonaIntents=[];
 const barcelonaRates=new Map(),approvedRates=new Map();
 const amounts=message=>(message.match(/(?:desde |\+)?\d+(?:[.,]\d+)? €|gratis/ig)||[]).map(t=>t.toLowerCase());
@@ -38,16 +40,19 @@ for(const line of publishedDirectory.split(/\r?\n/)){
   assert(!messagesBarcelona.has(code),code);
   for(const city of towns){
     const local=tarifa(city,code),old=city==='barcelona'?url:line.match(/\[WhatsApp Granollers\]\(([^)]+)\)/)[1];
-    const msg=new URL(old).searchParams.get('text');
+    const msg=brows.approved(city,code,new URL(old).searchParams.get('text'));
     assert.equal(new URL(local.url).searchParams.get('text'),msg,city+' · '+code);
     assert.equal(local.code,code);
     assert.equal(new URL(local.url).origin+new URL(local.url).pathname,'https://wa.me/34624011715');
-    assert(msg.includes('('+local.price+')')||local.price==='Tras valoración'&&local.intent==='valuation',city+' · '+code);
+    if(brows.codes.includes(code)){
+      assert.equal(local.price,brows.prices[city][brows.codes.indexOf(code)]+' €');
+      assert.equal(local.intent,'appointment');
+    }else assert(msg.includes('('+local.price+')')||local.price==='Tras valoración'&&local.intent==='valuation',city+' · '+code);
   }
-  messagesBarcelona.set(code,text);
+  messagesBarcelona.set(code,brows.approved('barcelona',code,text));
 }
 assert.equal(messagesBarcelona.size,87);
-let direct=0,facialLinks=0;
+let direct=0,facialLinks=0,browLinks=0;
 let professional=0;
 for(const file of cards.keys())assert(files.includes(file),file);
 
@@ -102,6 +107,12 @@ for(const file of files){
         assert(amounts(body).length,label+': falta el importe');
         barcelonaRates.set(service,amounts(body));
       }
+    }else if(file===brows.file){
+      assert.equal(city,'barcelona',label);
+      assert.match(body,/Barcelona/);
+      assert.doesNotMatch(body,/Granollers/i);
+      if(brows.codes.includes(service))assert.equal(message,brows.message(city,service),label);
+      browLinks++;
     }else if(file===facial){
       assert.equal(city,'barcelona',label);
       assert.match(body,/Barcelona ciudad/);
@@ -140,7 +151,7 @@ for(const file of files){
       assert.equal(alternate.origin+alternate.pathname,'https://wa.me/34624011715');
       assert.deepEqual([...alternate.searchParams.keys()],['text']);
       const bcn=alternate.searchParams.get('text');
-      assert.match(bcn,/Barcelona ciudad/);
+      assert.match(bcn,brows.codes.includes(service)?/Barcelona/:/Barcelona ciudad/);
       assert.doesNotMatch(bcn,/granollers/i);
       assert.equal(bcn,messagesBarcelona.get(service),label+': mensaje de Barcelona distinto de su última tarifa publicada');
       assert(bcn.endsWith('WEB-'+service.toUpperCase()+'-BARCELONA-DIRECTO-O-DESCONOCIDO'),label);
@@ -176,7 +187,8 @@ assert.deepEqual(barcelonaIntents.sort(),['appointment','appointment','appointme
 assert.equal(barcelonaRates.size,12);
 const catalogueCodes={'pelo-a-pelo':'primera-puesta','freckles-barcelona':'signature-freckles','limpieza-facial':'kbeauty'};
 for(const [service,values] of barcelonaRates)assert.deepEqual(values,approvedRates.get(catalogueCodes[service]||service),service+': precio de Barcelona distinto de la carta');
-assert.equal(total-feedback-professional-direct-facialLinks-barcelonaIntents.length-barcelonaRates.size,674); // + tarifa de densidad femenina en Barcelona
+assert(browLinks>=3);
+assert.equal(total-feedback-professional-direct-facialLinks-browLinks-barcelonaIntents.length-barcelonaRates.size,674); // + tarifa de densidad femenina en Barcelona
 assert.equal(cityLinks,16);
 assert.equal(feedback,1);
 assert(withRoutes>=55,'Han desaparecido enlaces de contacto de una página');

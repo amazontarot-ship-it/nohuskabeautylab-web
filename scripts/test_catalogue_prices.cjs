@@ -23,6 +23,7 @@ const expected={
 // Check the links independently of the generator, including links on pages
 // whose general WhatsApp destination changes with the selected technique.
 const rateIds=new Set();
+const brows=require('./test_laminado.cjs');
 function checkRates(card,prices,men=false){
  const rates=[...card.matchAll(/<a href="(https:\/\/wa\.me\/[^"]+)" data-fixed-consultation="" data-rate-id="([^"]+)" data-service="([^"]+)" data-contact-intent="([^"]+)"/g)];
  assert.equal(rates.length,prices.length);
@@ -34,7 +35,8 @@ function checkRates(card,prices,men=false){
    assert(text.includes('Granollers')&&!/undefined|null/.test(text),id);
    assert(!text.includes('Barcelona ciudad'),id+' debe solicitar cita en Granollers');
    if(men)assert(text.includes('Nohuska Men'),id);
-   if(price!=='Tras valoración')assert(text.includes('('+price+')'),id);
+   if(brows.codes.includes(id))assert.equal(text,brows.message('granollers',id),id);
+   else if(price!=='Tras valoración')assert(text.includes('('+price+')'),id);
    if(/^(Desde |Tras valoración|Gratis)/.test(price)||/^dermapen-|skin-journey$|^men-diamond$|^capilar-/.test(id)){
      assert.equal(intent,'valuation',id);
      assert.match(text,/valoración/i);

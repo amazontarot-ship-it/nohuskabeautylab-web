@@ -98,7 +98,8 @@ for(const probe of [false,true]){
  const choice={options,selectedIndex:0,dataset:data(attrs(html.match(/<select\b[^>]*data-consultation-choice[^>]*>/)[0])),
    get value(){return this.options[this.selectedIndex].value},addEventListener:on};
  const links=[...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map(m=>{
-   const a=attrs(m[1]);return {id:a.id,href:a.href,dataset:data(a),textContent:plain(m[2])};
+   const a=attrs(m[1]);return {id:a.id,href:a.href,dataset:data(a),textContent:plain(m[2]),
+     getAttribute:key=>a[key]??null,setAttribute:(key,value)=>{a[key]=value}};
  }).filter(a=>a.href?.startsWith('https://wa.me/34624011715'));
  const wa=href=>new URL(href).searchParams.get('text');
  const actions=new Map();
@@ -126,7 +127,11 @@ for(const probe of [false,true]){
  }
  const switchTown={dataset:data(attrs(html.match(/<a\b[^>]*data-men-switch[^>]*>/)[0]))};
  const fields={'[data-consultation-choice]':choice,'[data-men-switch]':switchTown,'#carta .label':{}};
- const document={querySelector:s=>fields[s]||null,querySelectorAll:s=>s.includes('wa.me')?links:[],getElementById:id=>links.find(a=>a.id===id)};
+ const comparisons=[...html.matchAll(/<(s|p)\b([^>]*\bdata-men-barcelona="[^"]+"[^>]*)>([^<]*)<\/\1>/g)]
+   .map(([,type,a,textContent])=>({type,dataset:data(attrs(a)),textContent}));
+ assert.equal(comparisons.length,6);
+ const document={querySelector:s=>fields[s]||null,querySelectorAll:s=>s.includes('wa.me')?links:
+   s==='[data-men-barcelona]'?comparisons:[],getElementById:id=>links.find(a=>a.id===id)};
  vm.runInNewContext(read('assets/nohuska-recorrido.js'),{URL,document,window:{location,addEventListener:on}});
  assert.equal(links.filter(a=>a.dataset.rateId).length,17);
  for(let i=0;i<options.length;i++){
@@ -135,6 +140,12 @@ for(const probe of [false,true]){
      location.hash='#cita-'+city;emit('hashchange');emit('pageshow');
      assert.equal(choice.selectedIndex,i);
      assert.equal(switchTown.href,city==='barcelona'?'#cita-granollers':'#cita-barcelona');
+     // Signature, Total, Diamond: cambian el valor por separado y el ahorro,
+     // no los precios de los programas. Essential no incluye laminado.
+     const totals=city==='barcelona'?[99,148,194]:[95,144,190];
+     const expected=totals.flatMap((sum,index)=>[sum+' €','Ahorro de '+(sum-[90,137,177][index])+' €']);
+     assert.deepEqual(comparisons.map(item=>item.textContent),expected,city);
+     assert(html.includes('Por separado <s>75 €</s>')&&html.includes('Ahorro de 3 €'));
      for(const link of links){
        const {studioCity,rateId,service,contactIntent}=link.dataset;
        const msg=wa(link.href),destination=link.id?.startsWith('cita-')?link.id.slice(5):city;
@@ -143,7 +154,15 @@ for(const probe of [false,true]){
        if(destination==='barcelona')assert(!msg.includes('CONTROL'),msg);
        assert.doesNotMatch(msg.split('\n\nReferencia: ')[0],destination==='barcelona'?/granollers/i:/barcelona/i);
        const key=code=>actions.get((code+'-'+city).toUpperCase()).replace('DIRECTO-O-DESCONOCIDO',origin);
-       if(rateId)assert.equal(msg,key(rateId),rateId+' · '+city);
+       if(rateId){
+         assert.equal(msg,key(rateId),rateId+' · '+city);
+         if(rateId==='men-laminado'||rateId==='men-natural-brow'){
+           const price=require('./test_laminado.cjs').prices[city][rateId==='men-laminado'?0:1]+' €';
+           assert.equal(link.textContent,price,rateId+' · texto '+city);
+           assert(link.getAttribute('aria-label').includes(price),rateId+' · etiqueta accesible '+city);
+           assert(options.find(o=>o.id==='opcion-'+rateId).textContent.includes(price),rateId+' · opción '+city);
+         }
+       }
        else if(service.startsWith('men-'))assert.equal(msg.match(/\d+ €/)[0],key(service).match(/\d+ €/)[0]);
        else if(i&&contactIntent==='appointment'){
          const code=options[i].id.slice(7).replace('men-diseno','men-mantenimiento');

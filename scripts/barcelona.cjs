@@ -8,6 +8,7 @@ const name = 'Nohuska Beauty Lab Barcelona';
 const page = 'barcelona.html';
 const url = base + page;
 const sedes = require('./sedes.cjs');
+const lam = require('./laminado.cjs');
 const street = 'Carrer de Provença, 238, bajos 2';
 const priority = new Set(['pestanas-granollers','extensiones-pestanas-granollers','lifting-pestanas-granollers',
   'nohuska-natural-brow-granollers','pestanas-valles-oriental','cejas-valles-oriental','micropigmentacion-valles-oriental']
@@ -54,7 +55,7 @@ const edits = [
 const publicCopy = text => sedes.publicCopy(edits.reduce((out,[old,value]) => out.replaceAll(old,value),text)
   .replace('href="/tratamientos/micropigmentacion-barcelona.html">estudio de Barcelona','href="/barcelona.html">estudio de Barcelona'));
 
-function entities(){
+function entities(brandVoice=false){
   return [
     {...brand,'@type':'Organization',name:'Nohuska Beauty Lab',url:base,founder:artist,
       subOrganization:[ref('business'),city]},
@@ -63,7 +64,7 @@ function entities(){
       parentOrganization:brand, telephone:'+34624011715',priceRange:'€€',hasMap:maps,
       address:{'@type':'PostalAddress',streetAddress:street,addressLocality:'Barcelona',
         postalCode:'08008',addressRegion:'Barcelona',addressCountry:'ES'},
-      description:'Nohuska Beauty Lab en el Eixample de Barcelona. Valentina te atiende exclusivamente con cita previa.',
+      description:brandVoice?'Nohuska Beauty Lab en el Eixample de Barcelona. Atención exclusivamente con cita previa.':'Nohuska Beauty Lab en el Eixample de Barcelona. Valentina te atiende exclusivamente con cita previa.',
       contactPoint:{'@type':'ContactPoint',telephone:'+34624011715',contactType:'Reservas',
         url:url+'#reservar'},employee:artist}
   ];
@@ -119,6 +120,7 @@ function metadata(file,html){
 
 function format(file,html){
   if(file===page)return html;
+  if(file===lam.page)return lam.render();
   let h=publicCopy(html);
   if(file==='contacto.html'&&!h.includes('<small>Barcelona · Eixample</small>')){
     h=h.replace('<li><small>Horario</small>', '<li><small>Barcelona · Eixample</small><a target="_blank" rel="noopener" href="'+esc(maps)+'">'+street+', 08008 Barcelona</a></li>\n    <li><small>Horario</small>')
@@ -148,21 +150,21 @@ function format(file,html){
     return out;
   });
   if(file==='tratamientos/nohuska-men-granollers.html')h=sedes.men(h);
-  return metadata(file,require('./mirada.cjs').format(file,h));
+  return lam.format(file,metadata(file,require('./mirada.cjs').format(file,h)));
 }
 function llms(t){
-  return sedes.guide(publicCopy(t)).replace('[Estudio de Barcelona ciudad]('+oldPlace+')','[Estudio de Barcelona ciudad]('+url+')');
+  return lam.llms(sedes.guide(publicCopy(t)).replace('[Estudio de Barcelona ciudad]('+oldPlace+')','[Estudio de Barcelona ciudad]('+url+')'));
 }
 function sitemap(t){
   const next=t.replace(/(<loc>https:\/\/nohuska\.com\/([^<]*)<\/loc>\s*<lastmod>)\d{4}-\d\d-\d\d/g,
     (m,first,f)=>changed(f||'index.html')||priority.has(f)?first+date:m);
-  return next.includes('<loc>'+url+'</loc>')?next:next.replace('</urlset>','  <url><loc>'+url+'</loc><lastmod>'+date+'</lastmod></url>\n</urlset>');
+  return lam.sitemap(next.includes('<loc>'+url+'</loc>')?next:next.replace('</urlset>','  <url><loc>'+url+'</loc><lastmod>'+date+'</lastmod></url>\n</urlset>'));
 }
 
 // Cada opción lleva a la información técnica y a una consulta de Barcelona, sin pasar por otro centro.
 const cards=[
  ['Cejas','Diseño de cejas','/'+menu+'#bcn-diseno-cejas','Visagismo y depilación para definir una forma nueva. Si solo quieres mantenerla, el mantenimiento cuesta '+sedes.bcn('mantenimiento-cejas').price+'.','diseno-cejas'],
- ['Laminado','Natural Brow™','/'+menu+'#bcn-natural-brow-con-tinte','Laminado de cejas con tinte híbrido o <a href="/'+menu+'#bcn-laminado-sin-tinte">sin tinte</a> ('+sedes.bcn('laminado-sin-tinte').price+'). Visagismo, diseño y depilación en una hora.','natural-brow-con-tinte'],
+ ['Laminado','Natural Brow™','/'+lam.page+'#natural-brow-con-tinte','Laminado de cejas con tinte híbrido o <a href="/'+lam.page+'#laminado-sin-tinte">sin tinte</a> ('+sedes.bcn('laminado-sin-tinte').price+'). Visagismo, diseño y depilación en una hora.','natural-brow-con-tinte'],
  ['Pelo a pelo','Nanoblading','/tratamientos/micropigmentacion-cejas-barcelona.html#nanoblading','Trazos manuales finos para integrar el diseño con tu pelo. Unas dos horas. El repaso a las 6–8 semanas cuesta '+sedes.bcn('repaso-nohuska').price+' aparte.','nanoblading'],
  ['Cejas','Microblading','/tratamientos/micropigmentacion-cejas-barcelona.html#microblading','Pelo a pelo manual. Si buscas un acabado sombreado, compara Powder Brows ('+sedes.bcn('powder-brows').price+') y técnica mixta ('+sedes.bcn('tecnica-mixta').price+'). Repaso aparte: '+sedes.bcn('repaso-nohuska').price+'.','microblading'],
  ['Pestaña natural','Lifting coreano con tinte vegano','/tratamientos/pestanas-barcelona.html#lifting-con-tinte','Curvatura y color sobre tu pestaña. También <a href="/tratamientos/pestanas-barcelona.html#lifting-sin-tinte">sin tinte</a> por '+sedes.bcn('lifting-sin-tinte').price+'. Ambas citas duran alrededor de una hora.','lifting-con-tinte'],
@@ -179,14 +181,15 @@ const cards=[
 });
 
 const questions=[
- ['es','¿Dónde está Nohuska Beauty Lab Barcelona?', 'En '+street+', 08008 Barcelona, en l’Antiga Esquerra de l’Eixample, entre Enric Granados y Balmes. Valentina te atiende dos días por semana, exclusivamente con cita previa.'],
+ ['es','¿Dónde está Nohuska Beauty Lab Barcelona?', 'En '+street+', 08008 Barcelona, en l’Antiga Esquerra de l’Eixample, entre Enric Granados y Balmes. Atendemos dos días por semana, exclusivamente con cita previa.'],
  ['es','¿Cómo llego si vengo desde Passeig de Gràcia o Rambla de Catalunya?', 'Sigue la calle Provença hacia Balmes y continúa hasta el número 238. Si vienes en transporte público, la estación de FGC Provença tiene accesos por Balmes. Consulta tu ruta antes de salir.'],
- ['es','¿Puedo pedir una valoración gratuita en el Eixample?', 'Sí. Indica por WhatsApp qué te gustaría realzar, qué tratamiento te interesa y qué días te van bien. La cita queda reservada cuando Valentina confirma contigo el estudio, la fecha y la hora.'],
+ ['es','¿Puedo pedir una valoración gratuita en el Eixample?', 'Sí. Indica por WhatsApp qué te gustaría realzar, qué tratamiento te interesa y qué días te van bien. La cita queda reservada cuando confirmamos contigo el estudio, la fecha y la hora.'],
  ['es','¿Qué diferencia hay entre el laminado y el nanoblading?', 'El laminado orienta el pelo que ya tienes, sin agujas ni pigmentación de la piel. El nanoblading dibuja trazos con pigmento para dar continuidad a la ceja donde faltan pelos. Antes de decidir, valoramos tu piel y el resultado que buscas.'],
  ['ca','On puc fer-me les celles i les pestanyes a l’Eixample?', 'A Nohuska, al carrer de Provença, 238, baixos 2, Barcelona. Pots combinar el laminat de celles i el lífting coreà de pestanyes amb tint en una sola visita. Demana cita prèvia per WhatsApp.'],
- ['en','Can I book a consultation in Barcelona?', 'Yes. Message Valentina on WhatsApp to request a free consultation for freckles, brows, lip blush or scalp micropigmentation at Carrer de Provença, 238, bajos 2, Barcelona. Visits are by appointment only.']
+ ['en','Can I book a consultation in Barcelona?', 'Yes. Message us on WhatsApp to request a free consultation for freckles, brows, lip blush or scalp micropigmentation at Carrer de Provença, 238, bajos 2, Barcelona. Visits are by appointment only.']
 ];
 function whatsapp(code='consulta',label='',valuation=false){
+  if(code==='natural-brow-con-tinte')return sedes.bcn(code).url;
   const purpose=valuation?'una valoración gratuita':'una cita';
   return 'https://wa.me/34624011715?text='+encodeURIComponent('Hola, Nohuska. Me gustaría solicitar '+purpose+
     (label?' para '+label:'')+' en Barcelona ciudad, en '+street+'. ¿Qué disponibilidad tenéis?\n\nReferencia: WEB-'+
@@ -214,7 +217,7 @@ function render(){
     .replace(/<a ([^>]*?)href="https:\/\/wa.me\/34624011715\?[^"]+"([^>]+)>/g,(a,b,c)=>!c.includes('sin-especificar')?a:
       '<a '+b+'href="'+whatsapp()+'"'+c.replace('sin-especificar','barcelona')+' data-contact-intent="appointment" data-fixed-consultation="">')
     .replaceAll('data-studio-city="sin-especificar"','data-studio-city="barcelona"');
-  const [org,person,salon]=entities();
+  const [org,person,salon]=entities(true);
   salon.hasOfferCatalog={'@type':'OfferCatalog',name:'Tratamientos en el Eixample',itemListElement:cards.map(([,label,link,,code,price])=>{
     const amount=Number(price.match(/\d+/)[0]);
     const action=whatsapp(code,label+' ('+price+')');
@@ -242,7 +245,7 @@ function render(){
 <nav aria-label="Ruta de navegación" class="crumbs"><ol><li><a href="index.html">Inicio</a></li><li aria-current="page">Barcelona</li></ol></nav>
 <span class="label">L’Antiga Esquerra de l’Eixample</span>
 <h1>Nohuska Beauty Lab <em>Barcelona</em></h1>
-<p class="lead">La ceja que conserva tu expresión. Un toque de color en los labios. Pecas que parecen tuyas. En el corazón del Eixample, Valentina diseña cada tratamiento contigo.</p>
+<p class="lead">La ceja que conserva tu expresión. Un toque de color en los labios. Pecas que parecen tuyas. En el corazón del Eixample, diseñamos cada tratamiento contigo.</p>
 <p><a href="#como-llegar">${street} · 08008 Barcelona</a><br>Atención exclusivamente con cita previa.</p>
 <div class="conversion-actions booking-actions" id="reservar">${contact('consulta','','Pedir cita por WhatsApp','class="btn btn--ink"')}<a class="btn btn--line" href="#tratamientos">Ver tratamientos y precios</a></div>
 </div>
@@ -253,8 +256,8 @@ function render(){
 <div class="grid-3">${grid}</div>
 </div></section>
 <section class="section section--alt"><div class="container content">
-<span class="label">La mirada de Valentina</span><h2>Un diseño que <em>empieza por escucharte.</em></h2>
-<p>Si dudas entre técnicas, <a href="valentina.html#valentina">Valentina</a> te ayuda a decidir. Para las cejas, compara el efecto de un laminado con el de la <a href="tratamientos/micropigmentacion-barcelona.html">micropigmentación en Barcelona</a>. Para los labios, cuéntanos si buscas hidratación, color o neutralización.</p>
+<span class="label">La mirada de Nohuska</span><h2>Un diseño que <em>empieza por escucharte.</em></h2>
+<p>Si dudas entre técnicas, <a href="valentina.html#valentina">en Nohuska</a> te ayudamos a decidir. Para las cejas, compara el efecto de un laminado con el de la <a href="tratamientos/micropigmentacion-barcelona.html">micropigmentación en Barcelona</a>. Para los labios, cuéntanos si buscas hidratación, color o neutralización.</p>
 <p>También puedes consultar <a href="tratamientos/nohuska-men-granollers.html#cita-barcelona">Nohuska Men en Barcelona</a>, <a href="smile.html#cita-barcelona">Nohuska Smile</a> y la <a href="${menu}">carta completa con precios</a>.</p>
 <div class="conversion-actions booking-actions">${contact('consulta','','Pedir valoración gratuita','id="valoracion" class="btn btn--ink"',true)}<a class="btn btn--line" href="tel:+34624011715" data-studio-city="barcelona">Llamar · 624 011 715</a></div>
 </div></section>
@@ -267,7 +270,7 @@ function render(){
 `+localize(footer);
 }
 
-module.exports={format,render,llms,sitemap,publicCopy};
+module.exports={format,render,llms,sitemap,publicCopy,entities};
 
 // Rebuild only the public surface; never touch source photographs, styles or historical reports.
 if(require.main===module){
@@ -275,8 +278,9 @@ if(require.main===module){
   const write=(file,result)=>{
     if(!fs.existsSync(path.join(root,file))||read(file)!==result)fs.writeFileSync(path.join(root,file),result);
   };
-  for(const file of files)if(file!==page)write(file,format(file,read(file)));
+  for(const file of files)if(file!==page&&file!==lam.page)write(file,format(file,read(file)));
   write('llms.txt',llms(read('llms.txt')));
   write('sitemap.xml',sitemap(read('sitemap.xml')));
   write(page,render());
+  write(lam.page,lam.render());
 }

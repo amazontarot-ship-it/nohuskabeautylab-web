@@ -4,6 +4,7 @@ const {execFileSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..');
 const phase=require('./recuperacion.cjs');
 const bcn=require('./barcelona.cjs');
+const brow=require('./test_laminado.cjs');
 const files=[...phase.pages,'llms.txt','sitemap.xml'];
 const clean=s=>s.replace(/\r/g,'');
 for(const f of files){
@@ -29,7 +30,9 @@ for(const f of files){
    const u=new URL(tag.match(/href="([^"]+)"/)[1]);
    assert.equal(u.origin+u.pathname,'https://wa.me/34624011715');
    const m=u.searchParams.get('text');
-   assert(label.endsWith(value+' €')&&m.includes('('+value+' €) en Granollers.'));
+   assert(label.endsWith(value+' €'));
+   if(f===brow.granollers)assert.equal(m,brow.message('granollers',code));
+   else assert(m.includes('('+value+' €) en Granollers.'));
    assert(m.includes('WEB-'+code.toUpperCase()+'-GRANOLLERS-'));
    assert(tag.includes('data-service="'+code+'"')&&tag.includes('data-fixed-consultation'));
  }

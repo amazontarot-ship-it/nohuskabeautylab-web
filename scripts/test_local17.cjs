@@ -18,12 +18,15 @@ const graph = (f,html=read(f))=>[...html.matchAll(/<script type="application\/ld
 const baseline = '0e2557a8f147d1e61acfd90abc6204058f101095';
 const urls = [...read('sitemap.xml').matchAll(/<loc>https:\/\/nohuska\.com\/([^<]*)<\/loc>/g)]
   .map(m=>m[1]||'index.html');
-assert.equal(urls.length,55);
-assert.equal(new Set(urls).size,55);
+assert.equal(urls.length,56);
+assert.equal(new Set(urls).size,56);
 assert(urls.includes(facial.file));
 assert(urls.includes('barcelona.html'));
 assert.equal(read('barcelona.html'),bcn.render());
-const established = urls.filter(f=>f!=='barcelona.html');
+const browsBCN=require('./test_laminado.cjs').file;
+assert(urls.includes(browsBCN));
+assert.equal(read(browsBCN),require('./laminado.cjs').render());
+const established = urls.filter(f=>f!=='barcelona.html'&&f!==browsBCN);
 const files = established.filter(f=>f!==facial.file).concat('sitemap.xml');
 // Verificar cada lote contra la versión publicada antes de aplicar el siguiente.
 function snapshot(revision,paths) {

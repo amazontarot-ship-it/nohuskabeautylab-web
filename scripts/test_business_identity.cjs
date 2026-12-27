@@ -18,7 +18,9 @@ assert(files.includes(facial.file));
 const branchId='https://nohuska.com/#barcelona';
 const branchURL='https://nohuska.com/barcelona.html';
 const cityPages=files.filter(f=>f.startsWith('tratamientos/')&&f.endsWith('-barcelona.html'));
-assert.equal(cityPages.length,7);
+const browsBCN=require('./test_laminado.cjs');
+assert.equal(cityPages.length,8);
+assert(cityPages.includes(browsBCN.file));
 const branches=new Set([...cityPages,'barcelona.html','index.html','contacto.html','valentina.html','tratamientos/guia-tratamientos-nohuska.html']);
 for(const file of branches)assert(files.includes(file),file);
 const street='Carrer de Provença, 238, bajos 2';
@@ -142,7 +144,8 @@ function checkBarcelona(file,html,nodes){
  if(file==='barcelona.html'){
    assert.match(visible,/Eixample/);
    assert.match(visible,/cita previa/i);
-   assert.match(visible,/Valentina/);
+   assert.match(visible,/Nohuska Beauty Lab Barcelona/);
+   assert.equal(salon.employee['@id'],'https://nohuska.com/#valentina');
    assert(html.includes('href="'+salon.hasMap.replaceAll('&','&amp;')+'"')||html.includes('href="'+salon.hasMap+'"'));
    assert(nodes.some(n=>n['@type']==='WebPage'&&n.url===branchURL));
    assert(nodes.some(n=>n['@type']==='FAQPage'&&n.mainEntity.length));
@@ -218,24 +221,43 @@ for(const file of files){
      assert(card.includes('<b>'+display+'</b>')&&card.includes(service.name),service.name);
      const target=service.potentialAction.target;
      assert(card.includes('href="'+target+'"'),service.name);
-     assert(new URL(target).searchParams.get('text').includes(service.name+' ('+display+')'));
+     const msg=new URL(target).searchParams.get('text');
+     if(card.includes('data-service="natural-brow-con-tinte"')){
+       assert.equal(detail,browsBCN.file);
+       assert.equal(location.hash,'#natural-brow-con-tinte');
+       assert.equal(display,'59 €');
+       assert.equal(msg,browsBCN.message('barcelona','natural-brow-con-tinte'));
+     }else assert(msg.includes(service.name+' ('+display+')'));
    }
    // Ambas opciones de cada técnica, con y sin tinte, deben llevar a la
    // solicitud correcta de Barcelona, sin depender de un selector JavaScript.
    for(const [detail,option,amount] of [
-     ['guia-tratamientos-nohuska','bcn-laminado-sin-tinte',45],
-     ['guia-tratamientos-nohuska','bcn-natural-brow-con-tinte',55],
+     ['laminado-cejas-barcelona','laminado-sin-tinte',49],
+     ['laminado-cejas-barcelona','natural-brow-con-tinte',59],
      ['pestanas-barcelona','lifting-sin-tinte',45],
      ['pestanas-barcelona','lifting-con-tinte',55]
    ]){
      const file='tratamientos/'+detail+'.html',code=option.replace(/^bcn-/,'');
      assert(html.includes('href="/'+file+'#'+option+'"'),option);
-     const link=read(file).match(new RegExp('<a\\b[^>]*\\sid="'+option+'"[^>]*>'))?.[0];
+     const doc=read(file);
+     const link=browsBCN.codes.includes(code)?
+       doc.split('id="'+option+'"')[1]?.split('</div>')[0].match(new RegExp('<a\\b[^>]*\\sdata-service="'+code+'"[^>]*>'))?.[0]:
+       doc.match(new RegExp('<a\\b[^>]*\\sid="'+option+'"[^>]*>'))?.[0];
      assert(link&&link.includes('data-studio-city="barcelona"')&&link.includes('data-contact-intent="appointment"'),option);
      const msg=new URL(link.match(/\bhref="([^"]+)"/)[1]).searchParams.get('text');
-     assert(msg.includes('('+amount+' €)')&&msg.includes('WEB-'+code.toUpperCase()+'-BARCELONA-'),option);
+     if(browsBCN.codes.includes(code))assert.equal(msg,browsBCN.message('barcelona',code));
+     else assert(msg.includes('('+amount+' €)')&&msg.includes('WEB-'+code.toUpperCase()+'-BARCELONA-'),option);
    }
    continue;
+ }
+ if(file===browsBCN.file){
+   assert.equal(html.replace(/\r/g,''),require('./laminado.cjs').render(),file);
+   const offers=[];
+   walk(nodes,n=>{if(n['@type']==='Offer'&&n.price!==undefined)offers.push(n)});
+   const amounts=new Set(offers.filter(o=>Number(o.price)>0).map(o=>o.price));
+   assert.deepEqual(amounts,new Set(['49.00','59.00']));
+   assert(offers.every(o=>o.priceCurrency==='EUR'&&o.seller?.['@id']===branchId));
+   continue; // Ficha nueva: contrato completo en test_laminado.cjs.
  }
  if(file==='nohuska-partners.html'){
    assert.equal(nodes.filter(n=>n['@type']==='Service'&&n.name==='Nohuska Partners').length,1);

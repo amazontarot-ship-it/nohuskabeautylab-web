@@ -85,10 +85,20 @@
     switchTown.href = bcn ? "#cita-granollers" : "#cita-barcelona";
     switchTown.textContent = bcn ? "Ver carta para Granollers" : "Ver carta para Barcelona";
     document.querySelector("#carta .label").textContent = "Carta Nohuska Men · " + (bcn ? "Barcelona" : "Granollers");
+    document.querySelectorAll("[data-men-barcelona]").forEach(function (value) {
+      value.textContent = bcn ? value.dataset.menBarcelona : value.dataset.menGranollers;
+    });
     document.querySelectorAll('a[href^="tel:"]').forEach(function (a) { a.dataset.studioCity = city; });
     menLinks.forEach(function (item) {
       var target = item.original;
       target.link.dataset.studioCity = city;
+      var rates = target.link.dataset;
+      if (rates.priceBarcelona && rates.priceGranollers) {
+        var amount = bcn ? rates.priceBarcelona : rates.priceGranollers;
+        target.link.textContent = amount;
+        var label = target.link.getAttribute("aria-label");
+        if (label) target.link.setAttribute("aria-label", label.replace(/\d+ €/, amount));
+      }
       // Una tarifa de Barcelona nunca se deduce de la carta de Granollers.
       if (bcn && target.link.dataset.waBarcelona) {
         var local = new URL(target.link.dataset.waBarcelona);

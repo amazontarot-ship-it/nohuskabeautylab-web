@@ -4,8 +4,10 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const root=path.resolve(__dirname,'..'),before='5e42f6e9879b6b9ddff00ea06d17ad8b855ead29';
 const read=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r/g,'');
 const facial=require('./facial_barcelona.cjs').file;
+const lam=require('./test_laminado.cjs');
 const files=['','tratamientos','guias','pecas'].flatMap(dir=>fs.readdirSync(path.join(root,dir))
- .filter(n=>n.endsWith('.html') && n!=='nohuska-partners.html').map(n=>path.posix.join(dir,n))).filter(f=>f!==facial && f!=='barcelona.html');
+ .filter(n=>n.endsWith('.html') && n!=='nohuska-partners.html').map(n=>path.posix.join(dir,n))).filter(f=>f!==facial && f!=='barcelona.html' && f!==lam.file);
+assert.equal(read(lam.file),require('./laminado.cjs').render());
 assert(fs.existsSync(path.join(root,facial)));
 assert.equal(files.length,57);
 const batch=require('node:child_process').execFileSync('git',['cat-file','--batch'],
@@ -74,7 +76,7 @@ for(const f of files){
  const withOriginalRates=f==='tratamientos/micropigmentacion-capilar-barcelona.html'?now.replace(require('./scalp_profile.cjs').densityPrice(),''):now;
  const established=contacts(withOriginalRates).filter(t=>!attr(t,'id')?.startsWith('bcn-')&&!/^(directo-|reserva-local-)/.test(attr(t,'data-cta-position')));
  const controls=f==='tratamientos/nohuska-men-granollers.html'?require('./sedes.cjs').men(season(old)):season(old);
- const historical=contacts(controls).map(tag=>withPrice(f,tag));
+ const historical=contacts(require('./laminado.cjs').format(f,controls)).map(tag=>withPrice(f,tag));
  if (extensions.pages.has(f)) {
    const priorBatch=require('./catalogue_history.cjs').before(f,'extensiones_local');
    const currentRates=require('./recuperacion.cjs').metadata(f,season(priorBatch));
@@ -121,7 +123,8 @@ const contactsBarcelona=[...llms.matchAll(/\[WhatsApp Barcelona\]\((https:\/\/wa
 const assessments=new Set(['blush','contouring','ojeras','dermapen-3','dermapen-facial','correccion']);
 for(const [code,tag] of additions){
  const message=new URL(attr(tag,'href')).searchParams.get('text');
- assert.match(message,/Barcelona ciudad/);
+ if(lam.codes.includes(code))assert.equal(message,lam.message('barcelona',code));
+ else assert.match(message,/Barcelona ciudad/);
  assert.doesNotMatch(message,/Granollers/);
  assert(message.endsWith('WEB-'+code.toUpperCase()+'-BARCELONA-DIRECTO-O-DESCONOCIDO'),code);
  assert(contactsBarcelona.includes(message),code+': mensaje distinto de la carta de Barcelona');

@@ -15,8 +15,16 @@ const confirmedFacialFaq={
 };
 const partners='nohuska-partners.html';
 const facial=require('./facial_barcelona.cjs');
-assert(files.includes(partners)&&files.includes(facial.file)&&files.includes('barcelona.html')&&files.length===60);
+const browsBCN=require('./test_laminado.cjs').file;
+assert(files.includes(partners)&&files.includes(facial.file)&&files.includes('barcelona.html')&&files.includes(browsBCN)&&files.length===61);
 for(const file of files){
+ if(file===browsBCN){
+   const page=read(file);
+   assert.equal(page,require('./laminado.cjs').render(),file);
+   assert.deepEqual(matches(page,/<h1\b[^>]*>[^]*?<\/h1>/g).map(h=>h.replace(/<[^>]+>/g,'')),['Laminado de cejas en Barcelona']);
+   assert(page.includes('href="https://nohuska.com/'+file+'"'));
+   continue; // Ficha nueva, sin versión anterior.
+ }
  if(file==='barcelona.html'){
    const page=read(file);
    assert.equal(page,require('./barcelona.cjs').render(),file);

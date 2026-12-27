@@ -177,7 +177,9 @@ function summary(text,read){
      if(!text.includes('Granollers')||!text.includes('-GRANOLLERS-'))throw Error('Revisar la sede de '+r.code);
      const {tarifa}=require('./tarifas.cjs');
      const gr=tarifa('granollers',r.code), bcn=tarifa('barcelona',r.code);
-     if(gr.price!==r.price || new URL(gr.url).searchParams.get('text')!==text)throw Error('Revisar la carta de Granollers: '+r.code);
+     const legacyBrow=['laminado-sin-tinte','natural-brow-con-tinte'].includes(r.code)&&
+       text.includes('WEB-'+r.code.toUpperCase()+'-GRANOLLERS-')&&text.includes(gr.price);
+     if(gr.price!==r.price || (!legacyBrow&&new URL(gr.url).searchParams.get('text')!==text))throw Error('Revisar la carta de Granollers: '+r.code);
      lines.push('- ['+r.name+']('+url+'#'+r.id+'): '+r.price+'. [WhatsApp Barcelona]('+bcn.url+')');
    }
    lines.push('');

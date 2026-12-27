@@ -189,7 +189,7 @@ function officialContacts(t){
    line=line.replace(/\[WhatsApp Granollers\]\([^)]+\) · /,'');
    return line.replace(/(\[Ver en Barcelona\]\([^)]+\) · )?\[WhatsApp Barcelona\]\((https:\/\/wa\.me\/34624011715\?text=[^)]+)\)$/, (link,view,url)=>{
      const msg=new URL(url).searchParams.get('text');
-     if(!msg.includes('Barcelona ciudad')||!msg.includes('-BARCELONA-'))throw Error('Destino de carta sin ciudad');
+     if(!msg.includes('Barcelona ciudad')&&!/WEB-(?:LAMINADO-SIN-TINTE|NATURAL-BROW-CON-TINTE)-BARCELONA-/.test(msg)||!msg.includes('-BARCELONA-'))throw Error('Destino de carta sin ciudad');
      const code=msg.match(/WEB-(.+)-BARCELONA-/)[1].toLowerCase();
      return '[WhatsApp Granollers]('+tarifa('granollers',code).url+') · '+link;
    });

@@ -8,10 +8,10 @@ const cartas = {
     text: "Hola, Nohuska. Me interesa Cejas · Diseño de cejas personalizado con depilación {tarifa} en {ciudad}. Quisiera pedir cita. ¿Qué disponibilidad tenéis?" },
   'tinte-hibrido': { granollers: '35 €', barcelona: '35 €', intent: 'appointment', name: "Tinte híbrido de cejas con visagismo",
     text: "Hola, Nohuska. Me interesa Cejas · Tinte híbrido de cejas con visagismo {tarifa} en {ciudad}. Quisiera pedir cita. ¿Qué disponibilidad tenéis?" },
-  'laminado-sin-tinte': { granollers: '45 €', barcelona: '45 €', intent: 'appointment', name: "Laminado de cejas sin tinte",
-    text: "Hola, Nohuska. Me interesa Cejas · Laminado de cejas sin tinte {tarifa} en {ciudad}. Quisiera pedir cita. ¿Qué disponibilidad tenéis?" },
-  'natural-brow-con-tinte': { granollers: '55 €', barcelona: '55 €', intent: 'appointment', name: "Natural Brow™",
-    text: "Hola, Nohuska. Me interesa Cejas · Natural Brow™ con tinte híbrido {tarifa} en {ciudad}. Quisiera pedir cita. ¿Qué disponibilidad tenéis?" },
+  'laminado-sin-tinte': { granollers: '45 €', barcelona: '49 €', intent: 'appointment', name: "Laminado de cejas sin tinte",
+    text: "Hola, Nohuska. Me gustaría reservar un laminado de cejas sin tinte con visagismo, diseño y depilación por {importe} en {sede}. ¿Qué disponibilidad tenéis?" },
+  'natural-brow-con-tinte': { granollers: '55 €', barcelona: '59 €', intent: 'appointment', name: "Natural Brow™",
+    text: "Hola, Nohuska. Me gustaría reservar Natural Brow™ con visagismo, diseño, depilación, laminado y tinte híbrido por {importe} en {sede}. ¿Qué disponibilidad tenéis?" },
   'microblading': { granollers: '257 €', barcelona: '257 €', intent: 'appointment', name: "Microblading",
     text: "Hola, Nohuska. Me interesa Cejas · Microblading {tarifa} en {ciudad}. Quisiera pedir cita. ¿Qué disponibilidad tenéis?" },
   'nanoblading': { granollers: '277 €', barcelona: '277 €', intent: 'appointment', name: "Nanoblading",
@@ -128,9 +128,9 @@ const cartas = {
     text: "Hola, Nohuska. Me interesa Nohuska Men · Mantenimiento de cejas masculino {tarifa} en {ciudad}. Quisiera pedir cita. ¿Qué disponibilidad tenéis?" },
   'men-premium': { granollers: '25 €', barcelona: '25 €', intent: 'appointment', name: "Diseño de cejas masculino Premium",
     text: "Hola, Nohuska. Me interesa Nohuska Men · Diseño de cejas masculino Premium {tarifa} en {ciudad}. Quisiera pedir cita. ¿Qué disponibilidad tenéis?" },
-  'men-laminado': { granollers: '45 €', barcelona: '45 €', intent: 'appointment', name: "Laminado de cejas masculino",
+  'men-laminado': { granollers: '45 €', barcelona: '49 €', intent: 'appointment', name: "Laminado de cejas masculino",
     text: "Hola, Nohuska. Me interesa Nohuska Men · Laminado de cejas masculino sin tinte {tarifa} en {ciudad}. Quisiera pedir cita. ¿Qué disponibilidad tenéis?" },
-  'men-natural-brow': { granollers: '55 €', barcelona: '55 €', intent: 'appointment', name: "Laminado con tinte híbrido",
+  'men-natural-brow': { granollers: '55 €', barcelona: '59 €', intent: 'appointment', name: "Laminado con tinte híbrido",
     text: "Hola, Nohuska. Me interesa Nohuska Men · Laminado masculino con tinte híbrido {tarifa} en {ciudad}. Quisiera pedir cita. ¿Qué disponibilidad tenéis?" },
   'men-bigote': { granollers: '49 €', barcelona: '49 €', intent: 'appointment', name: "Laminado o alisado de bigote",
     text: "Hola, Nohuska. Me interesa Nohuska Men · Laminado o alisado de bigote {tarifa} en {ciudad}. Quisiera pedir cita. ¿Qué disponibilidad tenéis?" },
@@ -182,7 +182,9 @@ function tarifa(city,code){
   const town={barcelona:'Barcelona ciudad',granollers:'Granollers'}[city];
   if(!town || !row?.[city]) throw Error('Falta tarifa local: '+city+'/'+code);
   const price=row[city];
-  const message=row.text.replace('{ciudad}',town).replace('{tarifa}','('+price+')');
+  const sede=city==='granollers'?'Granollers':code==='natural-brow-con-tinte'?
+    'vuestro estudio de Barcelona, en Carrer de Provença, 238, bajos 2':'Barcelona';
+  const message=row.text.replace('{sede}',sede).replace('{importe}',price).replace('{ciudad}',town).replace('{tarifa}','('+price+')');
   const ref='WEB-'+code.toUpperCase()+'-'+city.toUpperCase()+'-DIRECTO-O-DESCONOCIDO';
   const url='https://wa.me/34624011715?text='+encodeURIComponent(message+'\n\nReferencia: '+ref)
     .replaceAll('(','%28').replaceAll(')','%29');
