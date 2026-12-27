@@ -131,7 +131,7 @@ for(const [i,key] of ['nanoblading','microblading'].entries()){
   assert.equal(offer['@id'],bcnPage+'#oferta-'+key);
   assert.equal(offer.itemOffered['@id'],target);
   assert.equal(offer.url,target);
-  assert.equal(offer.seller['@id'],business);
+  assert.equal(offer.seller['@id'],site+'#barcelona');
   assert.equal(offer.priceSpecification,undefined);
   for(const field of ['name','price','priceCurrency'])assert.equal(offer[field],local[field],key+' '+field);
   one([...bcnHtml.matchAll(/<[^>]+\sid="[^"]+"[^>]*>/g)].filter(m=>attr(m[0],'id')===key),target);

@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const {pages,format}=require('./cejas_local.cjs');
+const bcn=require('./barcelona.cjs');
 const protectedElements=/<(?:img|video|source|script src|link|select|option|input|button)\b[^>]*>|<(nav|h1|header|footer|title|style)\b[^>]*>[^]*?<\/\1>|"(?:latitude|longitude|streetAddress)":[^,}]+/g;
 const contacts=h=>h.match(/<a [^>]*href="(?:tel:|https:\/\/wa\.me\/)[^"]*"[^>]*>/g)||[];
 let faqs=0,offers=0;
@@ -11,12 +12,12 @@ for(const file of pages){
   const h=fs.readFileSync(path.join(root,file),'utf8').replace(/\r/g,'');
   const consolidated=require('./men360.cjs');
   assert.equal(consolidated.format(file,require('./capilar_local.cjs').format(file,format(file,before))),h,file);
-  assert.equal(format(file,h),h,'Idempotencia '+file);
+  assert.equal(bcn.format(file,format(file,h)),h,'Idempotencia '+file);
   const manual=file.includes('micropigmentacion-cejas-');
   const preserved=manual?before
     .replace(/nohuska-conversiones\.js\?v=20261215-(directo|sedes)/,'nohuska-conversiones.js?v=20261220-cejas')
     .replace('<title>Microblading y nanoblading en Barcelona | Nohuska</title>','<title>Nanoblading en Barcelona | Microblading · Nohuska</title>'):consolidated.metadata(file,before);
-  assert.deepEqual(h.match(protectedElements),preserved.match(protectedElements),file);
+  assert.deepEqual(h.match(protectedElements),bcn.format(file,preserved).match(protectedElements),file);
   assert(!/href="[^"]*(?:booksy|treatwell)/i.test(h),file);
   const local=file.includes('-barcelona.');
   const expected=local?before.replaceAll('Nanoblading%20manual%20en%20Barcelona%20ciudad.', 'Nanoblading%20manual%20%28277%20%E2%82%AC%29%20en%20Barcelona%20ciudad.'):before;
@@ -51,7 +52,7 @@ for(const file of pages){
       const page=nodes.find(x=>x['@type']==='WebPage');
       assert.equal(page.name,h.match(/<title>([^<]+)<\/title>/)[1]);
       if(local){
-        assert(page.contentLocation['@id'].endsWith('/micropigmentacion-barcelona.html#estudio-barcelona'));
+        assert.equal(page.contentLocation['@id'],'https://nohuska.com/#barcelona');
         const offer=nodes.find(n=>n['@id']?.endsWith('#service')).offers.find(o=>o.itemOffered['@id']===svc['@id']);
         assert.equal(offer.potentialAction['@id'],svc.potentialAction['@id']);
       }else assert.equal(svc.offers.potentialAction.target,target);

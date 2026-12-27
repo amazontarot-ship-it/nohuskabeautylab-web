@@ -10,7 +10,7 @@
   var allowedSources = ["google", "instagram", "facebook", "booksy", "chatgpt", "gemini", "perplexity", "copilot", "claude", "bing", "whatsapp", "newsletter", "internal-test"];
   var allowedMediums = ["organic", "referral", "social", "email", "cpc", "paid-social", "qa"];
   // Solo códigos públicos revisados: nunca nombres, teléfonos o texto libre.
-  var allowedCampaigns = ["perfil_empresa_granollers", "reserva_perfil_empresa", "gbp_micropigmentacion_cejas_oct2026", "gbp_korean_gaze_oct2026", "christmas_glow_2026", "whatsapp-qa-20261022"];
+  var allowedCampaigns = ["perfil_empresa_granollers", "perfil_empresa_barcelona", "reserva_perfil_empresa", "gbp_micropigmentacion_cejas_oct2026", "gbp_korean_gaze_oct2026", "christmas_glow_2026", "whatsapp-qa-20261022"];
 
   function getStoredConsent() {
     try {
@@ -275,7 +275,10 @@
     var source = "directo-o-desconocido";
     var googleHost = /^(?:(.+)\.)?google\.(?:com|es|cat|fr|de|it|pt|co\.uk)$/.exec(referrerHost);
 
-    if (campaignSource) {
+    if (campaignSource === "google" && campaignMedium === "organic" &&
+        params.get("utm_campaign") === "perfil_empresa_barcelona") {
+      source = "google-maps";
+    } else if (campaignSource) {
       source = allowedSources.indexOf(campaignSource) !== -1 ? campaignSource : "campana-otra";
       if (allowedMediums.indexOf(campaignMedium) !== -1) source += "-" + campaignMedium;
     } else if (saved && (/^(google|instagram|facebook|booksy|chatgpt|gemini|perplexity|copilot|claude|bing|whatsapp|newsletter|internal-test|campana-otra)(-(organic|referral|social|email|cpc|paid-social|organico|qa))?$/.test(saved) || saved === "referencia-web" || saved === "directo-o-desconocido" || saved === "google-maps")) {

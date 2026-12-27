@@ -26,10 +26,19 @@ function checkUrl(value,file){
 let serviceCount=0,offerCount=0;
 const partners='nohuska-partners.html';
 const facial=require('./facial_barcelona.cjs');
-assert(files.includes(partners)&&files.includes(facial.file)&&files.length===59,'57 established pages plus Partners and Barcelona facial');
+assert(files.includes(partners)&&files.includes(facial.file)&&files.includes('barcelona.html')&&files.length===60);
 for(const file of files){
  const html=read(file),blocks=[...html.matchAll(block)];
  assert.equal(blocks.length,expected[file]?1:0,file+': exact schema scope');
+ if(file==='barcelona.html'){
+   assert.equal(html,require('./barcelona.cjs').render(),file);
+   const salon=[...html.matchAll(/type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
+     .flatMap(m=>{const obj=JSON.parse(m[1]);return obj['@graph']||[obj]})
+     .find(n=>n['@id']==='https://nohuska.com/#barcelona');
+   assert.equal(salon.hasOfferCatalog['@type'],'OfferCatalog');
+   assert(salon.hasOfferCatalog.itemListElement.length>0);
+   continue;
+ }
  if(file===facial.file){
    assert.equal(html,facial.render(),file);
    for(const id of ['reservar','valoracion'])checkUrl('https://nohuska.com/'+file+'#'+id,file);

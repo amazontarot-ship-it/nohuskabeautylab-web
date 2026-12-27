@@ -15,6 +15,102 @@ const plain=s=>s.replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/&nbsp;/g
 // The approved Dec 9 snapshot already contains the corrected prices and Smile offers.
 const files=['','tratamientos','guias','pecas'].flatMap(d=>fs.readdirSync(path.join(root,d)).filter(n=>n.endsWith('.html')).map(n=>path.posix.join(d,n)));
 assert(files.includes(facial.file));
+const branchId='https://nohuska.com/#barcelona';
+const branchURL='https://nohuska.com/barcelona.html';
+const cityPages=files.filter(f=>f.startsWith('tratamientos/')&&f.endsWith('-barcelona.html'));
+assert.equal(cityPages.length,7);
+const branches=new Set([...cityPages,'barcelona.html','index.html','contacto.html','valentina.html','tratamientos/guia-tratamientos-nohuska.html']);
+for(const file of branches)assert(files.includes(file),file);
+const street='Carrer de Provença, 238, bajos';
+const oldLocation=/(?:dirección|ubicación|indicaciones|cómo llegar)[^.<"]{0,55}(?:privad[ao]|por WhatsApp|al reservar)|(?:por|en) privado (?:la dirección|cómo llegar|la ubicación)|próximamente en Barcelona|Barcelona sin dirección/i;
+function checkAddress(address){
+ assert.equal(address['@type'],'PostalAddress');
+ if(address.addressLocality==='Barcelona'){
+   assert.equal(address.streetAddress,street);
+   assert.equal(address.postalCode,'08008');
+   assert.equal(address.addressCountry,'ES');
+ }else{
+   assert.equal(address.streetAddress,'Avinguda Sant Esteve, 40');
+   assert.equal(address.addressLocality,'Granollers');
+   if(address.postalCode)assert.equal(address.postalCode,'08402');
+ }
+}
+function checkFacts(file,html,nodes){
+ assert.doesNotMatch(html,oldLocation,file);
+ assert(!/nuodermoestetica|Nuo Dermo|Plaça de la Porxada|931\s*41\s*48\s*60/i.test(html),file);
+ assert(!/openingHoursSpecification/.test(html),'No invented opening schedule');
+ assert(!/\bTina\b/.test(html),file+': obsolete professional attribution');
+ walk(nodes,n=>{
+  const types=[].concat(n['@type']||[]);
+  if(n['@id']==='https://nohuska.com/#business'){
+   if(n.name)assert.equal(n.name,'Nohuska Beauty Lab');
+   if(n.telephone)assert.equal(n.telephone,'+34624011715');
+   if(n.address)assert.equal(n.address.addressLocality,'Granollers');
+  }
+  if(types.some(t=>['BeautySalon','LocalBusiness','Organization','HealthAndBeautyBusiness'].includes(t)))assert(!n.aggregateRating&&!n.review,'No self-serving review markup');
+  if(types.includes('PostalAddress'))checkAddress(n);
+  assert(!n['@id']?.endsWith('#estudio-barcelona'),file+': antiguo identificador de ubicación');
+ });
+ for(const m of html.matchAll(/https?:\/\/[^"<>\s]+/g))if(/google\.com\/maps|maps\.google\.com/.test(m[0])){
+  for(const id of m[0].matchAll(/0x[0-9a-f]+:0x[0-9a-f]+/gi))assert.equal(id[0],'0x12a4c77ebd55dc5b:0x75c96dffffd853b8');
+  const id=m[0].match(/(?:query_place_id|destination_place_id|placeid)=([^&]+)/i);if(id)assert.equal(id[1],'ChIJW9xVvX7HpBIRuFPY__9tyXU');
+ }
+ if(html.includes('indexed.css')||file==='valentina.html'){
+  const visible=[...html.matchAll(/<details\b[^>]*>\s*<summary[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)].map(m=>[plain(m[1]),plain(m[2])]);
+  for(const q of nodes.find(n=>n['@type']==='FAQPage')?.mainEntity||[])assert(visible.some(([name,answer])=>name===q.name&&answer===q.acceptedAnswer.text),file+': visible/structured FAQ '+q.name);
+ }
+}
+function checkBarcelona(file,html,nodes){
+ walk(nodes,n=>{
+   if(n['@type']==='CommunicateAction' && n.recipient && typeof n.target==='string' && n.target.startsWith('https://wa.me/')){
+     const body=new URL(n.target).searchParams.get('text');
+     if(/Barcelona/i.test(body)&&!/Granollers/i.test(body))assert.equal(n.recipient['@id'],branchId,file+': receptor de la cita');
+   }
+ });
+ const matches=nodes.filter(n=>n['@id']===branchId);
+ assert.equal(matches.length,1,file+': una sola sede de Barcelona');
+ const [salon]=matches;
+ assert([].concat(salon['@type']).includes('BeautySalon'),file);
+ assert.equal(salon.name,'Nohuska Beauty Lab Barcelona');
+ assert.equal(salon.url,branchURL);
+ assert.equal(salon.telephone,'+34624011715');
+ assert.equal(salon.branchCode,'BCN');
+ assert.equal(salon.parentOrganization['@id'],'https://nohuska.com/#organization');
+ const brand=nodes.find(n=>n['@id']===salon.parentOrganization['@id']);
+ assert.equal(brand.name,'Nohuska Beauty Lab');
+ assert.deepEqual(brand.subOrganization.map(s=>s['@id']).sort(),[branchId,'https://nohuska.com/#business']);
+ assert.equal(salon.contactPoint.telephone,salon.telephone);
+ assert.equal(salon.contactPoint.url,branchURL+'#reservar');
+ assert.equal(salon.address.addressLocality,'Barcelona');
+ checkAddress(salon.address);
+ for(const field of ['geo','latitude','longitude','openingHours','openingHoursSpecification','identifier','aggregateRating','review'])
+   assert(!Object.hasOwn(salon,field),file+': dato no verificado en Barcelona: '+field);
+ const map=new URL(salon.hasMap);
+ assert.equal(map.origin,'https://www.google.com');
+ assert(map.pathname.startsWith('/maps/'));
+ assert.match(map.searchParams.get('query')||map.searchParams.get('destination')||'',/Provença,?\s+238.*Barcelona/i);
+ assert(![...map.searchParams.keys()].some(k=>k.includes('place_id')),file);
+ assert.doesNotMatch(JSON.stringify(salon),/ChIJW9xVvX7HpBIRuFPY__9tyXU|0x75c96dffffd853b8|g\.page\/|08402|Sant Esteve/);
+ const visible=plain(html.slice(html.indexOf('<body')).replace(/<script\b[^>]*>[^]*?<\/script>/g,''));
+ assert(visible.includes(street)&&visible.includes('08008 Barcelona'),file+': dirección visible');
+ if(cityPages.includes(file)){
+   const services=nodes.filter(n=>n['@type']==='Service');
+   assert(services.length,file);
+   for(const service of services){
+     const providers=[].concat(service.provider).map(p=>p['@id']);
+     assert(providers.includes(branchId)&&!providers.includes('https://nohuska.com/#business'),service['@id']);
+   }
+ }
+ if(file==='barcelona.html'){
+   assert.match(visible,/Eixample/);
+   assert.match(visible,/cita previa/i);
+   assert.match(visible,/Valentina/);
+   assert(html.includes('href="'+salon.hasMap.replaceAll('&','&amp;')+'"')||html.includes('href="'+salon.hasMap+'"'));
+   assert(nodes.some(n=>n['@type']==='WebPage'&&n.url===branchURL));
+   assert(nodes.some(n=>n['@type']==='FAQPage'&&n.mainEntity.length));
+   for(const target of cityPages)assert(html.includes('href="/'+target)||html.includes('href="'+target),target);
+ }
+}
 // Barcelona: el catálogo autorizado se valida sin tomar importes del generador ni de otros canales.
 const barcelonaRates=new Map([
  ['tratamientos/micropigmentacion-cejas-barcelona.html',[
@@ -47,14 +143,47 @@ const prices=values=>{const list=[];walk(values,n=>{
 });return list};
 assert.equal(execFileSync('git',['ls-files','outputs/','docs/','backups/','SEO-*.md','ANTES-DE-PUBLICAR.md'],{cwd:root,encoding:'utf8'}).trim(),'','No internal records published');
 for(const file of files){
+ const html=read(file),nodes=graphs(html);
+ checkFacts(file,html,nodes);
+ if(branches.has(file))checkBarcelona(file,html,nodes);
+ if(html.includes('<footer class="footer">')){
+   const footer=html.split('<footer class="footer">')[1].split('</footer>')[0];
+   assert(footer.includes('href="/barcelona.html"')&&plain(footer).includes(street+' 08008 Barcelona'),file);
+   assert(plain(footer).includes('Avinguda Sant Esteve, 40 08402 Granollers'),file);
+   assert.match(footer,/<a href="https:\/\/g\.page\/r\/CbhT2P__bcl1EBM\/review"[^>]*>Reseñas de Granollers en Google<\/a>/,file);
+ }
+ if(file==='barcelona.html'){
+   assert.equal(html.replace(/\r/g,''),require('./barcelona.cjs').render());
+   const offers=nodes.find(n=>n['@id']===branchId).hasOfferCatalog.itemListElement;
+   const cards=[...html.matchAll(/<article class="panel">([^]*?)<\/article>/g)];
+   assert.equal(cards.length,12);
+   assert.equal(offers.length,cards.length);
+   for(const [i,offer] of offers.entries()){
+     const card=cards[i][1],service=offer.itemOffered;
+     const rate=offer.priceSpecification||offer;
+     assert.equal(offer.seller['@id'],branchId);
+     assert.equal(service.provider['@id'],branchId);
+     assert.equal(service.url,offer.url);
+     const location=new URL(service.url);
+     assert.equal(location.origin,'https://nohuska.com');
+     assert(card.includes('href="'+location.pathname+location.hash+'"'),service.name);
+     assert.equal(rate.priceCurrency,'EUR');
+     if(rate.minPrice)assert.equal(offer.price,undefined);
+     const display=(rate.minPrice?'Desde '+rate.minPrice:rate.price)+' €';
+     assert(card.includes('<b>'+display+'</b>')&&card.includes(service.name),service.name);
+     const target=service.potentialAction.target;
+     assert(card.includes('href="'+target+'"'),service.name);
+     assert(new URL(target).searchParams.get('text').includes(service.name+' ('+display+')'));
+   }
+   continue;
+ }
  if(file==='nohuska-partners.html'){
-   const html=read(file), graph=graphs(html);
-   assert.equal(graph.filter(n=>n['@type']==='Service'&&n.name==='Nohuska Partners').length,1);
-   assert.deepEqual(prices(graph),[]);
+   assert.equal(nodes.filter(n=>n['@type']==='Service'&&n.name==='Nohuska Partners').length,1);
+   assert.deepEqual(prices(nodes),[]);
    assert(!html.includes('€'));
    continue;
  }
- const html=read(file),before=file===facial.file?facial.render():baseline(file),nodes=graphs(html);
+ const before=file===facial.file?facial.render():baseline(file);
  assert.deepEqual(nodes,graphs(before),file+': exact business, pages, images, offers and FAQ');
  // La ficha facial de Barcelona no existía en el histórico; confirmar sus dos importes de forma independiente.
  const approved=file===facial.file?null:execFileSync('git',['show',profile.source+':'+file],{cwd:root,encoding:'utf8'});
@@ -80,14 +209,14 @@ for(const file of files){
    rates.forEach(([id,name,price,minimum],i)=>{
      const target=url+'#'+id, offer=offers[i], amount=price.toFixed(2);
      assert.deepEqual([offer['@type'],offer['@id'],offer.name,offer.url,offer.itemOffered['@id'],offer.seller['@id']],
-       ['Offer',url+'#oferta-'+id,name,target,target,'https://nohuska.com/#business'],target);
+       ['Offer',url+'#oferta-'+id,name,target,target,branchId],target);
      const variants=nodes.filter(n=>n['@id']===target);
      assert.equal(variants.length,1,target);
      const [variant]=variants;
      assert.deepEqual([variant['@type'],variant.url,variant.serviceType,variant.offers['@id'],variant.provider['@id']],
        ['Service',target,name,offer['@id'],offer.seller['@id']],target);
      assert.deepEqual(variant.areaServed,{'@type':'City',name:'Barcelona'});
-     assert.equal(variant.availableChannel.serviceLocation['@id'],'https://nohuska.com/tratamientos/micropigmentacion-barcelona.html#estudio-barcelona');
+     assert.equal(variant.availableChannel.serviceLocation['@id'],branchId);
      assert.equal(variant.availableChannel.serviceUrl,target);
      const tags=html.match(new RegExp('<[^>]+\\sid="'+id+'"[^>]*>','g'))||[];
      assert.equal(tags.length,1,target);
@@ -121,13 +250,12 @@ for(const file of files){
      assert(service.areaServed.some(x=>x['@type']==='City'&&x.name==='Barcelona'));
      assert(!/todas las citas se realizan|todas las citas se hacen/i.test(plain(html)),file);
      const place=service.availableChannel.serviceLocation;
-     assert.equal(place['@id'],'https://nohuska.com/tratamientos/micropigmentacion-barcelona.html#estudio-barcelona');
-     assert.deepEqual(place.containedInPlace,{'@type':'City',name:'Barcelona'});
-     assert(!place.address&&!place.geo&&!place.hasMap,'Barcelona: city only');
+     assert.equal(place['@id'],branchId);
      assert.equal(service.availableChannel.serviceUrl,service.url+'#valoracion');
-     assert.deepEqual(service.areaServed,[place.containedInPlace]);
+     assert.deepEqual(service.areaServed,[{'@type':'City',name:'Barcelona'}]);
      const main=html.split('<main').pop().split('</main>')[0];
-     assert.match(plain(main),/estudio de Barcelona ciudad/);
+     assert.match(plain(main),/estudio (?:de|en) Barcelona ciudad/);
+     assert(plain(main).includes(street),file+': ubicación pública en el contenido');
      assert(!/Avinguda Sant Esteve|Rodalies/.test(main));
      if(!freckles){
        const density=nodes.find(x=>x['@id']===service.url+'#densidad-femenina');
@@ -355,29 +483,19 @@ for(const file of files){
                  ['Limpieza facial en Barcelona ciudad · K-Beauty Luxury Facial','50.00',undefined,'EUR']);
  }
  assert.deepEqual(prices(nodes),expected,file+': confirmed tariffs including minimum prices');
- assert(!/nuodermoestetica|Nuo Dermo|Plaça de la Porxada|931\s*41\s*48\s*60/i.test(html),file);
- assert(!/openingHoursSpecification/.test(html),'No invented opening schedule');
- assert(!/\bTina\b/.test(html),file+': obsolete professional attribution');
- walk(nodes,n=>{
-  const types=[].concat(n['@type']||[]);
-  if(n['@id']==='https://nohuska.com/#business'){if(n.name)assert.equal(n.name,'Nohuska Beauty Lab');if(n.telephone)assert.equal(n.telephone,'+34624011715')}
-  if(types.some(t=>['BeautySalon','LocalBusiness','Organization','HealthAndBeautyBusiness'].includes(t)))assert(!n.aggregateRating&&!n.review,'No self-serving review markup');
-  if(types.includes('PostalAddress')){assert.equal(n.streetAddress,'Avinguda Sant Esteve, 40');assert.equal(n.addressLocality,'Granollers');if(n.postalCode)assert.equal(n.postalCode,'08402')}
- });
- for(const m of html.matchAll(/https?:\/\/[^"<>\s]+/g))if(/google\.com\/maps|maps\.google\.com/.test(m[0])){
-  for(const id of m[0].matchAll(/0x[0-9a-f]+:0x[0-9a-f]+/gi))assert.equal(id[0],'0x12a4c77ebd55dc5b:0x75c96dffffd853b8');
-  const id=m[0].match(/(?:query_place_id|destination_place_id|placeid)=([^&]+)/i);if(id)assert.equal(id[1],'ChIJW9xVvX7HpBIRuFPY__9tyXU');
- }
- if(html.includes('indexed.css')||file==='valentina.html'){
-  const visible=[...html.matchAll(/<details\b[^>]*>\s*<summary[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)].map(m=>[plain(m[1]),plain(m[2])]);
-  for(const q of nodes.find(n=>n['@type']==='FAQPage')?.mainEntity||[])assert(visible.some(([name,answer])=>name===q.name&&answer===q.acceptedAnswer.text),file+': visible/structured FAQ '+q.name);
- }
 }
 const info=read('llms.txt');
+assert.doesNotMatch(info,oldLocation);
+assert(info.includes(branchURL)&&info.includes(street)&&info.includes('08008 Barcelona'));
 assert(info.includes('tiene estudio en Barcelona ciudad y en Granollers'));
 assert(!/se desplaza a Barcelona|no en Barcelona ciudad/i.test(info));
 assert(read('tratamientos/micropigmentacion-barcelona.html').includes('id="estudio-barcelona"'));
 const home=read('index.html'),business=graphs(home)[0];
+assert.equal(business['@id'],'https://nohuska.com/#business');
+assert.equal(business.address.addressLocality,'Granollers');
+assert.equal(business.address.postalCode,'08402');
+assert.equal(business.branchCode,'GRA');
+assert.equal(business.parentOrganization['@id'],'https://nohuska.com/#organization');
 for(const f of ['tratamientos/extensiones-pestanas-granollers.html','tratamientos/pestanas-granollers.html',
  'tratamientos/pestanas-valles-oriental.html','tratamientos/pestanas-barcelona.html','guias/lifting-o-extensiones-pestanas.html']){
  const salon=graphs(read(f)).find(x=>x['@id']===business['@id']);

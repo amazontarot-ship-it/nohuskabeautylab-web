@@ -7,6 +7,7 @@ const local = require('./local17.cjs');
 const reserva = require('./reserva_estudio.cjs');
 const micro = require('./microblading.cjs');
 const facial = require('./facial_barcelona.cjs');
+const bcn = require('./barcelona.cjs');
 const root = path.resolve(__dirname,'..');
 const read = f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r/g,'');
 const site = 'https://nohuska.com/';
@@ -17,10 +18,13 @@ const graph = (f,html=read(f))=>[...html.matchAll(/<script type="application\/ld
 const baseline = '0e2557a8f147d1e61acfd90abc6204058f101095';
 const urls = [...read('sitemap.xml').matchAll(/<loc>https:\/\/nohuska\.com\/([^<]*)<\/loc>/g)]
   .map(m=>m[1]||'index.html');
-assert.equal(urls.length,54);
-assert.equal(new Set(urls).size,54);
+assert.equal(urls.length,55);
+assert.equal(new Set(urls).size,55);
 assert(urls.includes(facial.file));
-const files = urls.filter(f=>f!==facial.file).concat('sitemap.xml');
+assert(urls.includes('barcelona.html'));
+assert.equal(read('barcelona.html'),bcn.render());
+const established = urls.filter(f=>f!=='barcelona.html');
+const files = established.filter(f=>f!==facial.file).concat('sitemap.xml');
 // Verificar cada lote contra la versión publicada antes de aplicar el siguiente.
 function snapshot(revision,paths) {
   const batch = execFileSync('git',['cat-file','--batch'],{
@@ -50,11 +54,12 @@ const liftBefore=snapshot('804bbfd026c62d22028fac9f35a9e69d6edebe8b',[...lift.pa
 for(const [file,before] of liftBefore){
   const bodyWithoutAnswers=h=>h.slice(h.indexOf('<body')).replace(/(<details><summary>[^<]+<\/summary><p>)[^]*?(<\/p><\/details>)/g,'$1$2');
   const withFallback=require('./recuperacion.cjs').format(file,extensions.format(file,before));
-  assert.equal(bodyWithoutAnswers(read(file)),bodyWithoutAnswers(withFallback),'Misma interfaz: '+file);
+  assert.equal(bodyWithoutAnswers(read(file)),bodyWithoutAnswers(bcn.format(file,withFallback)),'Misma interfaz: '+file);
   const contacts=h=>h.match(/<a [^>]+href="(?:tel:|https:\/\/wa.me\/)[^>]+>[^]*?<\/a>/g);
   assert.deepEqual(contacts(read(file)),contacts(withFallback),'Mismas reservas: '+file);
 }
-assert.equal(bookings.get(facial.file),facial.renderBase());
+// La plantilla compartida de pestañas ya incorpora el pie actualizado de las dos sedes.
+assert.equal(bcn.format(facial.file,bookings.get(facial.file)),bcn.format(facial.file,facial.renderBase()));
 for(const [file,previous] of manual){
   const apply=file==='sitemap.xml'
     ?xml=>require('./men360.cjs').sitemap(scalpNow.sitemap(signature.sitemap(brows.sitemap(extensions.sitemap(lift.sitemap(updated.sitemap(xml)))))))
@@ -93,9 +98,13 @@ for (const file of files) {
   assert.equal(previous!==h,reserva.pages.has(file),'Alcance de reservas '+file);
   assert.deepEqual(controls(previous),controls(h),file);
   for(const html of [h,previous,current]){
-    assert(html.split('<footer class="footer">').at(-1).includes('en Granollers y Barcelona ciudad.'),file);
+    const footer=html.split('<footer class="footer">').at(-1);
+    if(html===current){
+      assert(footer.includes('Granollers')&&footer.includes('Barcelona')&&/href="\/?barcelona\.html"/.test(footer),file);
+    }else assert(footer.includes('en Granollers y Barcelona ciudad.'),file);
+    const locationBaseline=html===current?bcn.format(file,prior):prior;
     assert.deepEqual(html.match(/"streetAddress":"[^"]+"|"latitude":[^,}]+|"longitude":[^,}]+/g),
-      prior.match(/"streetAddress":"[^"]+"|"latitude":[^,}]+|"longitude":[^,}]+/g),file);
+      locationBaseline.match(/"streetAddress":"[^"]+"|"latitude":[^,}]+|"longitude":[^,}]+/g),file);
     for(const [,href] of html.matchAll(/<a [^>]*href="(\/[^"]+)"/g)) {
       if (!prior.includes('href="'+href+'"')) checkLink(href);
     }
@@ -103,7 +112,7 @@ for (const file of files) {
 }
 
 const changed = new Set();
-for (const file of urls) {
+for (const file of established) {
   const previous=bookings.get(file), current=manual.get(file);
   assert.equal(current,micro.format(file,previous),file);
   assert.equal(current,micro.format(file,current),'Idempotencia de microblading '+file);
@@ -142,8 +151,8 @@ for (const city of ['granollers','barcelona']) {
 assert.equal(bookings.get('llms.txt'),reserva.llms(published.get('llms.txt'),f=>bookings.get(f)));
 const priorDirectory=extensions.llms(lift.llms(updated.microbladingRate('llms.txt',bookings.get('llms.txt'))));
 assert.equal(read('llms.txt'),require('./men360.cjs').llms(scalpNow.llms(signature.llms(brows.llms(priorDirectory,read)))),'Tarifas y citas directas por ciudad en llms.txt');
-assert.equal(read('llms.txt'),brows.llms(read('llms.txt'),read),'Idempotencia del directorio de cejas');
-assert.equal(read('llms.txt'),reserva.llms(read('llms.txt')),'Idempotencia llms.txt');
+assert.equal(read('llms.txt'),bcn.llms(brows.llms(read('llms.txt'),read)),'Idempotencia del directorio de cejas');
+assert.equal(read('llms.txt'),bcn.llms(reserva.llms(read('llms.txt'))),'Idempotencia llms.txt');
 const routes = doc=>doc.split('## Consultas por tratamiento y estudio')[1].split('## ')[0];
 const links = section=>[...section.matchAll(/\]\((https:\/\/nohuska\.com\/[^)]+)\)/g)].map(m=>m[1]);
 const section = routes(read('llms.txt'));
@@ -169,11 +178,13 @@ for (const [id,price,code] of [['bcn-diseno-cejas',15,'DISENO-CEJAS'],['higiene-
 // La valoración histórica permanece en la guía; la cita de 50 € ahora tiene ficha propia.
 const catalogue=graph(guide);
 const designId=site+guide+'#bcn-diseno-cejas-servicio';
-assert.deepEqual(catalogue.find(n=>n['@id']===designId),nodes.find(n=>n['@id']===designId));
+const design=catalogue.find(n=>n['@id']===designId);
+assert.equal(design.offers.availableAtOrFrom['@id'],site+'#barcelona');
+assert.deepEqual(design,graph(guide,bcn.format(guide,originalGuide)).find(n=>n['@id']===designId));
 const facialService=graph(facial.file).find(n=>n['@id']===site+facial.file+'#service');
 assert.equal(facialService.offers.price,'50.00');
 assert.deepEqual(facialService.areaServed,[{'@type':'City',name:'Barcelona'}]);
-assert.equal(facialService.offers.availableAtOrFrom['@id'],site+'tratamientos/micropigmentacion-barcelona.html#estudio-barcelona');
+assert.equal(facialService.offers.availableAtOrFrom['@id'],site+'#barcelona');
 assert.deepEqual(catalogue.find(n=>n['@id']===facialService['@id']),facialService);
 assert(destinations.includes(site+facial.file+'#reservar'));
 assert(section.includes(']('+facialService.potentialAction.target+')'));

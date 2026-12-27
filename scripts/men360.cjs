@@ -205,10 +205,11 @@ function llms(t){
   .replace(/### Formación y regalos\n(?!\n\[Nohuska Academy)/,'### Formación y regalos\n\n[Nohuska Academy]('+site+school+'): formación privada 1:1 con Valentina en Granollers (Vallès Oriental). El dossier de cada programa detalla requisitos, práctica y duración. Para recibir a una profesional en tu centro, consulta [Partners]('+site+partner+').\n');
 }
 const recovery=require('./recuperacion.cjs');
+const barcelonaSite=require('./barcelona.cjs');
 module.exports={
-  format:(f,h)=>recovery.format(f,format(f,h)),
-  metadata:(f,h)=>recovery.metadata(f,metadata(f,h)),
-  sitemap:xml=>recovery.sitemap(sitemap(xml)),
-  llms:t=>recovery.llms(llms(t)),
+  format:(f,h)=>barcelonaSite.format(f,recovery.format(f,format(f,h))),
+  metadata:(f,h)=>barcelonaSite.format(f,recovery.metadata(f,metadata(f,h))),
+  sitemap:xml=>barcelonaSite.sitemap(recovery.sitemap(sitemap(xml))),
+  llms:t=>barcelonaSite.llms(recovery.llms(llms(t))),
   pages
 };

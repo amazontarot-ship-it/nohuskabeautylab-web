@@ -2,6 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
 const profile=require('./capilar_local.cjs');
+const bcn=require('./barcelona.cjs');
 const root=path.resolve(__dirname,'..'), home='https://nohuska.com/';
 const ref='29dcd7882e3bc1b98f5bf0039dec42aeaf9f73ce';
 const old=f=>execFileSync('git',['show',ref+':'+f],{cwd:root,encoding:'utf8'}).replace(/\r/g,'');
@@ -11,25 +12,27 @@ const [b,g]=profile.pages;
 const sitemap=read('sitemap.xml');
 for(const [f,fn] of [['llms.txt',profile.llms],['sitemap.xml',profile.sitemap]]){
  const men360=require('./men360.cjs');
- assert.equal((f==='llms.txt'?men360.llms:men360.sitemap)(fn(require('./catalogue_history.cjs').before(f,'capilar_local'))),read(f)); assert.equal(fn(read(f)),read(f));
+ assert.equal((f==='llms.txt'?men360.llms:men360.sitemap)(fn(require('./catalogue_history.cjs').before(f,'capilar_local'))),read(f));
+ assert.equal((f==='llms.txt'?bcn.llms:bcn.sitemap)(fn(read(f))),read(f));
 }
 const files=Array.from(profile.pages);
 for(const f of files){
  const h=read(f),before=old(f);
- assert.equal(profile.format(f,before),h,f);
- assert.equal(profile.format(f,h),h,'Repetición: '+f);
+ assert.equal(bcn.format(f,profile.format(f,before)),h,f);
+ assert.equal(bcn.format(f,profile.format(f,h)),h,'Repetición: '+f);
  const originalControls=(f===b?h.replace(require('./scalp_profile.cjs').densityPrice(),''):h)
    .replace(/<a data-cta-position="directo-densidad-(?:barcelona|guia)"[^>]*>[^<]+<\/a>/,'');
- assert.deepEqual(protectedParts(originalControls),protectedParts(before),'Controles: '+f);
+ assert.deepEqual(protectedParts(originalControls),protectedParts(bcn.format(f,before)),'Controles: '+f);
  const graph=[...h.matchAll(/<script type="application\/ld\+json"[^>]*>([^]*?)<\/script>/g)].flatMap(m=>JSON.parse(m[1])['@graph']||[]);
  const page=graph.find(n=>n['@type']==='WebPage');
- assert.equal(page.dateModified,[b,files[2]].includes(f)?'2026-12-21':'2026-12-20');
+ assert.equal(page.dateModified,f===b?'2026-12-27':f===files[2]?'2026-12-21':'2026-12-20');
  assert(sitemap.includes('<loc>'+home+f+'</loc><lastmod>'+page.dateModified+'</lastmod>'));
  const gallery=[...h.matchAll(/"@type":"ImageObject".*?"contentUrl":"([^"]*\/capilar-[^"]+\.jpg)"/g)];
  assert(gallery.length);
  function visit(n){
   if(!n||typeof n!=='object')return;
-  if(n['@id']?.endsWith('#estudio-barcelona'))assert(!n.address&&!n.geo&&!n.hasMap);
+  assert(!n['@id']?.endsWith('#estudio-barcelona'),f+': referencia de ubicación anterior');
+  if(n['@id']===home+'#barcelona')assert(!n.geo&&!n.identifier&&!n.review&&!n.aggregateRating);
   if(n['@type']==='ImageObject'&&n.contentUrl?.includes('/capilar-')){
    assert(n.height&&n.width&&!n.contentLocation);
    assert(n.about[0]['@id'].startsWith(home+b+'#')&&n.about[1]['@id'].startsWith(home+g+'#'));
@@ -41,6 +44,8 @@ for(const f of files){
  const city=f===b||f===g;
  if(city){
   const first=graph.find(x=>x['@id']===home+f+'#service');
+  assert.deepEqual(first.provider.map(p=>p['@id']),[home+(f===b?'#barcelona':'#business'),home+'#valentina']);
+  if(f===b)assert.equal(first.availableChannel.serviceLocation['@id'],home+'#barcelona');
   assert.equal(first.hasOfferCatalog.itemListElement.length,10);
   assert.deepEqual(first.hasOfferCatalog.itemListElement.map(o=>Number(o.price||o.priceSpecification.minPrice)),
    [450,650,550,1200,750,250,297,397,497,597]);
@@ -70,7 +75,7 @@ assert.equal(female.availableChannel.serviceUrl,cta);
 assert(pageOf(b).significantLink.includes(cta));
 assert(female.description.includes('desde 750 €'));
 const snippet=pageOf(b).description;
-assert(snippet.includes('Micropigmentación capilar femenina en Barcelona desde 750 €')&&snippet.includes('450 € en total (3 sesiones)'));
+assert(snippet.includes('Micropigmentación capilar femenina en Barcelona (Eixample) desde 750 €')&&snippet.includes('450 € en total (3 sesiones)'));
 for(const name of ['name="description"','property="og:description"','name="twitter:description"'])
   assert(read(b).includes('<meta content="'+snippet+'" '+name));
 const body=read(b).split('<main').pop().split('</main>')[0];

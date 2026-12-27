@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,'..'),before='5e42f6e9879b6b9ddff00ea06d17ad8b
 const read=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r/g,'');
 const facial=require('./facial_barcelona.cjs').file;
 const files=['','tratamientos','guias','pecas'].flatMap(dir=>fs.readdirSync(path.join(root,dir))
- .filter(n=>n.endsWith('.html') && n!=='nohuska-partners.html').map(n=>path.posix.join(dir,n))).filter(f=>f!==facial);
+ .filter(n=>n.endsWith('.html') && n!=='nohuska-partners.html').map(n=>path.posix.join(dir,n))).filter(f=>f!==facial && f!=='barcelona.html');
 assert(fs.existsSync(path.join(root,facial)));
 assert.equal(files.length,57);
 const batch=require('node:child_process').execFileSync('git',['cat-file','--batch'],

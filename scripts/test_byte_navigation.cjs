@@ -32,6 +32,7 @@ for(const file of files){
   }
  }
 }
-assert.equal(migrated,46);
+assert.equal(migrated,47);
+assert(read('barcelona.html').includes('indexed.css'));
 assert(read(require('./facial_barcelona.cjs').file).includes('indexed.css'));
 console.log('PASS: '+migrated+' new-layout routes, shared menu/consent controls, all local fragments and '+contacts+' WhatsApp/telephone destinations. Selector intent/labels are covered by test_iris_journey.');

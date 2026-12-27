@@ -160,6 +160,79 @@ granted.wa.click();
 assert.equal(granted.events().length, 5, "Loading script twice must not attach duplicate handlers");
 assert.equal(granted.scripts().length, 1);
 
+// La campaña de la nueva sede identifica la procedencia; no acredita una ficha publicada.
+const barcelonaURL = "https://nohuska.com/barcelona.html";
+const profileURL = barcelonaURL + "?utm_source=google&utm_medium=organic&utm_campaign=perfil_empresa_barcelona";
+const barcelonaPage = fs.readFileSync(path.join(__dirname, "../barcelona.html"), "utf8");
+const barcelonaLinks = barcelonaPage.match(/<a\b[^>]*href="https:\/\/wa\.me\/34624011715\?[^"]+"[^>]*>/g);
+assert(barcelonaLinks?.length, "Enlaces de reserva del estudio");
+for (const tag of barcelonaLinks) {
+  const waData = {};
+  for (const [,key,value] of tag.matchAll(/ data-([\w-]+)="([^"]*)"/g)) {
+    waData[key.replace(/-([a-z])/g, (_,c) => c.toUpperCase())] = value;
+  }
+  const message = new URL(tag.match(/href="([^"]+)"/)[1]).searchParams.get("text");
+  const [body] = message.split("\n\nReferencia:");
+  assert.equal(waData.studioCity, "barcelona");
+  assert.match(body, /Barcelona/);
+  for (const consent of [undefined, "denied", "granted"]) {
+    const page = createPage({inline:true, consent, url:profileURL, message, waData});
+    page.wa.click();
+    const params = new URL(page.wa.href).searchParams;
+    const code = page.wa.dataset.service.toUpperCase();
+    assert.equal(params.get("text"), body + "\n\nReferencia: WEB-" + code + "-BARCELONA-GOOGLE-MAPS-PERFIL_EMPRESA_BARCELONA");
+    if (consent!=="granted") {
+      assert.equal(page.events().length,0);
+      assert.equal(page.scripts().length,0);
+      assert.equal(page.window.sessionStorage.reads + page.window.sessionStorage.writes,0);
+      continue;
+    }
+    const config = page.window.dataLayer.find(e=>e[0]==="config")[2];
+    assert.equal(config.campaign_source,"google");
+    assert.equal(config.campaign_medium,"organic");
+    assert.equal(config.campaign_name,"perfil_empresa_barcelona");
+    const expected = waData.contactIntent==="appointment" ? ["click_whatsapp","booking_start"] : ["click_whatsapp"];
+    assert.deepEqual(Array.from(page.events(),e=>e[1]),expected);
+    for (const [,event,payload] of page.events()) {
+      assert.equal(payload.location,"barcelona",event);
+      assert.equal(payload.service,page.wa.dataset.service);
+      assert.equal(payload.source,"google-maps");
+      assert.equal(payload.campaign,"perfil_empresa_barcelona");
+    }
+    page.reopen(); page.choose("denied"); page.wa.click();
+    assert.equal(page.events().length,expected.length);
+  }
+}
+for(const [url,referrer,expected] of [
+  [barcelonaURL,"","directo-o-desconocido"],
+  [barcelonaURL,"https://www.google.es/","google-organico"],
+  [barcelonaURL,"https://www.google.com/maps/","google-maps"],
+  [barcelonaURL,"https://chatgpt.com/","chatgpt"],
+  [barcelonaURL,"https://gemini.google.com/","gemini"],
+  [barcelonaURL,"https://perplexity.ai/","perplexity"],
+  [barcelonaURL,"https://www.instagram.com/","instagram"],
+  [barcelonaURL+"?utm_source=google&utm_medium=organic","","google-organic"],
+  [profileURL.replace("source=google","source=instagram"),"","instagram-organic"]
+]) {
+  const page = createPage({url,referrer,consent:"granted",waData:{service:"consulta",studioCity:"barcelona"}});
+  page.wa.click();
+  assert.equal(page.events()[0][2].source,expected);
+  assert.equal(page.events()[0][2].location,"barcelona");
+}
+// La campaña de entrada y la sede solicitada no son el mismo dato.
+const barcelonaSession = createPage({url:profileURL, consent:"granted"}).window.sessionStorage.values;
+for (const city of ["barcelona","granollers"]) {
+  const next = createPage({url:"https://nohuska.com/tratamientos/pestanas-"+city+".html",
+    consent:"granted", referrer:barcelonaURL, session:barcelonaSession,
+    waData:{service:"pestanas", studioCity:city, contactIntent:"appointment"}});
+  next.wa.click();
+  const data = next.events()[0][2];
+  assert.equal(data.location,city);
+  assert.equal(data.source,"google-maps");
+  assert.equal(data.campaign,"perfil_empresa_barcelona");
+  assert(new URL(next.wa.href).searchParams.get("text").endsWith(
+    "WEB-PESTANAS-"+city.toUpperCase()+"-GOOGLE-MAPS-PERFIL_EMPRESA_BARCELONA"));
+}
 const denied = createPage({ consent: "denied" });
 [denied.wa, denied.phone, denied.booksy, denied.maps].forEach(link => link.click());
 assert.equal(denied.events().length, 0);

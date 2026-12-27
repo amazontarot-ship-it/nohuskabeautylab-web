@@ -50,7 +50,8 @@ function nanoRequest(h){
 }
 function content(file,h){
   const edit=(before,after)=>{
-    if(h.includes(after)||h.includes(require('./recuperacion.cjs').updatedAnswer(file,after)))return;
+    const updated=require('./recuperacion.cjs').updatedAnswer(file,after);
+    if(h.includes(after)||h.includes(updated)||h.includes(require('./barcelona.cjs').publicCopy(updated)))return;
     if(h.split(before).length!==2)throw Error('Texto no reconocido en '+file+': '+before.slice(0,55));
     h=h.replace(before,()=>after);
   };

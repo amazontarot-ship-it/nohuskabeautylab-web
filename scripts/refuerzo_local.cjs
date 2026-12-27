@@ -37,7 +37,7 @@ const referrals = new Map([
   [tr('ritual-nohuska-masaje-granollers'), ['Esto no cambia la limpieza facial K-Beauty,', 'limpieza facial K-Beauty', skin+'#ritual']]
 ]);
 function edit(h, before, after) {
-  if (h.includes(after)) return h;
+  if (h.includes(after)||h.includes(require('./barcelona.cjs').publicCopy(after))) return h;
   if (h.split(before).length!==2) throw Error('Revisar el texto original: '+before);
   return h.replace(before,()=>after);
 }
@@ -55,10 +55,10 @@ function format(file,html) {
     if (file===tr('micropigmentacion-barcelona')) {
       const phrase='tiene las mismas tarifas en ambos estudios.';
       const extended=phrase+' Si buscas un ritual sin pigmento, consulta la ';
-      html=html.replace(/<main\b[^]*?<\/main>/,m=>edit(m,phrase+' La dirección de Barcelona',extended+'<a href="/'+skinBCN+'">limpieza facial en Barcelona</a>. La dirección de Barcelona'));
+      html=html.replace(/<main\b[^]*?<\/main>/,m=>edit(m,phrase,extended+'<a href="/'+skinBCN+'">limpieza facial en Barcelona</a>.'));
       html=html.replace(/(<script type="application\/ld\+json">)([^]*?)(<\/script>)/g,(block,open,raw,close)=>{
         if (!raw.includes(phrase)) return block;
-        return open+edit(raw,phrase+' La dirección de Barcelona',extended+'limpieza facial en Barcelona. La dirección de Barcelona')+close;
+        return open+edit(raw,phrase,extended+'limpieza facial en Barcelona.')+close;
       });
     }
     return html.replace(/(<script type="application\/ld\+json">)([^]*?)(<\/script>)/g,(block,open,raw,close)=>{

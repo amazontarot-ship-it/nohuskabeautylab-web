@@ -10,7 +10,7 @@ function format(html){
   };
   const bcn='pestanas-barcelona.html#', lips='micropigmentacion-labios-barcelona.html#';
   const swap=(from,to)=>{
-    if(html.includes(to))return;
+    if(html.includes(to)||html.includes(to.replace('En Granollers y Barcelona ciudad, las tarifas','En Granollers y <a href="/barcelona.html">Barcelona ciudad</a>, las tarifas')))return;
     if(html.split(from).length!==2)throw Error('Revisar la guía de tratamientos: '+from);
     html=html.replace(from,()=>to);
   };

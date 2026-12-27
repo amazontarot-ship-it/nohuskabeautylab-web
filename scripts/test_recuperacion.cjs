@@ -3,12 +3,14 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {execFileSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..');
 const phase=require('./recuperacion.cjs');
+const bcn=require('./barcelona.cjs');
 const files=[...phase.pages,'llms.txt','sitemap.xml'];
 const clean=s=>s.replace(/\r/g,'');
 for(const f of files){
  const current=clean(fs.readFileSync(path.join(root,f),'utf8'));
  const prior=clean(execFileSync('git',['show','6c8e2e694f575469d475eaf165046ecc03d00661:'+f],{cwd:root,encoding:'utf8'}));
- const transform=f==='llms.txt'?phase.llms:f==='sitemap.xml'?phase.sitemap:h=>phase.format(f,h);
+ const transform=f==='llms.txt'?t=>bcn.llms(phase.llms(t)):
+   f==='sitemap.xml'?t=>bcn.sitemap(phase.sitemap(t)):h=>bcn.format(f,phase.format(f,h));
  assert(transform(prior)===current,'Cambios sin reproducir en '+f);
  assert(transform(current)===current,'No idempotente: '+f);
  assert(!/click[-+ ]?lash|\bhilo\b/i.test(current),f+': servicio inactivo');

@@ -3,6 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const s=require('./signature_freckles.cjs');
+const bcn=require('./barcelona.cjs');
 const root=path.resolve(__dirname,'..');
 const base='https://nohuska.com/';
 const read=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r/g,'');
@@ -14,18 +15,19 @@ const prices=h=>h.replace(/<script\b[^>]*>[^]*?<\/script>/g,'').match(/(?:[Dd]es
 let controls=0,images=0;
 for(const file of s.pages){
   const orig=before(file),h=read(file),url=base+file;
-  assert.equal(require('./capilar_local.cjs').format(file,s.format(file,orig)),h,file);
-  assert.equal(s.format(file,h),h,'Repetición '+file);
+  assert.equal(bcn.format(file,require('./capilar_local.cjs').format(file,s.format(file,orig))),h,file);
+  assert.equal(bcn.format(file,s.format(file,h)),h,'Repetición '+file);
   const expected=file.endsWith('/micropigmentacion-pecas-granollers.html')?'<style media="(max-width:820px)">main .page-hero .hero-video > img{width:min(100%,736px,62svh * 736 / 981);aspect-ratio:auto 736/981}</style>':
     /^(?:pecas\/|guias\/|tratamientos\/freckles-)/.test(file)?'<style media="(max-width:820px)">main .page-hero .hero-video > video{width:min(100%,540px,62svh * 540 / 946);aspect-ratio:auto 540/946}</style>':'';
   if(expected)assert.equal(h.split(expected).length,2,'Reserva de espacio móvil: '+file);
-  assert.deepEqual(keep(h.replace(expected,'')),keep(orig),file);
+  assert.deepEqual(keep(h.replace(expected,'')),keep(bcn.format(file,orig)),file);
   assert.deepEqual(prices(h),prices(orig),file);
   assert(!/fantasma dorada|contraste avellana|canela cálida|(?:nº|número) 1 de Barcelona/i.test(h));
   const sources=d=>(d.match(/<img\b[^>]*>/g)||[]).map(t=>t.replace(/ (?:alt|width|height)="[^"]*"/g,''));
   assert.deepEqual(sources(h),sources(orig),file);
   const nodes=graph(h),page=nodes.find(n=>['WebPage','CollectionPage'].includes(n['@type']));
-  assert.equal(page.dateModified,file.endsWith('/micropigmentacion-granollers.html')?'2026-12-21':'2026-12-20');
+  assert.equal(page.dateModified,file.endsWith('-barcelona.html')?'2026-12-27':
+    file.endsWith('/micropigmentacion-granollers.html')?'2026-12-21':'2026-12-20');
   assert.equal(page.url,url);
   if(file!=='resultados.html'){
     const image=page.primaryImageOfPage.contentUrl;
@@ -52,7 +54,7 @@ assert.equal(controls,12);
 assert.equal(images,8);
 const capilar=require('./capilar_local.cjs');
 assert.equal(require('./men360.cjs').llms(capilar.llms(s.llms(before('llms.txt')))),read('llms.txt'));
-assert.equal(s.llms(read('llms.txt')),read('llms.txt'));
+assert.equal(bcn.llms(s.llms(read('llms.txt'))),read('llms.txt'));
 assert.equal(require('./men360.cjs').sitemap(capilar.sitemap(s.sitemap(before('sitemap.xml')))),read('sitemap.xml'));
 
 // Un mismo caso se puede consultar desde ambas ciudades. El lugar del servicio
@@ -60,15 +62,16 @@ assert.equal(require('./men360.cjs').sitemap(capilar.sitemap(s.sitemap(before('s
 const barcelona='tratamientos/freckles-barcelona.html';
 const granollers='tratamientos/micropigmentacion-pecas-granollers.html';
 const hub='pecas/index.html';
-const place=base+'tratamientos/micropigmentacion-barcelona.html#estudio-barcelona';
+const place=base+'#barcelona';
 const studios=[place,base+'#business'];
 const services=[barcelona,granollers].map(f=>base+f+'#service');
 let cases=0;
 function inspect(n){
   if(!n||typeof n!=='object')return;
+  assert(!n['@id']?.endsWith('#estudio-barcelona'));
   if(n['@id']===place){
-    for(const k of Object.keys(n))assert(['@id','@type','name','containedInPlace','description','url'].includes(k),k);
-    if(n.name)assert.deepEqual(n.containedInPlace,{'@type':'City',name:'Barcelona'});
+    assert(!n.geo&&!n.identifier&&!n.review&&!n.aggregateRating);
+    if(n.address)assert.equal(n.address.streetAddress,'Carrer de Provença, 238, bajos');
   }
   if(n['@type']==='ImageObject'&&n.contentUrl?.endsWith('caso-micropigmentacion-pecas-nohuska-20261021.jpg')){
     assert.equal(n.about['@id'],base+hub+'#service');
@@ -81,6 +84,7 @@ function inspect(n){
 for(const f of s.pages)inspect(graph(read(f)));
 assert.equal(cases,4);
 const cityGraph=graph(read(barcelona));
+assert.equal(cityGraph.find(n=>n['@id']===place).url,base+'barcelona.html');
 assert.equal(cityGraph.find(n=>n['@type']==='WebPage').contentLocation['@id'],place);
 assert.match(read(barcelona),/la valoración presencial como el diseño y la sesión de Signature Freckles se hacen en Barcelona ciudad/);
 assert(read('resultados.html').split('id="resultado-10"')[1].split('</figure>')[0].includes('href="/'+hub+'#estudios-pecas"'));

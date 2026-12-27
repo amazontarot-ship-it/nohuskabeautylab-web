@@ -54,7 +54,7 @@ function metadata(file,h){
 function editorial(file,m){
   // Conservar los títulos y la composición de las fichas que ya posicionan.
   function edit(before,after){
-    if(m.includes(after))return;
+    if(m.includes(after)||m.includes(require('./barcelona.cjs').publicCopy(after)))return;
     if(m.split(before).length!==2)throw Error('Revisar texto en '+file+': '+before.slice(0,65));
     m=m.replace(before,after);
   }
@@ -181,7 +181,7 @@ function studios(file,nodes,page){
     page.contentLocation=ref(barcelonaStudio);
     const channel=nodes.find(n=>n['@id']===base+bcn+'#service').availableChannel;
     channel.serviceLocation.url=barcelonaStudio;
-    channel.serviceLocation.description='Estudio de Nohuska Beauty Lab en Barcelona ciudad. Atención presencial con cita previa. Dirección por privado al contactar por WhatsApp.';
+    channel.serviceLocation.description='Estudio de Nohuska Beauty Lab en Barcelona ciudad. Atención presencial con cita previa en Carrer de Provença, 238, bajos.';
     if(!nodes.some(n=>n['@id']===provider['@id'])){
       nodes.push({'@type':'Organization',...provider,name:'Nohuska Beauty Lab',url:base,
         telephone:'+34624011715',areaServed:['Barcelona ciudad','Granollers']});

@@ -72,7 +72,14 @@ for(const [slug,id,price,code] of routes.filter(([,id,amount])=>amount===50||id=
   else assert.match(answer,/50 €.*6[-–]8 semanas|6[-–]8 semanas.*50 €/);
 }
 const html = read(facial);
-assert.doesNotMatch(html,/streetAddress|postalCode|latitude|longitude|hasMap|maps\.google|Sagrada Familia|Sant Esteve|[0-9]{5} Barcelona/i);
+const salon=graph(facial).find(n=>n['@id']===site+'#barcelona');
+assert.equal(salon.address.streetAddress,'Carrer de Provença, 238, bajos');
+assert.equal(salon.address.postalCode,'08008');
+assert.equal(salon.address.addressLocality,'Barcelona');
+assert.equal(salon.url,site+'barcelona.html');
+assert.doesNotMatch(html,/latitude|longitude|Sagrada Fam[ií]lia|\b(?!08008)\d{5} Barcelona/i);
+assert.doesNotMatch(html.match(/<main\b[^]*?<\/main>/)[0],/Sant Esteve|08402|cómo llegar por privado/i);
+assert.equal(graph(facial).find(n=>n['@id']===site+facial+'#service').provider['@id'],site+'#barcelona');
 assert.match(html,/<link href="https:\/\/nohuska\.com\/tratamientos\/limpieza-facial-barcelona\.html" rel="canonical"/);
 const faq = graph(facial).find(n=>n['@type']==='FAQPage');
 const visible = [...html.matchAll(/<summary>([^<]+)<\/summary><p>(.*?)<\/p>/g)].map(m=>[m[1],m[2].replace(/<\/?a\b[^>]*>/g,'')]);
@@ -95,4 +102,4 @@ for (const file of ['micropigmentacion-cejas-barcelona','pestanas-barcelona']) {
   const page = graph('tratamientos/'+file+'.html').find(n=>n['@type']==='WebPage');
   assert(page.mentions.length>1 && page.mentions.every(r=>!r['@id'].includes('-granollers.html#')));
 }
-console.log('PASS: 8 reservas con importe y ciudad en HTML, JSON-LD y llms, valoración aparte, FAQ y privacidad BCN.');
+console.log('PASS: 8 reservas con importe y ciudad en HTML, JSON-LD y llms, valoración aparte, FAQ y ubicación pública BCN.');

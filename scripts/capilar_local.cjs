@@ -117,7 +117,7 @@ function format(file,h){
  }
  h=h.replace(/<main\b[^]*?<\/main>/,m=>{
    for(const [original,next,previous] of editorial[file]){
-     if(m.includes(next))continue;
+     if(m.includes(next)||m.includes(require('./barcelona.cjs').publicCopy(next)))continue;
      const old=previous&&m.includes(previous)?previous:original;
      if(!m.includes(old))throw Error(file+': falta el texto de referencia '+old.slice(0,55));
      m=m.replace(old,next);

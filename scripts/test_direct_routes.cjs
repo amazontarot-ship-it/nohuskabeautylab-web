@@ -17,7 +17,11 @@ const allRates=new Set();
 const facial=require('./facial_barcelona.cjs').file;
 let total=0,withRoutes=0,cityLinks=0,feedback=0;
 assert(files.includes(facial));
-assert.equal(files.length,59);
+assert(files.includes('barcelona.html'));
+assert.equal(files.length,60);
+const barcelonaIntents=[];
+const barcelonaRates=new Map(),approvedRates=new Map();
+const amounts=message=>(message.match(/(?:desde |\+)?\d+(?:[.,]\d+)? €|gratis/ig)||[]).map(t=>t.toLowerCase());
 let direct=0,facialLinks=0;
 let professional=0;
 for(const file of cards.keys())assert(files.includes(file),file);
@@ -61,7 +65,19 @@ for(const file of files){
     const market=markets.find(m=>ref===service.toUpperCase()+'-'+m+'-DIRECTO-O-DESCONOCIDO');
     assert(market,label+': servicio, mercado u origen no válidos');
     if(city)assert.equal(market,city.toUpperCase(),label+': ciudad de atribución');
-    if(file===facial){
+    if(file==='barcelona.html'){
+      assert.equal(city,'barcelona',label);
+      assert.match(body,/Barcelona/);
+      assert.doesNotMatch(body,/Granollers/i);
+      const intent=attr(tag,'data-contact-intent');
+      if(service==='consulta')barcelonaIntents.push(intent);
+      else{
+        assert(['appointment','valuation'].includes(intent),label);
+        assert(!barcelonaRates.has(service),label+': tarifa repetida en la ficha');
+        assert(amounts(body).length,label+': falta el importe');
+        barcelonaRates.set(service,amounts(body));
+      }
+    }else if(file===facial){
       assert.equal(city,'barcelona',label);
       assert.match(body,/Barcelona ciudad/);
       assert.doesNotMatch(body,/Granollers/i);
@@ -101,6 +117,7 @@ for(const file of files){
       assert.match(bcn,/Barcelona ciudad/);
       assert.doesNotMatch(bcn,/granollers/i);
       assert.equal(bcn.replace('Barcelona ciudad','Granollers').replace('-BARCELONA-','-GRANOLLERS-'),message,label+': sede alternativa, mismos precios y tratamiento');
+      approvedRates.set(service,amounts(bcn));
       assert(!allRates.has(jump),label+': dos tarifas comparten ancla');
       allRates.add(jump);
       prices.add(rate);
@@ -127,8 +144,12 @@ assert.equal(allRates.size,87);
 assert.equal(professional,4);
 assert.equal(direct,20); // 14 citas, dos valoraciones en Barcelona y cuatro alternativas sin script.
 assert.equal(facialLinks,10); // Incluye el enlace de higiene masculina de Barcelona.
-assert.equal(total-feedback-professional-direct-facialLinks,674); // + tarifa de densidad femenina en Barcelona
+assert.deepEqual(barcelonaIntents.sort(),['appointment','appointment','appointment','appointment','appointment','valuation']);
+assert.equal(barcelonaRates.size,12);
+const catalogueCodes={'pelo-a-pelo':'primera-puesta','freckles-barcelona':'signature-freckles','limpieza-facial':'kbeauty'};
+for(const [service,values] of barcelonaRates)assert.deepEqual(values,approvedRates.get(catalogueCodes[service]||service),service+': precio de Barcelona distinto de la carta');
+assert.equal(total-feedback-professional-direct-facialLinks-barcelonaIntents.length-barcelonaRates.size,674); // + tarifa de densidad femenina en Barcelona
 assert.equal(cityLinks,16);
 assert.equal(feedback,1);
-assert(withRoutes>=54,'Han desaparecido enlaces de contacto de una página');
+assert(withRoutes>=55,'Han desaparecido enlaces de contacto de una página');
 console.log('PASS: '+files.length+' HTML, '+(total-feedback-professional)+' WhatsApp con referencia, '+professional+' profesionales, '+feedback+' posvisita; '+cards.size+' cartas, '+allRates.size+' anclas de tarifa en llms.txt y '+cityLinks+' contactos por estudio.');

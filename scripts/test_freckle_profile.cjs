@@ -206,7 +206,7 @@ for (const [file,expected] of [[local,2],[bcn,6],[menu,4]]) {
     assert.equal(dest.pathname,'/'+file);
     anchor(file,dest.hash.slice(1));
     assert.equal(channel.serviceLocation['@id'],file===bcn?
-      site+'tratamientos/micropigmentacion-barcelona.html#estudio-barcelona':site+'#business');
+      site+'#barcelona':site+'#business');
     const text=new URL(target).searchParams.get('text');
     assert(text.includes(file===bcn?'Barcelona ciudad':'Granollers'));
     const amount=Number(item.offers.price ?? item.offers.priceSpecification.minPrice);

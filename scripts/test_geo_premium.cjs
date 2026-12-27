@@ -15,8 +15,15 @@ const confirmedFacialFaq={
 };
 const partners='nohuska-partners.html';
 const facial=require('./facial_barcelona.cjs');
-assert(files.includes(partners)&&files.includes(facial.file)&&files.length===59,'57 established pages plus Partners and Barcelona facial');
+assert(files.includes(partners)&&files.includes(facial.file)&&files.includes('barcelona.html')&&files.length===60);
 for(const file of files){
+ if(file==='barcelona.html'){
+   const page=read(file);
+   assert.equal(page,require('./barcelona.cjs').render(),file);
+   assert.deepEqual(matches(page,/<h1\b[^>]*>[^]*?<\/h1>/g).map(h=>h.replace(/<[^>]+>/g,'')),['Nohuska Beauty Lab Barcelona']);
+   assert(page.includes('href="https://nohuska.com/barcelona.html"'));
+   continue;
+ }
  if(file===facial.file){
    const page=read(file);
    assert.equal(page,facial.render(),file);
@@ -82,7 +89,12 @@ const amendedLines=new Map([
  ["    if (eventName === \"click_whatsapp\" || eventName === \"click_call\") addBrowType(eventData, link);","      addExtensionType(eventData, link);"],
  ["        url.searchParams.set(\"text\", message + \"\\n\\nReferencia: \" + buildReference(linkService));","        url.searchParams.set(\"text\", message + \"\\n\\nReferencia: \" + buildReference(linkService, contactLocation(link)));"]
 ]);
-const tracking='assets/nohuska-conversiones.js',lines=read(tracking).split('\n');
+const tracking='assets/nohuska-conversiones.js';
+// La rama de campaña de Barcelona precede a la detección de procedencia genérica.
+const lines=read(tracking)
+ .replace('"perfil_empresa_granollers", "perfil_empresa_barcelona",','"perfil_empresa_granollers",')
+ .replace('    } else if (campaignSource) {\n      source = allowedSources.', '    if (campaignSource) {\n      source = allowedSources.')
+ .split('\n');
 let line=-1;
 for(const original of before(tracking).split('\n')){
  line=lines.indexOf(amendedLines.get(original)||original,line+1);
@@ -133,4 +145,4 @@ assert(!service.offers.some(o=>o.name==='Signature Smile'));assert(service.descr
 for(const offer of service.offers){assert.equal(offer.url,'https://nohuska.com/smile.html#carta');assert.equal(offer.priceCurrency||offer.priceSpecification.priceCurrency,'EUR')}
 assert(!JSON.stringify(nodes).includes('AggregateRating'));assert(!JSON.stringify(nodes).includes('Review'));
 const llms=read('llms.txt');assert(llms.includes('Fundadora: Valentina'));assert(!llms.includes('Tina y Valentina'));assert(!llms.includes('R8'));assert(llms.includes('https://nohuska.com/resultados.html'));assert(llms.includes('https://nohuska.com/smile.html'));
-console.log('PASS: 57 established pages, Partners and Barcelona facial; approved copy, design, media, metadata, prices, contacts and Smile Service verified.');
+console.log('PASS: '+files.length+' pages including Barcelona; approved copy, design, media, metadata, prices, contacts and Smile Service verified.');
