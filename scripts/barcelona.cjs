@@ -9,6 +9,8 @@ const page = 'barcelona.html';
 const url = base + page;
 const sedes = require('./sedes.cjs');
 const lam = require('./laminado.cjs');
+const multi = require('./multisede.cjs');
+const cartas = require('./carta_barcelona.cjs');
 const street = 'Carrer de Provença, 238, bajos 2';
 const priority = new Set(['pestanas-granollers','extensiones-pestanas-granollers','lifting-pestanas-granollers',
   'nohuska-natural-brow-granollers','pestanas-valles-oriental','cejas-valles-oriental','micropigmentacion-valles-oriental']
@@ -121,7 +123,8 @@ function metadata(file,html){
 function format(file,html){
   if(file===page)return html;
   if(file===lam.page)return lam.render();
-  let h=publicCopy(html);
+  if(file===multi.carta)return cartas.render();
+  let h=publicCopy(html).replaceAll('puedes pedir cita con Valentina.', 'puedes pedir cita con Nohuska.');
   if(file==='contacto.html'&&!h.includes('<small>Barcelona · Eixample</small>')){
     h=h.replace('<li><small>Horario</small>', '<li><small>Barcelona · Eixample</small><a target="_blank" rel="noopener" href="'+esc(maps)+'">'+street+', 08008 Barcelona</a></li>\n    <li><small>Horario</small>')
        .replace('En Barcelona, Valentina te atiende','En '+cityLink+', Valentina te atiende');
@@ -150,20 +153,21 @@ function format(file,html){
     return out;
   });
   if(file==='tratamientos/nohuska-men-granollers.html')h=sedes.men(h);
-  return lam.format(file,metadata(file,require('./mirada.cjs').format(file,h)));
+  return multi.format(file,lam.format(file,metadata(file,require('./mirada.cjs').format(file,h))));
 }
 function llms(t){
-  return lam.llms(sedes.guide(publicCopy(t)).replace('[Estudio de Barcelona ciudad]('+oldPlace+')','[Estudio de Barcelona ciudad]('+url+')'));
+  return multi.llms(lam.llms(sedes.guide(publicCopy(t)).replace('[Estudio de Barcelona ciudad]('+oldPlace+')','[Estudio de Barcelona ciudad]('+url+')')));
 }
 function sitemap(t){
   const next=t.replace(/(<loc>https:\/\/nohuska\.com\/([^<]*)<\/loc>\s*<lastmod>)\d{4}-\d\d-\d\d/g,
     (m,first,f)=>changed(f||'index.html')||priority.has(f)?first+date:m);
-  return lam.sitemap(next.includes('<loc>'+url+'</loc>')?next:next.replace('</urlset>','  <url><loc>'+url+'</loc><lastmod>'+date+'</lastmod></url>\n</urlset>'));
+  const map=lam.sitemap(next.includes('<loc>'+url+'</loc>')?next:next.replace('</urlset>','  <url><loc>'+url+'</loc><lastmod>'+date+'</lastmod></url>\n</urlset>'));
+  return map.includes('<loc>'+base+multi.carta+'</loc>')?map:map.replace('</urlset>','  <url><loc>'+base+multi.carta+'</loc><lastmod>'+date+'</lastmod></url>\n</urlset>');
 }
 
 // Cada opción lleva a la información técnica y a una consulta de Barcelona, sin pasar por otro centro.
 const cards=[
- ['Cejas','Diseño de cejas','/'+menu+'#bcn-diseno-cejas','Visagismo y depilación para definir una forma nueva. Si solo quieres mantenerla, el mantenimiento cuesta '+sedes.bcn('mantenimiento-cejas').price+'.','diseno-cejas'],
+ ['Cejas','Diseño de cejas','/'+multi.carta+'#tarifa-diseno-cejas','Visagismo y depilación para definir una forma nueva. Si solo quieres mantenerla, el mantenimiento cuesta '+sedes.bcn('mantenimiento-cejas').price+'.','diseno-cejas'],
  ['Laminado','Natural Brow™','/'+lam.page+'#natural-brow-con-tinte','Laminado de cejas con tinte híbrido o <a href="/'+lam.page+'#laminado-sin-tinte">sin tinte</a> ('+sedes.bcn('laminado-sin-tinte').price+'). Visagismo, diseño y depilación en una hora.','natural-brow-con-tinte'],
  ['Pelo a pelo','Nanoblading','/tratamientos/micropigmentacion-cejas-barcelona.html#nanoblading','Trazos manuales finos para integrar el diseño con tu pelo. Unas dos horas. El repaso a las 6–8 semanas cuesta '+sedes.bcn('repaso-nohuska').price+' aparte.','nanoblading'],
  ['Cejas','Microblading','/tratamientos/micropigmentacion-cejas-barcelona.html#microblading','Pelo a pelo manual. Si buscas un acabado sombreado, compara Powder Brows ('+sedes.bcn('powder-brows').price+') y técnica mixta ('+sedes.bcn('tecnica-mixta').price+'). Repaso aparte: '+sedes.bcn('repaso-nohuska').price+'.','microblading'],
@@ -173,7 +177,7 @@ const cards=[
  ['Pecas','Signature Freckles','/tratamientos/freckles-barcelona.html#signature-freckles','Pecas hiperrealistas con técnica manual Handpoke. Elegimos juntas distribución e intensidad. También puedes pedir un lunar de belleza por '+sedes.bcn('lunar').price+'.','freckles-barcelona'],
  ['Capilar','Densidad femenina','/tratamientos/micropigmentacion-capilar-barcelona.html#densidad-femenina','Para reducir el contraste visible en la raya. También valoramos entradas, coronilla, cicatrices y efecto rapado en hombres y mujeres.','capilar-femenino'],
  ['Higiene facial','K-Beauty Luxury Facial','/tratamientos/limpieza-facial-barcelona.html#ritual','Limpieza facial vegana inspirada en la cosmética coreana con masaje facial, cervical y capilar. Unos 60 minutos.','limpieza-facial'],
- ['Cuidado facial','Silk Skin Ritual','/'+menu+'#bcn-silk-skin-ritual','El ritual K-Beauty con dermaplaning. Para diseñar una rutina personalizada, consulta también K-Beauty Skin Consulting ('+sedes.bcn('skin-consulting').price+').','silk-skin-ritual'],
+ ['Cuidado facial','Silk Skin Ritual','/'+multi.carta+'#tarifa-silk-skin-ritual','El ritual K-Beauty con dermaplaning. Para diseñar una rutina personalizada, consulta también K-Beauty Skin Consulting ('+sedes.bcn('skin-consulting').price+').','silk-skin-ritual'],
  ['Mirada','Korean Gaze™','/tratamientos/pestanas-barcelona.html#korean-gaze','Natural Brow™ y lifting coreano con tinte en la misma visita. Unos 90 minutos para cejas y pestañas.','korean-gaze']
 ].map(card=>{
   const aliases={'pelo-a-pelo':'primera-puesta','freckles-barcelona':'signature-freckles','limpieza-facial':'kbeauty'};
@@ -181,12 +185,12 @@ const cards=[
 });
 
 const questions=[
- ['es','¿Dónde está Nohuska Beauty Lab Barcelona?', 'En '+street+', 08008 Barcelona, en l’Antiga Esquerra de l’Eixample, entre Enric Granados y Balmes. Atendemos dos días por semana, exclusivamente con cita previa.'],
+ ['es','¿Dónde está Nohuska Beauty Lab Barcelona?', 'En '+street+', 08008 Barcelona, en l’Antiga Esquerra de l’Eixample, entre Enric Granados y Balmes. Atención personalizada exclusivamente con cita previa. Consulta nuestra disponibilidad por WhatsApp.'],
  ['es','¿Cómo llego si vengo desde Passeig de Gràcia o Rambla de Catalunya?', 'Sigue la calle Provença hacia Balmes y continúa hasta el número 238. Si vienes en transporte público, la estación de FGC Provença tiene accesos por Balmes. Consulta tu ruta antes de salir.'],
  ['es','¿Puedo pedir una valoración gratuita en el Eixample?', 'Sí. Indica por WhatsApp qué te gustaría realzar, qué tratamiento te interesa y qué días te van bien. La cita queda reservada cuando confirmamos contigo el estudio, la fecha y la hora.'],
  ['es','¿Qué diferencia hay entre el laminado y el nanoblading?', 'El laminado orienta el pelo que ya tienes, sin agujas ni pigmentación de la piel. El nanoblading dibuja trazos con pigmento para dar continuidad a la ceja donde faltan pelos. Antes de decidir, valoramos tu piel y el resultado que buscas.'],
- ['ca','On puc fer-me les celles i les pestanyes a l’Eixample?', 'A Nohuska, al carrer de Provença, 238, baixos 2, Barcelona. Pots combinar el laminat de celles i el lífting coreà de pestanyes amb tint en una sola visita. Demana cita prèvia per WhatsApp.'],
- ['en','Can I book a consultation in Barcelona?', 'Yes. Message us on WhatsApp to request a free consultation for freckles, brows, lip blush or scalp micropigmentation at Carrer de Provença, 238, bajos 2, Barcelona. Visits are by appointment only.']
+ ['ca','On puc fer-me les celles i les pestanyes a l’Eixample?', 'A Nohuska, al carrer de Provença, 238, baixos 2, Barcelona. Pots combinar el laminat de celles i el lífting coreà de pestanyes amb tint en una sola visita. Atenció personalitzada exclusivament amb cita prèvia. Consulta la nostra disponibilitat per WhatsApp.'],
+ ['en','Can I book a consultation in Barcelona?', 'Yes. Message us on WhatsApp to request a free consultation for freckles, brows, lip blush or scalp micropigmentation at Carrer de Provença, 238, bajos 2, Barcelona. Personalised service by appointment only. Contact us on WhatsApp to check availability.']
 ];
 function whatsapp(code='consulta',label='',valuation=false){
   if(code==='natural-brow-con-tinte')return sedes.bcn(code).url;
@@ -212,7 +216,8 @@ function render(){
     .replace('</head>','<link rel="stylesheet" href="assets/rediseno/css/indexed.css">\n</head>');
   const nav=template.slice(template.indexOf('<header'),template.indexOf('<main')).replace(' aria-current="page"','');
   const footer=template.slice(template.indexOf('<footer'));
-  const localize=s=>s.replaceAll('<a class="btn btn--ink" href="contacto.html">Reservar</a>',
+  const localize=s=>s.replace(/ data-href-(?:barcelona|granollers)="[^"]*"/g,'')
+    .replaceAll('<a class="btn btn--ink" href="contacto.html">Reservar</a>',
     contact('consulta','','Reservar','class="btn btn--ink"'))
     .replace(/<a ([^>]*?)href="https:\/\/wa.me\/34624011715\?[^"]+"([^>]+)>/g,(a,b,c)=>!c.includes('sin-especificar')?a:
       '<a '+b+'href="'+whatsapp()+'"'+c.replace('sin-especificar','barcelona')+' data-contact-intent="appointment" data-fixed-consultation="">')
@@ -239,7 +244,7 @@ function render(){
     '<article class="panel"><span class="label">'+type+'</span><h3><a href="'+link+'">'+label+' →</a></h3><p>'+copy+
     '</p><div class="conversion-actions"><b>'+price+'</b> '+contact(code,label+' ('+price+')','Pedir cita por WhatsApp','class="link" aria-label="Pedir cita de '+label+' en Barcelona por WhatsApp"')+'</div></article>').join('\n');
   const faq=questions.map(([lang,q,a])=>'<details lang="'+lang+'"><summary>'+q+'</summary><p>'+a+'</p></details>').join('\n');
-  return head+json({'@context':'https://schema.org','@graph':graph})+'\n'+localize(nav)+`<main class="indexed-article" id="main">
+  return multi.format(page,head+json({'@context':'https://schema.org','@graph':graph})+'\n'+localize(nav)+`<main class="indexed-article" id="main">
 <section class="page-hero"><div class="container">
 <div>
 <nav aria-label="Ruta de navegación" class="crumbs"><ol><li><a href="index.html">Inicio</a></li><li aria-current="page">Barcelona</li></ol></nav>
@@ -267,10 +272,10 @@ function render(){
 <p>${street}, 08008 Barcelona. Entre Enric Granados y Balmes. Puedes venir en FGC hasta Provença o en metro hasta Diagonal (L3 y L5).</p>
 <div class="conversion-actions booking-actions"><a href="${esc(maps)}" class="btn btn--line" target="_blank" rel="noopener">Cómo llegar · Google Maps</a><a href="contacto.html#cita-granollers">¿Prefieres Granollers?</a></div>
 <div id="faq">${faq}</div></div></section></main>
-`+localize(footer);
+`+localize(footer));
 }
 
-module.exports={format,render,llms,sitemap,publicCopy,entities};
+module.exports={format,render,llms,sitemap,publicCopy,entities,whatsapp};
 
 // Rebuild only the public surface; never touch source photographs, styles or historical reports.
 if(require.main===module){
@@ -278,9 +283,10 @@ if(require.main===module){
   const write=(file,result)=>{
     if(!fs.existsSync(path.join(root,file))||read(file)!==result)fs.writeFileSync(path.join(root,file),result);
   };
-  for(const file of files)if(file!==page&&file!==lam.page)write(file,format(file,read(file)));
+  for(const file of files)if(file!==page&&file!==lam.page&&file!==multi.carta)write(file,format(file,read(file)));
   write('llms.txt',llms(read('llms.txt')));
   write('sitemap.xml',sitemap(read('sitemap.xml')));
   write(page,render());
   write(lam.page,lam.render());
+  write(multi.carta,cartas.render());
 }

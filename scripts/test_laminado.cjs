@@ -25,8 +25,6 @@ function message(city,code){
 }
 function approved(city,code,previous){
   if(codes.includes(code))return message(city,code);
-  if(city==='barcelona'&&code==='men-laminado')return previous.replace('(45 €)','(49 €)');
-  if(city==='barcelona'&&code==='men-natural-brow')return previous.replace('(55 €)','(59 €)');
   return previous;
 }
 module.exports={file,granollers,codes,prices,bodies,message,approved};
@@ -150,7 +148,7 @@ function checkDirectory(){
       assert(line,id);
       for(const city of ['barcelona','granollers']){
         const town=city==='barcelona'?'Barcelona':'Granollers';
-        const cost=prices[city][i]+' €';
+        const cost=(id===code?prices[city][i]:[45,55][i])+' €';
         assert(line.includes(town+': '+cost),city+' · '+id);
         const local=tarifa(city,id);
         assert.equal(local.price,cost);
@@ -166,6 +164,8 @@ function checkDirectory(){
   // El lifting mantiene sus importes. La comparación cambia, no el combinado.
   for(const city of ['barcelona','granollers']){
     const separate=prices[city][1]+55;
+    assert.deepEqual(require('./tarifas.cjs').combinado(city,'korean-gaze'),
+      {price:'85 €',total:separate+' €',saving:city==='barcelona'?'29 €':'25 €'});
     for(const [code,amount] of [['lifting-sin-tinte',45],['lifting-con-tinte',55],['primera-puesta',55],['korean-gaze',85],['men-bigote',49]]){
       assert.equal(tarifa(city,code).price,amount+' €',city+' · '+code);
     }
@@ -209,7 +209,19 @@ function checkScope(){
     const expected=name===granollers?old.replaceAll(
       'elegir%20entre%20con%20tinte%20o%20sin%20tinte.%0A%0AReferencia%3A%20WEB-NOHUSKA-BROW-GRANOLLERS-',
       'elegir%20entre%20con%20tinte%20o%20sin%20tinte%20en%20Granollers.%0A%0AReferencia%3A%20WEB-NOHUSKA-BROW-GRANOLLERS-'):old;
-    assert.deepEqual(identity(html),identity(expected),name+': fotografías, vídeos y navegación');
+    const snapshot=require('./multisede.cjs').format(name,expected);
+    // Barcelona toma la navegación de la portada, que ya incluye enlaces para
+    // las dos sedes. Comprobar el destino de reserva sin cambiar su aspecto.
+    function navigation(doc){
+      if(name!=='barcelona.html')return identity(doc);
+      return identity(doc).map(item=>item
+        .replace(/ data-href-(?:granollers|barcelona)="[^"]+"/g,'')
+        .replace(/<a class="btn btn--ink" href="([^"]+)"[^>]*>Reservar<\/a>/g,(_,href)=>{
+          if(href!=='/contacto.html?sede=barcelona')assert.match(whatsapp(href),/WEB-CONSULTA-BARCELONA-/);
+          return '<a class="btn btn--ink">Reservar</a>';
+        }));
+    }
+    assert.deepEqual(navigation(html),navigation(snapshot),name+': fotografías, vídeos y navegación');
     assert.deepEqual(unrelated(nodes),unrelated(graphs(old)),name+': otras tarifas estructuradas');
     walk(nodes,n=>{
       if(n['@type']==='Offer'&&/#(?:bcn-)?(?:laminado-sin-tinte|natural-brow-con-tinte)$/.test(n.url||'')){

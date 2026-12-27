@@ -153,7 +153,7 @@ function shared(html) {
 function render() {
   const template = fs.readFileSync(path.join(__dirname, '../tratamientos/pestanas-barcelona.html'), 'utf8').replace(/\r/g, '');
   const assets = template.match(/<meta [^>]+name="theme-color"[^>]*>[^]*?(?=<link [^>]+rel="canonical")/);
-  const frame = template.match(/(<body>[^]*?<\/header>)\s*<main\b[^]*?<\/main>\s*(<footer\b[^]*<\/html>)/);
+  const frame = template.match(/(<body\b[^>]*>[^]*?<\/header>)\s*<main\b[^]*?<\/main>\s*(<footer\b[^]*<\/html>)/);
   if (!assets || !frame) throw Error('Revisar la plantilla de tratamientos de Barcelona.');
   return `<!DOCTYPE html>
 <html lang="es">

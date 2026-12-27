@@ -202,11 +202,37 @@
     return aliases[value] || value;
   }
 
+  // La sede viaja en el destino, no en las cookies, la procedencia ni el perfil de la clienta.
+  // #cita-... es una elección explícita en las páginas compartidas y en la carta de Men.
+  var pageCity = document.body && document.body.dataset && document.body.dataset.sede;
+  var mensMenu = path === "/tratamientos/nohuska-men-granollers.html";
+  var shared = pageCity === "compartida";
+  function isBranch(city) {
+    return city === "barcelona" || city === "granollers";
+  }
+  function selectedBranch() {
+    var match = /^#cita-(barcelona|granollers)$/.exec(window.location.hash);
+    var selected = new URLSearchParams(window.location.search).get("sede");
+    if (!match) return isBranch(selected) ? selected : "";
+    // Mantener la elección al saltar a otra sección o recargar, sin añadir pasos al historial.
+    if (selected !== match[1] && window.history && window.history.replaceState) {
+      try {
+        var current = new URL(window.location.href);
+        current.searchParams.set("sede", match[1]);
+        window.history.replaceState(window.history.state, "", current.href);
+      } catch (ignore) { /* El fragmento sigue identificando la sede. */ }
+    }
+    return match[1];
+  }
   function getLocation() {
+    if (mensMenu) return selectedBranch() || "granollers";
+    if (isBranch(pageCity)) return pageCity;
+    if (shared) return selectedBranch() || "sin-especificar";
     if (path.endsWith("/nohuska-partners.html")) return "sin-especificar";
     if (path.indexOf("barcelona") !== -1) return "barcelona";
     if (path.indexOf("valles-oriental") !== -1) return "valles-oriental";
     if (path.indexOf("espana") !== -1) return "espana";
+    if (!/-granollers\.html$/.test(path) && !/^\/(?:formacion|navidad-2026|opina)\.html$/.test(path)) return "sin-especificar";
     return "granollers";
   }
 
@@ -474,7 +500,7 @@
   function studioCity(link) {
     var city = link.dataset.studioCity;
     // Las páginas generales no implican una sede. Respetar las tarifas y rutas que sí la eligen.
-    if (!city && !link.dataset.freckleType && !link.dataset.smpType &&
+    if (!city && !shared && !link.dataset.freckleType && !link.dataset.smpType &&
         /^\/(?:resultados|the-soul-of-nohuska|smile|guias\/micropigmentacion-labios-curacion-cuidados)\.html$/.test(path)) {
       if (link.href.indexOf("https://wa.me/") === 0) {
         var text = new URL(link.href).searchParams.get("text") || "";
@@ -612,7 +638,7 @@
     }
   }
 
-  document.querySelectorAll('a[href^="https://wa.me/34624011715"]').forEach(function (link, index) {
+  function prepareWhatsApp(link) {
     try {
       var url = new URL(link.href);
       var message = url.searchParams.get("text") || "Hola Nohuska, quiero información.";
@@ -630,13 +656,70 @@
       }
       link.dataset.service = linkService;
       link.dataset.source = source;
-      if (!link.dataset.ctaPosition) link.dataset.ctaPosition = "whatsapp-" + (index + 1);
-      link.addEventListener("click", function () {
-        trackContactClick("click_whatsapp", "whatsapp", link, index + 1);
-      });
     } catch (error) {
       // El enlace original continúa funcionando si el navegador no admite URL.
     }
+  }
+
+  // Solo se admiten destinos publicados en el HTML: nunca se copia una URL de la consulta.
+  // Las tarifas tienen enlaces propios; el texto genérico solo añade la sede solicitada.
+  function sharedMessage(href, city) {
+    var url = new URL(href);
+    var text = (url.searchParams.get("text") || "Hola, Nohuska.")
+      .replace(/\n\nReferencia: WEB-[A-Z0-9_-]+-DIRECTO-O-DESCONOCIDO$/, "");
+    var town = city === "barcelona" ? "Barcelona ciudad" : "Granollers";
+    var street = city === "barcelona" ? "Carrer de Provença, 238, bajos 2" : "Av. de Sant Esteve, 40";
+    text = text.replace(/Granollers o Barcelona(?: ciudad)?|Barcelona(?: ciudad)? o Granollers/gi, town);
+    url.searchParams.set("text", text + "\nSede: " + town + " · " + street + ".");
+    return url.href;
+  }
+  function bindBranch() {
+    var customer = shared && !mensMenu && !/^\/(?:nohuska-partners|formacion)\.html$/.test(path);
+    var dynamic = [];
+    document.querySelectorAll('a[href]').forEach(function (link) {
+      var d = link.dataset;
+      if (d.cambioSede !== undefined || d.contactIntent === "partnership") return;
+      var wa = link.href.indexOf("https://wa.me/34624011715?") === 0;
+      var phone = link.href.indexOf("tel:") === 0;
+      var generic = customer && (wa || phone) && !isBranch(d.studioCity) &&
+        !isBranch(d.smpLocation) && !isBranch(d.freckleLocation);
+      if (!generic && !d.hrefGranollers && !d.hrefBarcelona) return;
+      var original = {href:link.href, city:d.studioCity};
+      dynamic.push(function (city) {
+        var target = city === "barcelona" ? d.hrefBarcelona : city === "granollers" ? d.hrefGranollers : "";
+        var assigned = isBranch(city) && (target || generic);
+        if (wa || phone || d.studioCity !== undefined || /google\.com\/maps/.test(original.href)) {
+          if (assigned) d.studioCity = city;
+          else if (original.city !== undefined) d.studioCity = original.city;
+          else delete d.studioCity;
+        }
+        link.href = target || (assigned && wa ? sharedMessage(original.href, city) : original.href);
+        if (wa) prepareWhatsApp(link);
+      });
+    });
+    var active;
+    function syncBranch() {
+      locationName = getLocation();
+      if (locationName === active) return;
+      active = locationName;
+      dynamic.forEach(function (apply) { apply(active); });
+      if (path === "/contacto.html" && window.dispatchEvent) {
+        window.dispatchEvent(new CustomEvent("nohuska:sede", {detail:active}));
+      }
+    }
+    syncBranch();
+    window.addEventListener("hashchange", syncBranch);
+    window.addEventListener("popstate", syncBranch);
+    window.addEventListener("pageshow", syncBranch);
+  }
+  if (shared || mensMenu) bindBranch();
+
+  document.querySelectorAll('a[href^="https://wa.me/34624011715"]').forEach(function (link, index) {
+    prepareWhatsApp(link);
+    if (!link.dataset.ctaPosition) link.dataset.ctaPosition = "whatsapp-" + (index + 1);
+    link.addEventListener("click", function () {
+      trackContactClick("click_whatsapp", "whatsapp", link, index + 1);
+    });
   });
 
   document.querySelectorAll('a[href^="tel:"]').forEach(function (link, index) {
@@ -793,13 +876,14 @@
       facialLinks.forEach(function (item) {
         var a = item.link;
         a.dataset.service = route ? route[0] : item.code;
-        if (!a.dataset.contactIntent) return;
+        if (!a.dataset.contactIntent || item.href.startsWith("tel:")) return;
         if (!route) { a.href = item.href; return; }
         var appointment = a.dataset.contactIntent === "appointment";
         var text = appointment
           ? "Hola, me gustaría solicitar cita para " + route[1] + ". ¿Qué disponibilidad tenéis?"
           : "Hola, me interesa " + route[1] + ". ¿Podría solicitar una valoración gratuita de mi piel?";
         if (id === "valoracion-piel" && !appointment) text = "Hola, me gustaría solicitar una valoración gratuita de mi piel para saber qué tratamiento facial me recomendáis.";
+        text += "\nSede: Granollers · Av. de Sant Esteve, 40.";
         var url = new URL(item.href);
         url.searchParams.set("text", text + "\n\nReferencia: " + buildReference(route[0]));
         a.href = url.toString();
@@ -821,13 +905,14 @@
       contacts.forEach(function (item) {
         var link = item.link;
         link.dataset.service = code || item.code;
-        if (!link.dataset.contactIntent) return;
+        if (!link.dataset.contactIntent || item.href.startsWith("tel:")) return;
         if (!code) { link.href = item.href; return; }
         var appointment = link.dataset.contactIntent === "appointment";
         var treatment = tint ? "tinte de pestañas sin lifting" : "Korean Gaze™ (Natural Brow™ y lifting coreano con tinte)";
         var text = appointment
           ? "Hola, quiero solicitar cita para " + treatment + (tint ? " de 10 €" : " de 85 €") + ". ¿Qué disponibilidad tenéis?"
           : "Hola, me gustaría una valoración gratuita para " + treatment + ". ¿Podríais asesorarme?";
+        text += "\nSede: Granollers · Av. de Sant Esteve, 40.";
         var url = new URL(item.href);
         url.searchParams.set("text", text + "\n\nReferencia: " + buildReference(code));
         link.href = url.toString();
@@ -842,7 +927,7 @@
       if (analyticsConsent !== "granted" || typeof window.gtag !== "function") return;
       var eventData = {
         service: link.dataset.service || service,
-        location: locationName,
+        location: studioCity(link) || locationName,
         source: source,
         campaign: campaign,
         cta_position: link.dataset.ctaPosition || "mapa-" + (index + 1),

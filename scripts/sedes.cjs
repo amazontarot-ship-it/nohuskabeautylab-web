@@ -1,5 +1,5 @@
 'use strict';
-const {tarifa}=require('./tarifas.cjs');
+const {tarifa,combinado}=require('./tarifas.cjs');
 const bcn=code=>tarifa('barcelona',code);
 function men(h){
   const codes={diseno:'men-mantenimiento',premium:'men-premium',laminado:'men-laminado','natural-brow':'men-natural-brow',bigote:'men-bigote',microblading:'men-microblading',nanoblading:'men-nanoblading',micropigmentacion:'men-microblading',capilar:'capilar-entradas'};
@@ -30,21 +30,14 @@ function men(h){
     .replace('>Carta Nohuska Men</span>','>Carta Nohuska Men · Granollers</span>');
 
   // El precio del ritual no cambia. Calcular el valor por separado en cada sede.
-  const parts={
-    signature:['men-laminado','men-facial'],
-    total:['men-laminado','men-bigote','men-facial'],
-    diamond:['men-natural-brow','men-facial','dermapen-facial']
-  };
-  h=h.replace(/<h3 id="men-(signature|total|diamond)">[^]*?<\/article>/g,(card,id)=>{
+  h=h.replace(/<h3 id="men-(essential|signature|total|diamond)">[^]*?<\/article>/g,(card,id)=>{
     const sums=city=>{
-      const amount=code=>Number(tarifa(city,code).price.replace(' €',''));
-      const sum=parts[id].reduce((total,code)=>total+amount(code),0);
-      const saving=sum-amount('men-'+id);
-      if(!Number.isFinite(saving))throw Error('Revisar el desglose de Men '+id);
-      return [sum+' €','Ahorro de '+saving+' €'];
+      const {total,saving}=combinado(city,'men-'+id);
+      return [total,'Ahorro de '+saving];
     };
     const gr=sums('granollers'),bc=sums('barcelona');
-    const values=i=>' data-men-granollers="'+gr[i]+'" data-men-barcelona="'+bc[i]+'">'+gr[i];
+    const values=i=>id==='essential'&&gr[i]===bc[i]? '>'+gr[i]:
+      ' data-men-granollers="'+gr[i]+'" data-men-barcelona="'+bc[i]+'">'+gr[i];
     return card.replace(/<s(?: data-men-[^>]*)?>\d+ €<\/s>/,'<s'+values(0)+'</s>')
       .replace(/<p class="program-val"(?: data-men-[^>]*)?>Ahorro de \d+ €<\/p>/,'<p class="program-val"'+values(1)+'</p>');
   });

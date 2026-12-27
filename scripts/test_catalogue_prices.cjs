@@ -25,14 +25,25 @@ const expected={
 const rateIds=new Set();
 const brows=require('./test_laminado.cjs');
 function checkRates(card,prices,men=false){
- const rates=[...card.matchAll(/<a href="(https:\/\/wa\.me\/[^"]+)" data-fixed-consultation="" data-rate-id="([^"]+)" data-service="([^"]+)" data-contact-intent="([^"]+)"/g)];
+ const rates=[...card.matchAll(/<a href="(https:\/\/wa\.me\/[^"]+)" data-fixed-consultation="" data-rate-id="([^"]+)" data-service="([^"]+)" data-contact-intent="([^"]+)"[^>]*>/g)];
  assert.equal(rates.length,prices.length);
- rates.forEach(([,href,id,service,intent],index)=>{
+ rates.forEach(([tag,href,id,service,intent],index)=>{
    const price=prices[index],u=new URL(href),text=u.searchParams.get('text');
    assert.equal(u.pathname,'/34624011715');
    assert(!rateIds.has(id)&&id===service&&/^[a-z0-9-]+$/.test(id),id);
    rateIds.add(id);
-   assert(text.includes('Granollers')&&!/undefined|null/.test(text),id);
+   assert.doesNotMatch(text,/undefined|null/,id);
+   if(card===smile){
+     assert(!text.includes('Granollers')&&text.includes('WEB-'+id.toUpperCase()+'-SIN-ESPECIFICAR-'),id);
+     for(const city of ['Granollers','Barcelona']){
+       const local=tag.match(new RegExp('data-href-'+city.toLowerCase()+'="([^"]+)"'))?.[1];
+       const link=new URL(local),message=link.searchParams.get('text');
+       assert.equal(link.origin+link.pathname,'https://wa.me/34624011715');
+       assert(message.includes('en '+city)&&message.includes('WEB-'+id.toUpperCase()+'-'+city.toUpperCase()+'-'),id);
+       assert(!message.includes(city==='Barcelona'?'Granollers':'Barcelona'),id);
+       assert(price==='Tras valoración'||message.includes('('+price+')'),id);
+     }
+   }else assert(text.includes('Granollers'),id);
    assert(!text.includes('Barcelona ciudad'),id+' debe solicitar cita en Granollers');
    if(men)assert(text.includes('Nohuska Men'),id);
    if(brows.codes.includes(id))assert.equal(text,brows.message('granollers',id),id);
@@ -43,6 +54,7 @@ function checkRates(card,prices,men=false){
    }else assert.equal(intent,'appointment',id);
  });
 }
+const smile=read('smile.html');
 let count=0;
 for(const [file,rows] of Object.entries(expected)){
  const html=read('tratamientos/'+file+'.html');
@@ -53,7 +65,7 @@ for(const [file,rows] of Object.entries(expected)){
   plain(m[1].match(/class="amount">([\s\S]*?)<\/span>/)[1])]);
  assert.deepEqual(actual,rows,file+': every treatment/price pair must match the owner list');count+=rows.length;
 }
-const smile=read('smile.html'),smilePrices=['55 €','80 €','105 €','125 €','65 €','85 €','95 €','Desde 125 €','Tras valoración'];
+const smilePrices=['55 €','80 €','105 €','125 €','65 €','85 €','95 €','Desde 125 €','Tras valoración'];
 assert.deepEqual([...smile.matchAll(/class="pack-price">([^<]+)<\/span>/g)].map(m=>m[1]),smilePrices);count+=smilePrices.length;
 checkRates(smile,smilePrices);
 assert.equal(rateIds.size,87);
@@ -105,6 +117,14 @@ for(const f of [...publicFiles,'llms.txt','sitemap.xml','assets/nohuska-conversi
   assert(!/extensiones de pestañas (?:en Granollers )?desde 35 €/i.test(doc),f+': precio de mantenimiento como primera puesta');
 }
 const extPage=read('tratamientos/extensiones-pestanas-granollers.html');
+for(const [city,html] of [['granollers',extPage],['barcelona',read('tratamientos/pestanas-barcelona.html')]]){
+  const {price,url}=require('./tarifas.cjs').tarifa(city,'retirada-extensiones');
+  assert.equal(price,'15 €',city+': la retirada se cobra aparte');
+  assert(html.includes('id="retirada"'),city+': enlace a la retirada');
+  const msg=new URL(url).searchParams.get('text');
+  assert(msg.includes('15 €')&&msg.includes('WEB-RETIRADA-EXTENSIONES-'+city.toUpperCase()+'-'),city);
+  assert(html.includes('href="'+url+'"'),city+': cita para la retirada a 15 €');
+}
 for(const code of ['primera-puesta','fox-eye','cat-eye','anime','medusa','natural']){
   const service='extensiones-'+code;
   const tags=[...extPage.matchAll(/<a [^>]+>/g)].map(m=>m[0]).filter(tag=>tag.includes('data-service="'+service+'"'));

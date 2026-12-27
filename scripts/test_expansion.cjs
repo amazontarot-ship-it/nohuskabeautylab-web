@@ -6,7 +6,8 @@ const read=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r/g,'');
 const facial=require('./facial_barcelona.cjs').file;
 const lam=require('./test_laminado.cjs');
 const files=['','tratamientos','guias','pecas'].flatMap(dir=>fs.readdirSync(path.join(root,dir))
- .filter(n=>n.endsWith('.html') && n!=='nohuska-partners.html').map(n=>path.posix.join(dir,n))).filter(f=>f!==facial && f!=='barcelona.html' && f!==lam.file);
+ .filter(n=>n.endsWith('.html') && n!=='nohuska-partners.html').map(n=>path.posix.join(dir,n))).filter(f=>f!==facial && f!=='barcelona.html' && f!==lam.file && f!=='tratamientos/carta-barcelona.html');
+assert.equal(read('tratamientos/carta-barcelona.html'),require('./carta_barcelona.cjs').render());
 assert.equal(read(lam.file),require('./laminado.cjs').render());
 assert(fs.existsSync(path.join(root,facial)));
 assert.equal(files.length,57);
@@ -72,15 +73,18 @@ for(const f of files){
  expected=require('./signature_freckles.cjs').metadata(f,expected);
  expected=require('./men360.cjs').metadata(f,require('./capilar_local.cjs').metadata(f,expected));
  const season=f==='navidad-2026.html'?require('./temporada.cjs'):text=>text;
- assert.deepEqual(now.match(protectedTags),season(expected).match(protectedTags),f);
+  const multi=require('./multisede.cjs');
+  assert.deepEqual(now.match(protectedTags),multi.format(f,season(expected)).match(protectedTags),f);
  const withOriginalRates=f==='tratamientos/micropigmentacion-capilar-barcelona.html'?now.replace(require('./scalp_profile.cjs').densityPrice(),''):now;
  const established=contacts(withOriginalRates).filter(t=>!attr(t,'id')?.startsWith('bcn-')&&!/^(directo-|reserva-local-)/.test(attr(t,'data-cta-position')));
  const controls=f==='tratamientos/nohuska-men-granollers.html'?require('./sedes.cjs').men(season(old)):season(old);
- const historical=contacts(require('./laminado.cjs').format(f,controls)).map(tag=>withPrice(f,tag));
+  const updated=require('./laminado.cjs').format(f,controls)
+    .replace(/<a [^>]+>/g,tag=>withPrice(f,tag));
+  const historical=contacts(multi.format(f,updated));
  if (extensions.pages.has(f)) {
    const priorBatch=require('./catalogue_history.cjs').before(f,'extensiones_local');
    const currentRates=require('./recuperacion.cjs').metadata(f,season(priorBatch));
-   assert.deepEqual(contacts(currentRates).filter(t=>!attr(t,'id')?.startsWith('bcn-')&&!/^(directo-|reserva-local-)/.test(attr(t,'data-cta-position'))),historical,f);
+   assert.deepEqual(contacts(multi.format(f,require('./laminado.cjs').format(f,currentRates))).filter(t=>!attr(t,'id')?.startsWith('bcn-')&&!/^(directo-|reserva-local-)/.test(attr(t,'data-cta-position'))),historical,f);
    const assembled=require('./capilar_local.cjs').format(f,brows.format(f,extensions.format(f,priorBatch)));
    assert.equal(now,require('./men360.cjs').format(f,assembled),f+': extensiones, cejas y enlaces por ciudad');
  } else assert.deepEqual(established,historical,f);

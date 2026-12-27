@@ -1,0 +1,14 @@
+/* Solo se carga con <noscript>. Reproduce el desplegable existente mediante
+   el foco, sin depender de un selector de sede ni de los eventos del menú. */
+.nav-item:is(:focus-within,:hover,:active) .mega[hidden]{display:grid}
+@media (max-width:1280px){
+  .header:has(.menu-toggle:focus, .nav:focus-within, .nav:active, .nav:hover) .nav{position:absolute;inset:100% 0 auto auto;width:min(420px,100%);max-width:100%;max-height:60vh;max-height:60dvh;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:0;padding:12px var(--gutter);background:var(--paper);border-bottom:1px solid var(--line);box-shadow:0 16px 30px -20px rgba(0,0,0,.3);overflow:auto;overscroll-behavior:contain}
+  .header:has(.menu-toggle:focus, .nav:focus-within, .nav:active, .nav:hover) .nav>*{min-width:0;max-width:100%}
+  .header:has(.menu-toggle:focus, .nav:focus-within, .nav:active, .nav:hover) .nav .nav-item>button{width:100%;justify-content:space-between}
+  .header:has(.menu-toggle:focus, .nav:focus-within, .nav:active, .nav:hover) .nav>a,.header:has(.menu-toggle:focus, .nav:focus-within, .nav:active, .nav:hover) .nav .nav-item>button{min-height:48px;padding:0;border-bottom:1px solid var(--line);font-size:.9rem}
+  .header:has(.menu-toggle:focus, .nav:focus-within, .nav:active, .nav:hover) .nav .mega{position:static;width:auto;grid-template-columns:1fr;padding:0;border:0;box-shadow:none}
+}
+/* En un HTML compartido, sin scripts no podemos leer la consulta ?sede.
+   El destino local debe ser explícito antes de pulsarlo. */
+body[data-sede="compartida"] a[data-href-barcelona][href*="-granollers.html"]::after{content:" · Granollers"}
+body[data-sede="compartida"] a[data-href-granollers][href*="-barcelona.html"]::after{content:" · Barcelona"}

@@ -6,8 +6,8 @@ const read=f=>fs.readFileSync(path.resolve(__dirname,'..',f),'utf8').replace(/\r
 const index=read('llms.txt').split('\n');
 const barcelonaRates={
   'MEN-PREMIUM':25,'MEN-MANTENIMIENTO':15,'MEN-FACIAL':50,'MEN-ESSENTIAL':72,
-  'MEN-SIGNATURE':90,'MEN-TOTAL':137,'MEN-DIAMOND':177,'MEN-LAMINADO':49,
-  'MEN-NATURAL-BROW':59,'MEN-BIGOTE':49,'MEN-MICROBLADING':257,'MEN-NANOBLADING':277,
+  'MEN-SIGNATURE':90,'MEN-TOTAL':137,'MEN-DIAMOND':177,'MEN-LAMINADO':45,
+  'MEN-NATURAL-BROW':55,'MEN-BIGOTE':49,'MEN-MICROBLADING':257,'MEN-NANOBLADING':277,
   'MEN-POWDER-BROWS':287,'MEN-TECNICA-MIXTA':327,'MEN-CORRECCION':350,'MEN-REPASO':50,'MEN-RETOQUE':177
 };
 const nodes=h=>[...h.matchAll(/<script type="application\/ld\+json"[^>]*>([^]*?)<\/script>/g)]

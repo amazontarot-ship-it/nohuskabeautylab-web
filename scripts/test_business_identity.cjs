@@ -19,7 +19,8 @@ const branchId='https://nohuska.com/#barcelona';
 const branchURL='https://nohuska.com/barcelona.html';
 const cityPages=files.filter(f=>f.startsWith('tratamientos/')&&f.endsWith('-barcelona.html'));
 const browsBCN=require('./test_laminado.cjs');
-assert.equal(cityPages.length,8);
+assert.equal(cityPages.length,9);
+assert(cityPages.includes('tratamientos/carta-barcelona.html'));
 assert(cityPages.includes(browsBCN.file));
 const branches=new Set([...cityPages,'barcelona.html','index.html','contacto.html','valentina.html','tratamientos/guia-tratamientos-nohuska.html']);
 for(const file of branches)assert(files.includes(file),file);
@@ -208,11 +209,11 @@ for(const file of files){
      const location=new URL(service.url);
      assert.equal(location.origin,'https://nohuska.com');
      const detail=location.pathname.slice(1);
-     assert(cityPages.includes(detail)||detail==='tratamientos/guia-tratamientos-nohuska.html',service.url);
+     assert(cityPages.includes(detail),service.url);
      assert(location.hash&&read(detail).includes('id="'+location.hash.slice(1)+'"'),service.url);
-     if(detail==='tratamientos/guia-tratamientos-nohuska.html'){
+     if(detail==='tratamientos/carta-barcelona.html'){
        const code=card.match(/\bdata-service="([^"]+)"/)[1];
-       assert.equal(location.hash,'#bcn-'+code,service.url);
+       assert.equal(location.hash,'#tarifa-'+code,service.url);
      }
      assert(card.includes('href="'+location.pathname+location.hash+'"'),service.name);
      assert.equal(rate.priceCurrency,'EUR');
@@ -248,6 +249,36 @@ for(const file of files){
      if(browsBCN.codes.includes(code))assert.equal(msg,browsBCN.message('barcelona',code));
      else assert(msg.includes('('+amount+' €)')&&msg.includes('WEB-'+code.toUpperCase()+'-BARCELONA-'),option);
    }
+   continue;
+ }
+ if(file==='tratamientos/carta-barcelona.html'){
+   assert.equal(html.replace(/\r/g,''),require('./carta_barcelona.cjs').render(),file);
+   const services=nodes.filter(n=>n['@type']==='Service');
+   const catalog=nodes.find(n=>n['@type']==='OfferCatalog');
+   assert.equal(services.length,88); // 87 tratamientos y la retirada independiente.
+   assert.deepEqual(catalog.itemListElement.map(o=>o['@id']),services.map(s=>s.offers['@id']));
+   const rows=new Map([...html.matchAll(/<li id="tarifa-([^"]+)">([^]*?)<\/li>/g)].map(([,id,row])=>[id,row]));
+   assert.equal(rows.size,88);
+   for(const service of services){
+     const code=service['@id'].split('#servicio-')[1],row=rows.get(code);
+     assert(row,code);
+     const {offers:offer}=service;
+     const price=offer.priceSpecification?.minPrice??offer.price;
+     assert.equal(service.provider['@id'],branchId);
+     assert.equal(offer.seller['@id'],branchId);
+     assert.equal(offer.url,'https://nohuska.com/'+file+'#tarifa-'+code);
+     assert(row.includes('href="'+require('./tarifas.cjs').tarifa('barcelona',code).url+'"')&&row.includes('data-rate-id="'+code+'"'),code);
+     const cost=plain(row.match(/<a [^>]+>(.*?)<\/a>/)[1]);
+     if(code==='signature-smile'){
+       assert.equal(cost,'Tras valoración');
+       assert.equal(price,undefined);
+     }else{
+       assert.equal((offer.priceSpecification||offer).priceCurrency,'EUR',code);
+       assert.equal(cost==='Gratis'?0:Number(cost.replace(/\D/g,'')),Number(price),code);
+       assert.equal(cost.startsWith('Desde '),Boolean(offer.priceSpecification),code);
+     }
+   }
+   assert(rows.get('korean-gaze').includes('Por separado, 114 € · Ahorro de 29 €'));
    continue;
  }
  if(file===browsBCN.file){
@@ -359,7 +390,12 @@ for(const file of files){
      }
      const locations=nodes.find(x=>x['@type']==='FAQPage').mainEntity.find(x=>x.name==='¿Nohuska está en Barcelona ciudad?');
      assert.match(locations.acceptedAnswer.text,/^Sí\. Nohuska Beauty Lab tiene estudio en Barcelona ciudad y en Granollers/);
-     for(const image of service.subjectOf)assert(main.includes('href="'+image.url.slice('https://nohuska.com'.length)+'"'),image.url);
+     for(const image of service.subjectOf){
+       const target=new URL(image.url);
+       assert.equal(target.origin,'https://nohuska.com');
+       target.searchParams.set('sede','barcelona');
+       assert(main.includes('href="'+target.pathname+target.search+target.hash+'"'),image.url);
+     }
    }
    if(freckles){
      const local=city||file.endsWith('micropigmentacion-pecas-granollers.html');
@@ -619,7 +655,16 @@ for(const file of [new URL(facialURL).pathname.slice(1),'tratamientos/limpieza-f
  const html=read(file),hero=html.split('<main')[1].split('</section>')[0];
  const buttons=[...hero.matchAll(/<a class="btn [^>]+>/g)].map(m=>m[0]);
  assert.equal(buttons.length,2);
- const find=intent=>new URL(buttons.find(b=>b.includes('data-contact-intent="'+intent+'"')).match(/href="([^"]+)"/)[1]);
+ const guide=file.startsWith('guias/');
+ const find=(intent,attr=guide&&intent==='appointment'?'data-href-granollers':'href')=>new URL(
+   buttons.find(b=>b.includes('data-contact-intent="'+intent+'"')).match(new RegExp(' '+attr+'="([^"]+)"'))[1]);
+ if(guide){
+   const bc=find('appointment','data-href-barcelona');
+   assert.equal(bc.origin+bc.pathname,'https://wa.me/34624011715');
+   assert.match(bc.searchParams.get('text'),/50 € en Barcelona ciudad.*\n\nReferencia: WEB-KBEAUTY-BARCELONA-/);
+   assert.match(find('valuation').searchParams.get('text'),/WEB-LIMPIEZA-FACIAL-SIN-ESPECIFICAR-/);
+   assert.match(find('appointment','href').searchParams.get('text'),/WEB-KBEAUTY-SIN-ESPECIFICAR-/);
+ }
  const wa=find('appointment');
  assert.equal(wa.href,ritual.potentialAction.target);
  assert.equal(wa.origin+wa.pathname,'https://wa.me/34624011715');
@@ -684,7 +729,8 @@ for(const [i,request] of requests.entries()){
 assert.match(liftingHtml,/55 € con tinte vegano incluido o 45 € sin tinte/);
 assert.match(liftingHtml,/5 % de sus beneficios/);
 for(const doc of [results,read('tratamientos/pestanas-granollers.html')]){
- assert(doc.includes('href="'+new URL(liftingUrl).pathname+'#lifting-con-tinte" style="text-decoration:inherit">Lifting coreano con tinte</a>'));
+ assert(doc.replace(/ data-href-(?:granollers|barcelona)="[^"]+"/g,'')
+   .includes('href="'+new URL(liftingUrl).pathname+'#lifting-con-tinte" style="text-decoration:inherit">Lifting coreano con tinte</a>'));
 }
 const comparison=gallery.itemListElement.find(e=>e.url.endsWith('#resultado-1')).item;
 const nano=services.find(s=>s.url===pmu+'#nanoblading');
@@ -767,5 +813,12 @@ for(const file of ['index.html','resultados.html','valentina.html','the-soul-of-
 assert.equal(read('smile.html').slice(read('smile.html').indexOf('<header')).replace(/\r/g,''),baseline('smile.html').slice(baseline('smile.html').indexOf('<header')).replace(/\r/g,''),'Smile visible design and content unchanged');
 const desktopMenu='a#dark-lips[data-fixed-consultation],a#korean-gaze[data-fixed-consultation]{scroll-margin-top:var(--header-h,76px)}\n@media (min-width:1281px){\n  .nav>a,.nav-item>button{white-space:nowrap;padding-inline:clamp(4px,calc(5vw - 60px),14px)}\n}\n';
 assert.equal(read('assets/rediseno/css/site.css').replace(/\r/g,''),baseline('assets/rediseno/css/site.css').replace(/\r/g,'').replace('@media (max-width:1280px){',desktopMenu+'@media (max-width:1280px){'));
-assert.equal(read('assets/rediseno/js/site.js').replace(/\r/g,''),baseline('assets/rediseno/js/site.js').replace(/\r/g,''));
-console.log('PASS: '+files.length+' pages checked for business identity, structured service facts/prices, authentic Maps links and visible FAQ; approved identity pages/CSS/JS unchanged.');
+// Se autoriza adaptar la carga del mapa a la sede, no el resto del comportamiento.
+const script='assets/rediseno/js/site.js',js=read(script).replace(/\r/g,'');
+const mapBlock=/\/\/ Google map only after an explicit click[^]*?(?=\/\/ Google reviews through)/;
+assert.equal(js.replace(mapBlock,''),baseline(script).replace(/\r/g,'').replace(mapBlock,''));
+const mapJS=js.match(mapBlock)[0];
+assert(mapJS.includes('nohuska:sede')&&mapJS.includes(street)&&mapJS.includes('Granollers'));
+assert.match(mapJS,/button\.addEventListener\("click"[^]*?document\.createElement\("iframe"\)[^]*?https:\/\/www\.google\.com\/maps\?q=/);
+assert(mapJS.includes('width:100%;height:320px;border:0;border-radius:10px'));
+console.log('PASS: '+files.length+' pages checked for business identity, structured service facts/prices, authentic Maps links and visible FAQ; approved identity, CSS and map activation preserved.');

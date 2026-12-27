@@ -23,7 +23,7 @@ for(const file of pages){
   const expected=local?before.replaceAll('Nanoblading%20manual%20en%20Barcelona%20ciudad.', 'Nanoblading%20manual%20%28277%20%E2%82%AC%29%20en%20Barcelona%20ciudad.'):before;
   const added=contacts(h).filter(tag=>/data-cta-position="directo-(faq-microblading|caso-microblading|nanoblading|cita-nanoblading)"/.test(tag));
   assert.equal(added.length,manual?2:0,file);
-  assert.deepEqual(contacts(h).filter(tag=>!added.includes(tag)),contacts(expected),file);
+  assert.deepEqual(contacts(h).filter(tag=>!added.includes(tag)),contacts(require('./multisede.cjs').format(file,expected)),file);
   const nodes=[...h.matchAll(/<script type="application\/ld\+json">([^]*?)<\/script>/g)].flatMap(([,raw])=>{
     const d=JSON.parse(raw);
     return d['@graph']||[d];

@@ -20,7 +20,10 @@ assert(files.includes(facial));
 assert(files.includes('barcelona.html'));
 const brows=require('./test_laminado.cjs');
 assert(files.includes(brows.file));
-assert.equal(files.length,61);
+assert.equal(files.length,62);
+const carta='tratamientos/carta-barcelona.html';
+assert(files.includes(carta));
+let linksBarcelona=0;
 const barcelonaIntents=[];
 const barcelonaRates=new Map(),approvedRates=new Map();
 const amounts=message=>(message.match(/(?:desde |\+)?\d+(?:[.,]\d+)? €|gratis/ig)||[]).map(t=>t.toLowerCase());
@@ -94,8 +97,28 @@ for(const file of files){
     const city=attr(tag,'data-studio-city')||attr(tag,'data-smp-location')||attr(tag,'data-freckle-location');
     const market=markets.find(m=>ref===service.toUpperCase()+'-'+m+'-DIRECTO-O-DESCONOCIDO');
     assert(market,label+': servicio, mercado u origen no válidos');
-    if(city)assert.equal(market,city.toUpperCase(),label+': ciudad de atribución');
-    if(file==='barcelona.html'){
+    // Vallès Oriental identifica la procedencia; la cita corresponde a Granollers.
+    if(market==='VALLES-ORIENTAL'){
+      assert.match(file,/-valles-oriental\.html$/);
+      assert.equal(city,'granollers',label);
+      assert.match(body,/Granollers/i,label);
+    }else if(city)assert.equal(market,city.toUpperCase(),label+': ciudad de atribución');
+    if(file===carta){
+      linksBarcelona++;
+      assert.equal(city,'barcelona',label);
+      assert.match(body,/Barcelona/);
+      assert.doesNotMatch(body,/Granollers/i);
+      if(rate!==undefined){
+        const approved=tarifa('barcelona',rate);
+        assert.equal(service,rate,label);
+        assert.equal(attr(tag,'data-contact-intent'),approved.intent,label);
+        assert.equal(href,approved.url,label);
+        assert.equal(ids.get('tarifa-'+rate),1,label);
+        assert(!prices.has(rate),label);
+        prices.add(rate);
+      }
+      continue;
+    }else if(file==='barcelona.html'){
       assert.equal(city,'barcelona',label);
       assert.match(body,/Barcelona/);
       assert.doesNotMatch(body,/Granollers/i);
@@ -145,12 +168,14 @@ for(const file of files){
       const local=new URL(line.match(/\[WhatsApp Granollers\]\(([^)]+)\)/)[1]);
       assert.equal(local.origin+local.pathname,'https://wa.me/34624011715');
       assert.deepEqual([...local.searchParams.keys()],['text']);
-      assert.equal(local.searchParams.get('text'),message,label+': contacto Granollers distinto de la carta');
+      const gr=file==='smile.html'?new URL(attr(tag,'data-href-granollers')).searchParams.get('text'):message;
+      assert.equal(local.searchParams.get('text'),gr,label+': contacto Granollers distinto de la carta');
       assert.equal(line.split('[WhatsApp Granollers]').length,2,label+': contacto duplicado');
       const alternate=new URL(line.match(/\[WhatsApp Barcelona\]\(([^)]+)\)$/)[1]);
       assert.equal(alternate.origin+alternate.pathname,'https://wa.me/34624011715');
       assert.deepEqual([...alternate.searchParams.keys()],['text']);
       const bcn=alternate.searchParams.get('text');
+      if(file==='smile.html')assert.equal(new URL(attr(tag,'data-href-barcelona')).searchParams.get('text'),bcn,label);
       assert.match(bcn,brows.codes.includes(service)?/Barcelona/:/Barcelona ciudad/);
       assert.doesNotMatch(bcn,/granollers/i);
       assert.equal(bcn,messagesBarcelona.get(service),label+': mensaje de Barcelona distinto de su última tarifa publicada');
@@ -170,7 +195,8 @@ for(const file of files){
       places.add(chosen);
     }
   }
-  assert.equal(prices.size,cards.get(file)||0,file+': número de tarifas');
+  if(file===carta)assert.deepEqual(prices,new Set([...messagesBarcelona.keys(),'retirada-extensiones']),file);
+  else assert.equal(prices.size,cards.get(file)||0,file+': número de tarifas');
   if(cards.has(file)){
     assert.deepEqual(places,new Set(towns),file+': faltan citas por estudio');
     cityLinks+=places.size;
@@ -188,7 +214,7 @@ assert.equal(barcelonaRates.size,12);
 const catalogueCodes={'pelo-a-pelo':'primera-puesta','freckles-barcelona':'signature-freckles','limpieza-facial':'kbeauty'};
 for(const [service,values] of barcelonaRates)assert.deepEqual(values,approvedRates.get(catalogueCodes[service]||service),service+': precio de Barcelona distinto de la carta');
 assert(browLinks>=3);
-assert.equal(total-feedback-professional-direct-facialLinks-browLinks-barcelonaIntents.length-barcelonaRates.size,674); // + tarifa de densidad femenina en Barcelona
+assert.equal(total-feedback-professional-direct-facialLinks-browLinks-barcelonaIntents.length-barcelonaRates.size-linksBarcelona,675); // + retirada en la FAQ de Barcelona
 assert.equal(cityLinks,16);
 assert.equal(feedback,1);
 assert(withRoutes>=55,'Han desaparecido enlaces de contacto de una página');

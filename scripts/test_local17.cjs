@@ -18,15 +18,18 @@ const graph = (f,html=read(f))=>[...html.matchAll(/<script type="application\/ld
 const baseline = '0e2557a8f147d1e61acfd90abc6204058f101095';
 const urls = [...read('sitemap.xml').matchAll(/<loc>https:\/\/nohuska\.com\/([^<]*)<\/loc>/g)]
   .map(m=>m[1]||'index.html');
-assert.equal(urls.length,56);
-assert.equal(new Set(urls).size,56);
+assert.equal(urls.length,57);
+assert.equal(new Set(urls).size,57);
+const carta='tratamientos/carta-barcelona.html';
+assert(urls.includes(carta));
+assert.equal(read(carta),require('./carta_barcelona.cjs').render());
 assert(urls.includes(facial.file));
 assert(urls.includes('barcelona.html'));
 assert.equal(read('barcelona.html'),bcn.render());
 const browsBCN=require('./test_laminado.cjs').file;
 assert(urls.includes(browsBCN));
 assert.equal(read(browsBCN),require('./laminado.cjs').render());
-const established = urls.filter(f=>f!=='barcelona.html'&&f!==browsBCN);
+const established = urls.filter(f=>f!=='barcelona.html'&&f!==browsBCN&&f!==carta);
 const files = established.filter(f=>f!==facial.file).concat('sitemap.xml');
 // Verificar cada lote contra la versión publicada antes de aplicar el siguiente.
 function snapshot(revision,paths) {
@@ -59,7 +62,7 @@ for(const [file,before] of liftBefore){
   const withFallback=require('./recuperacion.cjs').format(file,extensions.format(file,before));
   assert.equal(bodyWithoutAnswers(read(file)),bodyWithoutAnswers(bcn.format(file,withFallback)),'Misma interfaz: '+file);
   const contacts=h=>h.match(/<a [^>]+href="(?:tel:|https:\/\/wa.me\/)[^>]+>[^]*?<\/a>/g);
-  assert.deepEqual(contacts(read(file)),contacts(withFallback),'Mismas reservas: '+file);
+  assert.deepEqual(contacts(read(file)),contacts(require('./multisede.cjs').format(file,withFallback)),'Mismas reservas por sede: '+file);
 }
 // La plantilla compartida de pestañas ya incorpora el pie actualizado de las dos sedes.
 assert.equal(bcn.format(facial.file,bookings.get(facial.file)),bcn.format(facial.file,facial.renderBase()));
@@ -79,7 +82,10 @@ function checkLink(href) {
   const url = new URL(href,site);
   assert.equal(url.origin,'https://nohuska.com');
   const target=url.pathname.slice(1)||'index.html';
-  assert(urls.includes(target),target);
+  if(['aviso-legal.html','cookies.html','privacidad.html','opina.html'].includes(target)){
+    assert(!urls.includes(target));
+    assert.match(read(target),/<meta name="robots" content="noindex,follow"/);
+  }else assert(urls.includes(target),target);
   if (url.hash) assert.equal(read(target).split(' id="'+url.hash.slice(1)+'"').length,2,href);
 }
 for (const file of files) {

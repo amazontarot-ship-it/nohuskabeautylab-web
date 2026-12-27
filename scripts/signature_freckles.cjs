@@ -55,6 +55,7 @@ function editorial(file,m){
   // Conservar los títulos y la composición de las fichas que ya posicionan.
   function edit(before,after){
     if(m.includes(after)||m.includes(require('./barcelona.cjs').publicCopy(after)))return;
+    if(m.includes(require('./multisede.cjs').format(file,require('./barcelona.cjs').publicCopy(after))))return;
     if(m.split(before).length!==2)throw Error('Revisar texto en '+file+': '+before.slice(0,65));
     m=m.replace(before,after);
   }
@@ -138,6 +139,7 @@ function editorial(file,m){
       'El lunar de la suerte es un detalle estético nuevo, sobre piel sana. No pigmentamos lunares existentes ni lesiones. Si te preocupa una mancha, consulta con dermatología antes de pedir una '+link(face+'#valoracion-lunares','valoración de diseño')+'.');
   }
   if(file===results){
+    if(m.includes('href="/'+guide+'#estudios-pecas"'))return m;
     edit('href="/'+gran+'#signature-freckles" style="color:inherit;text-decoration:inherit">Signature Freckles</a>',
       'href="/'+guide+'#estudios-pecas" style="color:inherit;text-decoration:inherit">Signature Freckles</a>');
   }
@@ -215,7 +217,8 @@ function format(file,original){
   const main=h.match(/<main\b[^]*?<\/main>/)[0];
   const answers=new Map([...main.matchAll(/<details\b[^>]*>\s*<summary[^>]*>([^]*?)<\/summary>([^]*?)<\/details>/g)]
     .map(([,q,a])=>[plain(q),plain(a)]));
-  const related=[...main.matchAll(/href="\/((?:tratamientos|pecas|guias)\/[^"]*(?:freckles|pecas)[^"]*|resultados\.html#resultado-10)"/g)]
+  const canonicalMain=main.replace(/ data-href-(?:granollers|barcelona)="[^"]*"/g,'').replace(/\?sede=(?:granollers|barcelona)(?=["#])/g,'');
+  const related=[...canonicalMain.matchAll(/href="\/((?:tratamientos|pecas|guias)\/[^"]*(?:freckles|pecas)[^"]*|resultados\.html#resultado-10)"/g)]
     .map(m=>base+m[1]).filter(x=>!x.startsWith(base+file));
   const video=stills.has(file);
   if(video&&!main.includes('poster="'+new URL(poster).pathname+'"'))throw Error('Revisar el póster: '+file);

@@ -128,9 +128,9 @@ const cartas = {
     text: "Hola, Nohuska. Me interesa Nohuska Men · Mantenimiento de cejas masculino {tarifa} en {ciudad}. Quisiera pedir cita. ¿Qué disponibilidad tenéis?" },
   'men-premium': { granollers: '25 €', barcelona: '25 €', intent: 'appointment', name: "Diseño de cejas masculino Premium",
     text: "Hola, Nohuska. Me interesa Nohuska Men · Diseño de cejas masculino Premium {tarifa} en {ciudad}. Quisiera pedir cita. ¿Qué disponibilidad tenéis?" },
-  'men-laminado': { granollers: '45 €', barcelona: '49 €', intent: 'appointment', name: "Laminado de cejas masculino",
+  'men-laminado': { granollers: '45 €', barcelona: '45 €', intent: 'appointment', name: "Laminado de cejas masculino",
     text: "Hola, Nohuska. Me interesa Nohuska Men · Laminado de cejas masculino sin tinte {tarifa} en {ciudad}. Quisiera pedir cita. ¿Qué disponibilidad tenéis?" },
-  'men-natural-brow': { granollers: '55 €', barcelona: '59 €', intent: 'appointment', name: "Laminado con tinte híbrido",
+  'men-natural-brow': { granollers: '55 €', barcelona: '55 €', intent: 'appointment', name: "Laminado con tinte híbrido",
     text: "Hola, Nohuska. Me interesa Nohuska Men · Laminado masculino con tinte híbrido {tarifa} en {ciudad}. Quisiera pedir cita. ¿Qué disponibilidad tenéis?" },
   'men-bigote': { granollers: '49 €', barcelona: '49 €', intent: 'appointment', name: "Laminado o alisado de bigote",
     text: "Hola, Nohuska. Me interesa Nohuska Men · Laminado o alisado de bigote {tarifa} en {ciudad}. Quisiera pedir cita. ¿Qué disponibilidad tenéis?" },
@@ -177,8 +177,15 @@ const cartas = {
   'signature-smile': { granollers: 'Tras valoración', barcelona: 'Tras valoración', intent: 'valuation', name: "Signature Smile",
     text: "Hola, Nohuska. Me interesa Nohuska Smile · Signature Smile · Diseño exclusivo en {ciudad}. Quisiera solicitar una valoración previa. ¿Qué disponibilidad tenéis?" }
 };
+// La retirada tiene reserva y tarifa propias en la FAQ, fuera de las 87 filas de la carta.
+const adicionales={
+  'retirada-extensiones':{granollers:'15 €',barcelona:'15 €',intent:'appointment',name:'Retirada de extensiones',
+    text:'Hola, Nohuska. Quiero reservar Retirada de extensiones · {importe} en {ciudad}. ¿Qué disponibilidad tenéis?'}
+};
+const codigos=Object.freeze(Object.keys(cartas));
+const codigosAdicionales=Object.freeze(Object.keys(adicionales));
 function tarifa(city,code){
-  const row=cartas[code];
+  const row=cartas[code]||adicionales[code];
   const town={barcelona:'Barcelona ciudad',granollers:'Granollers'}[city];
   if(!town || !row?.[city]) throw Error('Falta tarifa local: '+city+'/'+code);
   const price=row[city];
@@ -190,4 +197,34 @@ function tarifa(city,code){
     .replaceAll('(','%28').replaceAll(')','%29');
   return {code,name:row.name,intent:row.intent,price,url};
 }
-module.exports={tarifa};
+// Solo se recalcula la comparación: el precio de cada pack se aprueba por separado.
+const componentes={
+  'korean-gaze':['natural-brow-con-tinte','lifting-con-tinte'],
+  'men-essential':['men-premium','men-facial'],
+  'men-signature':['men-laminado','men-facial'],
+  'men-total':['men-laminado','men-bigote','men-facial'],
+  'men-diamond':['men-natural-brow','men-facial','dermapen-facial'],
+  'pack-duo':Array(2).fill('lunar'),
+  'pack-fortuna':Array(3).fill('lunar'),
+  'silk-skin-ritual':['kbeauty','silk-skin-ritual-complemento'],
+  'luxury-skin-journey':['silk-skin-ritual','dermapen-facial'],
+  'diamond-skin-journey':['silk-skin-ritual',...Array(3).fill('dermapen-facial'),'skin-consulting'],
+  'dermapen-3':Array(3).fill('dermapen-facial'),
+  'dermapen-5':Array(5).fill('dermapen-facial'),
+  'bono-hydra-lips':Array(3).fill('hydra-lips'),
+  'bono-hydra-lips-color':Array(3).fill('hydra-lips-color')
+};
+const combinaciones=Object.freeze(Object.keys(componentes));
+function combinado(city,code){
+  if(!combinaciones.includes(code))throw Error('Falta el desglose de '+code);
+  const amount=id=>{
+    const price=tarifa(city,id).price;
+    if(!/^\+?\d+ €$/.test(price))throw Error('Precio no fijo en '+city+'/'+id);
+    return Number(price.replace(' €',''));
+  };
+  const total=componentes[code].reduce((sum,id)=>sum+amount(id),0);
+  const price=amount(code);
+  if(total<price)throw Error('Revisar el ahorro de '+city+'/'+code);
+  return {price:price+' €',total:total+' €',saving:(total-price)+' €'};
+}
+module.exports={tarifa,codigos,codigosAdicionales,combinaciones,combinado};

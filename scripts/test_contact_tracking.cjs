@@ -74,6 +74,7 @@ function createPage(options = {}) {
     getElementById(id) { return elements.find(element => element.id === id && !element.removed) || null; },
     querySelector(selector) { return fixture ? fixture.query(selector) : { name: "heading" }; },
     querySelectorAll(selector) {
+      if (selector === "a[href]") return elements.filter(el => el.tagName === "a" && el.href);
       if (fixture && selector === ".header-cta a, .mobile-bar a, a.wa-float") return fixture.sticky;
       if (fixture && selector.includes('a[href^="https://wa.me/')) return fixture.wa;
       if (fixture && selector.includes('a[href^="tel:')) return fixture.tel;
@@ -88,10 +89,12 @@ function createPage(options = {}) {
       return [];
     }
   };
+  if (options.sede) document.body.dataset.sede = options.sede;
   const window = {
     addEventListener(type,fn) { (listeners[type] ||= []).push(fn); },
     IntersectionObserver: options.observer,
     location,
+    history: { replaceState(state, title, url) { location.href = url; } },
     localStorage: storage({ nohuska_analytics_consent: options.consent, "nohuska-consent": options.prototypeConsent }, options.blockLocal),
     sessionStorage: storage(options.session, options.blockSession)
   };
@@ -101,6 +104,7 @@ function createPage(options = {}) {
   return {
     window, document, wa, phone, booksy, maps, run,
     fixture,
+    navigate(url, type) { location.href = url; (listeners[type] || []).forEach(fn=>fn()); },
     hash(id) { location.hash=id; (listeners.hashchange || []).forEach(fn=>fn()); },
     events: () => (window.dataLayer || []).filter(entry => entry[0] === "event"),
     choose(value) {
@@ -112,6 +116,9 @@ function createPage(options = {}) {
     scripts: () => document.head.children.filter(element => element.tagName === "script")
   };
 }
+
+module.exports = createPage;
+if (require.main !== module) return;
 
 let observer;
 class TestObserver {
@@ -232,8 +239,10 @@ const barcelonaSession = createPage({url:profileURL, consent:"granted"}).window.
 const treatments = path.join(__dirname, "../tratamientos");
 const barcelonaDetails = fs.readdirSync(treatments).filter(file => file.endsWith("-barcelona.html"));
 const laminatedFile=path.basename(require('./test_laminado.cjs').file);
-assert.equal(barcelonaDetails.length,8);
+assert.equal(barcelonaDetails.length,9);
 assert(barcelonaDetails.includes(laminatedFile));
+assert(barcelonaDetails.includes("carta-barcelona.html"));
+let catalogueContacts=0;
 let laminatedContacts=0;
 let detailContacts = 0;
 for (const file of barcelonaDetails) {
@@ -250,10 +259,12 @@ for (const file of barcelonaDetails) {
     assert.equal(new URL(next.wa.href).searchParams.get("text"),
       message.replace(/DIRECTO-O-DESCONOCIDO$/,"GOOGLE-MAPS-PERFIL_EMPRESA_BARCELONA"),file);
     if(file===laminatedFile)laminatedContacts++;
+    else if(file==="carta-barcelona.html")catalogueContacts++;
     else detailContacts++;
   }
 }
-assert.equal(detailContacts,102);
+assert.equal(detailContacts,103);
+assert.equal(catalogueContacts,92);
 assert(laminatedContacts>=3);
 // Seis recorridos reales con fuente de IA. El DOM simulado no envía tráfico
 // ni convierte un clic o un inicio de reserva en una solicitud recibida.

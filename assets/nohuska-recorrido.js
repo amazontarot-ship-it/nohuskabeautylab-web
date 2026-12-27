@@ -64,6 +64,9 @@
     var url = new URL(href);
     var parts = url.searchParams.get("text").split("\n\nReferencia: ");
     var town = city === "barcelona" ? "Barcelona ciudad" : "Granollers";
+    if (city === "barcelona") {
+      parts[0] = parts[0].replace(/\nSede: Granollers[^\n]*/, "\nSede: Barcelona ciudad · Carrer de Provença, 238, bajos 2.");
+    }
     parts[0] = parts[0].replace(/\bGranollers\b/g, town);
     if (!parts[0].includes(town)) parts[0] += "\nCiudad: " + town + ".";
     if (parts[1]) parts[1] = parts[1].replace("-GRANOLLERS-", "-" + city.toUpperCase() + "-");
@@ -73,8 +76,8 @@
   function selectTown() {
     if (!switchTown) return;
     var hash = window.location.hash;
-    if (choice.dataset.studioCity && hash !== "#cita-barcelona" && hash !== "#cita-granollers" && hash) return;
-    var bcn = hash === "#cita-barcelona";
+    var linked = new URL(window.location.href || "https://nohuska.com/").searchParams.get("sede");
+    var bcn = hash === "#cita-barcelona" || (hash !== "#cita-granollers" && linked === "barcelona");
     var city = bcn ? "barcelona" : "granollers";
     choice.dataset.studioCity = city;
     Array.from(choice.options).forEach(function (option) {
@@ -131,6 +134,8 @@
     });
     selectTown();
     window.addEventListener("hashchange", selectTown);
+    window.addEventListener("popstate", selectTown);
+    window.addEventListener("pageshow", selectTown);
   }
   window.addEventListener("hashchange", followSection);
   window.addEventListener("pageshow", update);

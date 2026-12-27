@@ -10,7 +10,10 @@ function format(html){
   };
   const bcn='pestanas-barcelona.html#', lips='micropigmentacion-labios-barcelona.html#';
   const swap=(from,to)=>{
-    if(html.includes(to)||html.includes(to.replace('En Granollers y Barcelona ciudad, elige','En Granollers y <a href="/barcelona.html">Barcelona ciudad</a>, elige')))return;
+    // Los destinos alternativos son atributos añadidos después de esta fase.
+    // Ignorarlos solo en la comparación: se conservan intactos en la guía.
+    const current=html.replace(/ data-(?:cambio-sede|href-granollers|href-barcelona)="[^"]*"/g,'');
+    if(current.includes(to)||current.includes(to.replace('En Granollers y Barcelona ciudad, elige','En Granollers y <a href="/barcelona.html">Barcelona ciudad</a>, elige')))return;
     if(html.split(from).length!==2)throw Error('Revisar la guía de tratamientos: '+from);
     html=html.replace(from,()=>to);
   };

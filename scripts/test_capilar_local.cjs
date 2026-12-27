@@ -115,7 +115,7 @@ const gallery=nodes('resultados.html').find(n=>n['@type']==='ItemList');
 for(const id of [13,14]){
   const example=home+'resultados.html#resultado-'+id;
   const item=gallery.itemListElement.find(c=>c.url===example).item;
-  assert(guide.relatedLink.includes(example)&&intro.includes('/resultados.html#resultado-'+id));
+  assert(guide.relatedLink.includes(example)&&intro.includes('/resultados.html?sede=barcelona#resultado-'+id));
   assert(female.image.includes(item.contentUrl)&&!item.contentLocation);
   assert.deepEqual(item.about.map(x=>x['@id']),[service,home+g+'#capilar-femenino']);
 }

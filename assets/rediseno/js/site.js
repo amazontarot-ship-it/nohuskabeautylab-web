@@ -75,15 +75,31 @@ document.querySelectorAll(".filters").forEach(group => {
 // Consent and contact measurement share the existing nohuska-conversiones.js controller.
 
 // Google map only after an explicit click, so no data reaches Google by just visiting.
-document.querySelectorAll("[data-map-load]").forEach(button => button.addEventListener("click", () => {
-  const frame = document.createElement("iframe");
-  frame.src = "https://www.google.com/maps?q=Nohuska+Beauty+Lab,+Avinguda+Sant+Esteve+40,+Granollers&output=embed";
-  frame.title = "Mapa: Nohuska Beauty Lab en Granollers";
-  frame.loading = "lazy";
-  frame.referrerPolicy = "no-referrer-when-downgrade";
-  frame.style.cssText = "width:100%;height:320px;border:0;border-radius:10px";
-  button.closest("[data-map]").replaceChildren(frame);
-}));
+document.querySelectorAll("[data-map-load]").forEach(button => {
+  const box = button.closest("[data-map]");
+  const label = document.querySelector("[data-map-title]");
+  const placeholder = Array.from(box.childNodes);
+  let barcelona = false;
+  window.addEventListener("nohuska:sede", event => {
+    const next = event.detail === "barcelona";
+    if (next === barcelona) return;
+    barcelona = next;
+    if (label) label.textContent = barcelona ? "Mapa de Barcelona" : "Mapa de Granollers";
+    // No conservar un mapa de la otra sede ni cargar Google sin otro clic.
+    box.replaceChildren(...placeholder);
+  });
+  button.addEventListener("click", () => {
+    const frame = document.createElement("iframe");
+    const place = barcelona ? "Carrer de Provença, 238, bajos 2, 08008 Barcelona" :
+      "Nohuska Beauty Lab, Avinguda Sant Esteve 40, Granollers";
+    frame.src = "https://www.google.com/maps?q=" + encodeURIComponent(place) + "&output=embed";
+    frame.title = "Mapa: Nohuska Beauty Lab en " + (barcelona ? "Barcelona" : "Granollers");
+    frame.loading = "lazy";
+    frame.referrerPolicy = "no-referrer-when-downgrade";
+    frame.style.cssText = "width:100%;height:320px;border:0;border-radius:10px";
+    box.replaceChildren(frame);
+  });
+});
 
 // Google reviews through the official Places API (New). Only on request, then remembered, so no visitor data reaches Google by default.
 (() => {

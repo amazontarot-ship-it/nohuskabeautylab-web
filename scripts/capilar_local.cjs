@@ -118,6 +118,7 @@ function format(file,h){
  h=h.replace(/<main\b[^]*?<\/main>/,m=>{
    for(const [original,next,previous] of editorial[file]){
      if(m.includes(next)||m.includes(require('./barcelona.cjs').publicCopy(next)))continue;
+     if(m.includes(require('./multisede.cjs').format(file,require('./barcelona.cjs').publicCopy(next))))continue;
      const old=previous&&m.includes(previous)?previous:original;
      if(!m.includes(old))throw Error(file+': falta el texto de referencia '+old.slice(0,55));
      m=m.replace(old,next);
@@ -125,7 +126,7 @@ function format(file,h){
    return m;
  });
  const local=file===bcn||file===gran;
- const body=h.split('<main').pop().split('</main>')[0];
+ const body=h.split('<main').pop().split('</main>')[0].replace(/\?sede=(?:granollers|barcelona)(?=["#])/g,'');
  const links=[...body.matchAll(/<a [^>]+>/g)].map(t=>t[0]);
  const get=(a,k)=>a.match(new RegExp(' '+k+'="([^"]*)"'))?.[1];
  const url=root+file;

@@ -27,10 +27,24 @@ let serviceCount=0,offerCount=0;
 const partners='nohuska-partners.html';
 const facial=require('./facial_barcelona.cjs');
 const browsBCN=require('./test_laminado.cjs').file;
-assert(files.includes(partners)&&files.includes(facial.file)&&files.includes('barcelona.html')&&files.includes(browsBCN)&&files.length===61);
+const {carta,groups}=require('./multisede.cjs');
+assert(files.includes(partners)&&files.includes(facial.file)&&files.includes('barcelona.html')&&files.includes(browsBCN)&&files.includes(carta)&&files.length===62);
 for(const file of files){
  const html=read(file),blocks=[...html.matchAll(block)];
  assert.equal(blocks.length,expected[file]?1:0,file+': exact schema scope');
+ if(file===carta){
+   assert.equal(html,require('./carta_barcelona.cjs').render(),file);
+   const graph=JSON.parse(html.match(/type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/)[1])['@graph'];
+   const entries=graph.filter(n=>n['@type']==='Service');
+   assert.equal(entries.length,groups.flatMap(g=>g.codes).length);
+   for(const service of entries){
+     assert.equal(service.provider['@id'],'https://nohuska.com/#barcelona');
+     checkUrl(service.offers.url,file);
+     assert.equal(service.offers.url,new URL(service.url,'https://nohuska.com/'+file).href);
+     assert.equal(service.offers.seller['@id'],service.provider['@id']);
+   }
+   continue;
+ }
  if(file===browsBCN){
    assert.equal(html,require('./laminado.cjs').render(),file);
    for(const id of ['laminado-sin-tinte','natural-brow-con-tinte','valoracion-gratuita'])checkUrl('https://nohuska.com/'+file+'#'+id,file);
@@ -87,4 +101,4 @@ for(const id of ['ritual','dermapen','dermaplaning','rutina','programas'])assert
 let sitemap=before('sitemap.xml');
 for(const file of [pmu,skin])sitemap=sitemap.replace('https://nohuska.com/'+file+'</loc><lastmod>2026-12-08','https://nohuska.com/'+file+'</loc><lastmod>2026-12-09');
 assert.equal(read('sitemap.xml'),require('./search_profile.cjs').sitemap(sitemap),'Only approved URLs and dates change');
-console.log('PASS: 7 catalogue services, 12 confirmed offers and existing anchor destinations; 57 HTML pages match approved transformations; Partners and Barcelona facial have no catalogue block.');
+console.log('PASS: '+files.length+' pages, 7 catalogue services, 12 confirmed offers, Barcelona catalogue services and existing anchor destinations; Partners and Barcelona facial have no catalogue block.');

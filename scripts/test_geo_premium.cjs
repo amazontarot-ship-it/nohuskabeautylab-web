@@ -5,7 +5,7 @@ const read=p=>fs.readFileSync(path.join(root,p),'utf8').replace(/\r/g,'');
 const before=p=>execFileSync('git',['show',base+':'+p],{cwd:root,encoding:'utf8'}).replace(/\r/g,'');
 const files=['','tratamientos','guias','pecas'].flatMap(d=>fs.readdirSync(path.join(root,d)).filter(n=>n.endsWith('.html')).map(n=>path.posix.join(d,n)));
 const withoutSchema=h=>h.replace(/<script type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/g,'');
-const body=h=>withoutSchema(h).slice(withoutSchema(h).indexOf('<body>')).replace(/>\s+</g,'><');
+const body=h=>withoutSchema(h).slice(withoutSchema(h).search(/<body\b/)).replace(/>\s+</g,'><');
 const matches=(h,re)=>[...h.matchAll(re)].map(m=>m[0]);
 const visibleChanges=new Set(['tratamientos/cejas-granollers.html','tratamientos/micropigmentacion-cejas-granollers.html','tratamientos/nohuska-natural-brow-granollers.html']);
 const confirmedFacialFaq={
@@ -16,8 +16,16 @@ const confirmedFacialFaq={
 const partners='nohuska-partners.html';
 const facial=require('./facial_barcelona.cjs');
 const browsBCN=require('./test_laminado.cjs').file;
-assert(files.includes(partners)&&files.includes(facial.file)&&files.includes('barcelona.html')&&files.includes(browsBCN)&&files.length===61);
+const {carta}=require('./multisede.cjs');
+assert(files.includes(partners)&&files.includes(facial.file)&&files.includes('barcelona.html')&&files.includes(browsBCN)&&files.includes(carta)&&files.length===62);
 for(const file of files){
+ if(file===carta){
+   const page=read(file);
+   assert.equal(page,require('./carta_barcelona.cjs').render(),file);
+   assert.deepEqual(matches(page,/<h1\b[^>]*>[^]*?<\/h1>/g).map(h=>h.replace(/<[^>]+>/g,'')),['Tu carta en Barcelona.']);
+   assert(page.includes('href="https://nohuska.com/'+file+'"'));
+   continue;
+ }
  if(file===browsBCN){
    const page=read(file);
    assert.equal(page,require('./laminado.cjs').render(),file);
@@ -75,7 +83,14 @@ for(const file of files){
 const site='assets/rediseno/css/site.css';
 const desktopNav='a#dark-lips[data-fixed-consultation],a#korean-gaze[data-fixed-consultation]{scroll-margin-top:var(--header-h,76px)}\n@media (min-width:1281px){\n  .nav>a,.nav-item>button{white-space:nowrap;padding-inline:clamp(4px,calc(5vw - 60px),14px)}\n}\n';
 assert.equal(read(site),before(site).replace('/* ---------- Responsive ---------- */\n','$&'+desktopNav),'Only desktop menu spacing accommodates Partners');
-for(const file of ['assets/rediseno/css/indexed.css','assets/rediseno/js/site.js','robots.txt'])assert.equal(read(file),before(file),file+': no design or indexing change');
+for(const file of ['assets/rediseno/css/indexed.css','robots.txt'])assert.equal(read(file),before(file),file+': no design or indexing change');
+const ui='assets/rediseno/js/site.js';
+const withoutMap=js=>js.replace(/\/\/ Google map only[^]*?(?=\/\/ Google reviews through)/,'');
+assert.equal(withoutMap(read(ui)),withoutMap(before(ui)),'Only contact map switches by city; all other interactions are unchanged');
+assert(read(ui).includes('window.addEventListener("nohuska:sede"'));
+assert(read(ui).includes('Carrer de Provença, 238, bajos 2, 08008 Barcelona'));
+assert(read(ui).includes('Avinguda Sant Esteve 40, Granollers'));
+assert(read(ui).includes('frame.style.cssText = "width:100%;height:320px;border:0;border-radius:10px"'));
 const journey='assets/nohuska-recorrido.js';
 const classicJourney=read(journey)
  .replace('      if (original.intent === "appointment" && switchTown && choice.dataset.studioCity === "barcelona" && option.dataset.bookingBarcelona) selectedMessage = option.dataset.bookingBarcelona;\n      else if (original.intent === "appointment" && option.dataset.bookingMessage)',
@@ -103,8 +118,17 @@ const amendedLines=new Map([
  ["        url.searchParams.set(\"text\", message + \"\\n\\nReferencia: \" + buildReference(linkService));","        url.searchParams.set(\"text\", message + \"\\n\\nReferencia: \" + buildReference(linkService, contactLocation(link)));"]
 ]);
 const tracking='assets/nohuska-conversiones.js';
+// prepareWhatsApp también se usa al cambiar de sede. Comprobar el orden del
+// controlador original recomponiendo la llamada en su punto de registro.
+const script=read(tracking);
+const prepare=script.match(/  function prepareWhatsApp\(link\) \{\n(    try \{[^]*?)(    \} catch \(error\) \{[^]*?\n    \})\n  \}/);
+assert(prepare,'Preserve WhatsApp recovery if URL parsing is unavailable');
+const originalFlow=script.replace(/    prepareWhatsApp\(link\);\n(    if \(!link\.dataset\.ctaPosition\)[^]*?\n    \}\);)/,
+  (_,listener)=>prepare[1]+listener.replace(/^/gm,'  ')+'\n'+prepare[2]);
+assert.notEqual(originalFlow,script,'Each WhatsApp link still registers a click action');
+amendedLines.set('        location: locationName,','        location: studioCity(link) || locationName,');
 // La rama de campaña de Barcelona precede a la detección de procedencia genérica.
-const lines=read(tracking)
+const lines=originalFlow
  .replace('"perfil_empresa_granollers", "perfil_empresa_barcelona",','"perfil_empresa_granollers",')
  .replace('    } else if (campaignSource) {\n      source = allowedSources.', '    if (campaignSource) {\n      source = allowedSources.')
  .split('\n');
@@ -142,7 +166,7 @@ for(const name of ['og:title','twitter:title'])assert(lifting.includes('content=
 for(const name of ['og:image','twitter:image'])assert(lifting.includes('content="https://nohuska.com/assets/rediseno/img/pestanas-lifting-poster.jpg" '+(name.startsWith('og:')?'property':'name')+'="'+name+'"'));
 assert(lifting.includes('poster="/assets/rediseno/img/pestanas-lifting-poster.jpg"'),'Share preview uses the existing lifting video poster, not a brow result');
 assert(pmu.includes('href="#resultado">Ver resultados reales'));
-assert(pmu.includes('href="/index.html#opiniones">Leer opiniones de Nohuska'));
+assert(pmu.includes('href="/index.html?sede=granollers#opiniones">Leer opiniones de Nohuska'));
 assert(pmu.includes('id="resultado"'));assert(read('index.html').includes('id="opiniones"'));
 assert(pmu.includes('Trazos pelo a pelo o sombreado, según la técnica elegida.'));
 assert(read('tratamientos/cejas-granollers.html').includes('href="/tratamientos/micropigmentacion-cejas-granollers.html#nanoblading">Descubre el nanoblading'));

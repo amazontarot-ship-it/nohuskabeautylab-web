@@ -2,6 +2,7 @@
 // Dos destinos de reserva, un catálogo por sede. Los componentes visuales son los ya publicados.
 const fs=require('node:fs'),path=require('node:path');
 const {tarifa}=require('./tarifas.cjs');
+const combinados=require('./combinados.cjs');
 const base='https://nohuska.com/',page='tratamientos/laminado-cejas-barcelona.html',
   gran='tratamientos/nohuska-natural-brow-granollers.html', url=base+page;
 const codes=['laminado-sin-tinte','natural-brow-con-tinte'];
@@ -27,7 +28,7 @@ const faq=[
  ['es','¿Cuánto dura la cita y cuándo tendré que repetir?',
   'Reserva alrededor de una hora, con o sin tinte. El efecto del peinado suele durar de 4 a 6 semanas, según el crecimiento y los cuidados. Evita mojar las cejas las primeras 48 horas.'],
  ['es','¿También hacéis laminado de cejas para hombre?',
-  'Sí. Podemos ordenar el pelo que crece hacia abajo sin estrechar la ceja. En Barcelona cuesta '+sin.price+' sin tinte o '+con.price+' con tinte híbrido.'],
+  'Sí. Podemos ordenar el pelo que crece hacia abajo sin estrechar la ceja. Consulta las tarifas masculinas en Nohuska Men.'],
  ['es','¿Y si quiero llevar las cejas naturales para mi boda?',
   'Cuéntanos la fecha y cómo te maquillas habitualmente. En la valoración gratuita elegimos la dirección del pelo y decidimos si merece la pena añadir color.'],
  ['ca','On puc reservar un laminat de celles a l’Eixample?',
@@ -74,8 +75,9 @@ function render(){
     '" data-service="'+(rate?.code||'laminado-cejas')+'" data-studio-city="barcelona" data-contact-intent="'+
     (rate?'appointment':'valuation')+'" data-web-reference="" data-fixed-consultation="" href="'+
     (rate?.url||cite('barcelona'))+'" target="_blank" rel="noopener noreferrer">'+text+'</a>';
-  const faqs=faq.map(([lang,q,a])=>'<details lang="'+lang+'"><summary>'+q+'</summary><p>'+a+'</p></details>').join('\n');
-  return head+'<script type="application/ld+json">'+JSON.stringify(graph())+'</script>'+nav+
+  const faqs=faq.map(([lang,q,a])=>'<details lang="'+lang+'"><summary>'+q+'</summary><p>'+
+    a.replace('Nohuska Men','<a href="/tratamientos/nohuska-men-granollers.html#cita-barcelona">Nohuska Men</a>')+'</p></details>').join('\n');
+  return require('./multisede.cjs').format(page,head+'<script type="application/ld+json">'+JSON.stringify(graph())+'</script>'+nav+
     '<main class="indexed-article" id="main"><section class="page-hero"><div class="container"><div>'+
     '<nav aria-label="Ruta de navegación" class="crumbs"><ol><li><a href="/index.html">Inicio</a></li><li><a href="/barcelona.html">Barcelona</a></li><li aria-current="page">Laminado de cejas</li></ol></nav>'+
     '<span class="label">Nohuska Beauty Lab · Eixample</span><h1>Laminado de cejas en <em>Barcelona</em></h1>'+
@@ -96,9 +98,9 @@ function render(){
     '<section class="section section--alt"><div class="container content faq" id="faq"><h2>Antes de <em>elegir.</em></h2>'+faqs+
     '<p>Si buscas dibujar trazos donde no hay pelo, conoce la <a href="/tratamientos/micropigmentacion-cejas-barcelona.html">micropigmentación de cejas en Barcelona</a>.</p></div></section>\n'+
     '<section class="section"><div class="container content"><span class="label">Barcelona · Con cita previa</span><h2>Nos vemos en <em>Provença.</em></h2>'+
-    '<p>Te atendemos dos días por semana en <a href="/barcelona.html#como-llegar">Carrer de Provença, 238, bajos 2, 08008 Barcelona</a>, entre Enric Granados y Balmes, cerca de Rambla de Catalunya y Passeig de Gràcia. Puedes venir en FGC hasta Provença o en metro hasta Diagonal (L3 y L5).</p>'+
-    '<p>Consulta disponibilidad por WhatsApp. La cita queda reservada cuando confirmamos contigo el día y la hora. Si prefieres el Vallès Oriental, consulta el <a href="/'+gran+'">laminado de cejas en Granollers</a>.</p>'+
-    '<div class="actions">'+link(null,'Consultar por WhatsApp','class="btn btn--ink"')+'<a class="btn btn--line" data-studio-city="barcelona" data-service="laminado-cejas" href="tel:+34624011715">Llamar · 624 011 715</a></div></div></section>'+tail;
+    '<p>Estamos en <a href="/barcelona.html#como-llegar">Carrer de Provença, 238, bajos 2, 08008 Barcelona</a>, entre Enric Granados y Balmes, cerca de Rambla de Catalunya y Passeig de Gràcia. Puedes venir en FGC hasta Provença o en metro hasta Diagonal (L3 y L5).</p>'+
+    '<p>Atención personalizada exclusivamente con cita previa. Consulta nuestra disponibilidad por WhatsApp. La cita queda reservada cuando confirmamos contigo el día y la hora. Si prefieres el Vallès Oriental, consulta el <a href="/'+gran+'">laminado de cejas en Granollers</a>.</p>'+
+    '<div class="actions">'+link(null,'Consultar por WhatsApp','class="btn btn--ink"')+'<a class="btn btn--line" data-studio-city="barcelona" data-service="laminado-cejas" href="tel:+34624011715">Llamar · 624 011 715</a></div></div></section>'+tail);
 }
 const directory='tratamientos/guia-tratamientos-nohuska.html';
 function format(file,h){
@@ -123,8 +125,7 @@ function format(file,h){
   if(file===directory){
     h=h.replace('depilación y laminado. Elige <a href="/'+gran+'#laminado-sin-tinte">',
       'depilación y laminado. En Granollers: <a href="/'+gran+'#laminado-sin-tinte">')
-      .replace('En Barcelona: <a id="bcn-laminado-sin-tinte"','En <a href="/'+page+'">Barcelona</a>: <a id="bcn-laminado-sin-tinte"')
-      .replace('frente a 110 € por separado ·','por separado, 110 € en Granollers o 114 € en Barcelona ·');
+      .replace('En Barcelona: <a id="bcn-laminado-sin-tinte"','En <a href="/'+page+'">Barcelona</a>: <a id="bcn-laminado-sin-tinte"');
     for(const [i,r] of rates('barcelona').entries()){
       const label=i?'Natural Brow™':'Laminado de cejas sin tinte';
       h=h.replaceAll('Consultar en Barcelona ciudad: '+label+' · '+tarifa('granollers',r.code).price,
@@ -139,9 +140,17 @@ function format(file,h){
     h=h.replaceAll('laminado sin tinte (45 €)','laminado sin tinte ('+sin.price+')')
       .replaceAll('Natural Brow™ con tinte híbrido (55 €)','Natural Brow™ con tinte híbrido ('+con.price+')');
   }
-  if(file==='tratamientos/pestanas-barcelona.html')
-    h=h.replace('y Natural Brow™ por 85 € (110 € por separado)',
-      'y <a href="/'+page+'#'+con.code+'">Natural Brow™</a> por 85 € (114 € por separado)');
+  if(file==='tratamientos/pestanas-barcelona.html'){
+    const retiro=tarifa('barcelona','retirada-extensiones');
+    h=h.replace(/y Natural Brow™(?= por \d+ € \(\d+ € por separado)/,
+      'y <a href="/'+page+'#'+con.code+'">Natural Brow™</a>')
+      .replace(/La retirada cuesta (?:<a id="retirada" [^>]+>)?\d+ €(?:<\/a>)?\. Si vienes de otro centro, <a /,
+        'La retirada cuesta <a id="retirada" data-service="'+retiro.code+'" data-extension-type="retirada_extensiones" data-cta-position="faq-retirada" '+
+        'data-studio-city="barcelona" data-contact-intent="'+retiro.intent+'" data-fixed-consultation="" data-web-reference="" '+
+        'aria-label="Retirada de extensiones en Barcelona · '+retiro.price+' por WhatsApp" href="'+retiro.url+'" '+
+        'style="color:inherit;text-decoration:inherit" target="_blank" rel="noopener noreferrer">'+retiro.price+'</a>. Si vienes de otro centro, <a ')
+      .replace(/La retirada cuesta \d+ €\. Si vienes de otro centro, consulta/,'La retirada cuesta '+retiro.price+'. Si vienes de otro centro, consulta');
+  }
   if(file==='tratamientos/cejas-valles-oriental.html')
     h=h.replace('Desde Mollet, Parets, Montmeló, Cardedeu, Llinars o Sant Celoni, confirma la duración antes de salir.',
      'Si vienes desde Mollet del Vallès, Parets del Vallès, Montmeló, Cardedeu, La Roca del Vallès, Llinars o Sant Celoni, reserva una hora para el <a href="/'+gran+'">laminado en Granollers</a>.');
@@ -149,14 +158,15 @@ function format(file,h){
     h=h.replace('>Barcelona · Eixample</a>','$&<a href="/'+page+'">'+h1+'</a>');
   if(file==='resultados.html')
     h=h.replace(/(<figure [^>]+id="resultado-[234]">[^]*?<figcaption>[^]*?<span>)Cejas · (45|55) €/g,'$1Granollers · $2 €');
-  return h;
+  return combinados.format(file,h);
 }
 function llms(t){
   const local='- [Laminado de cejas en Barcelona]('+url+'): Eixample, Carrer de Provença, 238, bajos 2. Cita previa. Visagismo, diseño y depilación. Sin tinte '+sin.price+'; Natural Brow™ con tinte híbrido '+con.price+'. Una hora aproximadamente. [Valoración gratuita en Barcelona]('+cite('barcelona')+').';
   if(!t.includes(']('+url+')'))t=t.replace('- [Laminado de cejas en Granollers',local+'\n- [Laminado de cejas en Granollers');
-  return t.replace('tratamiento firma de Nohuska, 55 € en total.','tratamiento firma de Nohuska en Granollers, 55 € en total.')
-    .replace('; 110 € por separado.', '; por separado, 110 € en Granollers o 114 € en Barcelona.')
-    .replace('): sin tinte 45 €; Natural Brow con tinte híbrido 55 €.', '): en Granollers 45 € sin tinte o 55 € con tinte híbrido; en Barcelona 49 € o 59 € respectivamente.')
+  const men=city=>tarifa(city,'men-laminado').price+' sin tinte o '+tarifa(city,'men-natural-brow').price+' con tinte híbrido';
+  return combinados.format('llms.txt',t).replace('tratamiento firma de Nohuska, 55 € en total.','tratamiento firma de Nohuska en Granollers, 55 € en total.')
+    .replace(/^(- \[Laminado masculino\]\([^)]+\): ).+?(?= Aproximadamente 1 hora;)/m,
+       (_,prefix)=>prefix+'en Granollers '+men('granollers')+'; en Barcelona '+men('barcelona')+'.')
     .replace('): 45 €, aproximadamente 1 hora, con visagismo', '): 45 € en Granollers, aproximadamente 1 hora, con visagismo');
 }
 function sitemap(t){

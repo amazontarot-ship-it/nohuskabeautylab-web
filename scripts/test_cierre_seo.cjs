@@ -36,7 +36,7 @@ for (const file of pages) {
   const repriced=require('./refuerzo_local.cjs').microbladingRate(file,prior);
   const updatedControls=signature.metadata(file,repriced);
   const cityControls=file==='tratamientos/nohuska-men-granollers.html'?require('./sedes.cjs').men(updatedControls):updatedControls;
-  const expectedControls=require('./laminado.cjs').format(file,cityControls);
+  const expectedControls=require('./multisede.cjs').format(file,require('./laminado.cjs').format(file,cityControls));
   const withOriginalRates='/'+file===scalp?currentPage.replace(require('./scalp_profile.cjs').densityPrice(),''):currentPage;
   assert.deepEqual(protectedContent(withOriginalRates).filter(t=>!/data-cta-position="(?:reserva-local-|directo-densidad-(?:barcelona|guia)")/.test(t)),
     protectedContent(expectedControls),'Se mantienen medios y controles en la versión actual '+file);
