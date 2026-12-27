@@ -28,7 +28,12 @@ pages.forEach((f,i)=>{
   const before = execFileSync('git',['show',base+':'+f],{encoding:'utf8'}).replace(/\r/g,'');
   const mixed=['guias/lifting-o-extensiones-pestanas.html','tratamientos/pestanas-valles-oriental.html'].includes(f);
   const expected=mixed?require('./review_links.cjs').repairLashBooking(f,before):before;
-  assert.deepEqual(identity(html[i]),identity(expected),f);
+  const protectedTags=identity(expected);
+  if(f==='tratamientos/micropigmentacion-cejas-granollers.html'){
+    assert.equal(protectedTags[0],'<title>Microblading en Granollers | Nanoblading manual · Nohuska</title>');
+    protectedTags[0]='<title>Microblading y nanoblading en Granollers | Nohuska</title>';
+  }
+  assert.deepEqual(identity(html[i]),protectedTags,f);
   if(mixed){
     const buttons=html[i].match(/<a [^>]+>Reservar<\/a>/g);
     assert.equal(buttons.length,2);

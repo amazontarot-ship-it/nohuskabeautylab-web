@@ -12,7 +12,9 @@ let offerCount=0,questions=0,contacts=0;
 for(const c of ['granollers','barcelona']){
  const b=c==='barcelona',file='tratamientos/micropigmentacion-cejas-'+c+'.html',id=origin+(b?'/#barcelona':'/#business');
  const prior=old(file),h=read(file),hd=s=>s.match(/<(?:title|h1)>.+?<\/(?:title|h1)>/g);
- assert.deepEqual(hd(h),hd(prior));assert.equal(hd(h).length,2);
+ const headings=hd(prior);
+ if(!b)headings[0]='<title>Microblading y nanoblading en Granollers | Nohuska</title>';
+ assert.deepEqual(hd(h),headings);assert.equal(hd(h).length,2);
  assert.deepEqual(staticTags(h),staticTags(prior));
  for(const [,anchor] of prior.matchAll(/\sid="([^"]+)"/g))assert(h.includes('id="'+anchor+'"'),anchor);
  const nodes=[...h.matchAll(/<script type="application\/ld\+json"[^>]*>([^]*?)<\/script>/g)].flatMap(x=>JSON.parse(x[1])['@graph']);
@@ -52,12 +54,12 @@ for(const c of ['granollers','barcelona']){
   const msg=new URL(url).searchParams.get('text');assert(msg.includes(c.toUpperCase())&&!msg.includes(b?'GRANOLLERS':'BARCELONA'),msg);
  }
 }
+const gaze=require('./diamond_gaze.cjs');
 for(const f of pages){
  const h=read(f);
  assert(!/257\s*€.{0,8}(?:en|a)\s*Barcelona|([0-9]+)\s*€\s*\[CIUDAD\]/i.test(h),f);
  if(f==='tratamientos/nohuska-natural-brow-granollers.html'){
-  // Única actualización sobre estas fichas protegidas. Comparación íntegra, a partir de la versión original.
-  assert.equal(h,require('./granollers_mirada.cjs').laminado(old(f)),f);
+  assert.equal(h,gaze.format(f,require('./granollers_mirada.cjs').laminado(old(f))),f);
  }else if(/\/(?:eyelash-extensions-|extensions-pestanyes-|laminat-celles-|brow-lamination-)/.test(f)){
   // F10: solo un enlace a precios en la franja de idiomas y sus referencias de sede.
   const city=f.includes('barcelona')?'Barcelona':'Granollers',ca=f.startsWith('ca/');
@@ -66,7 +68,7 @@ for(const f of pages){
   const anchor=' · <a href="'+url+'">'+(ca?'Tractaments i preus a ':'Treatments and prices in ')+city+'</a>';
   assert.equal(h.split(anchor).length,2,f);
   const script=/<script type="application\/ld\+json">([^]*?)<\/script>/;
-  const baseline=old(f);
+  const baseline=gaze.files.includes(f)?gaze.format(f,old(f)):old(f);
   assert.equal(h.replace(anchor,'').replace(script,''),baseline.replace(script,''),f);
   const expected=JSON.parse(baseline.match(script)[1]);
   const branch=expected['@graph'].find(n=>n.address?.addressLocality===city);
@@ -74,6 +76,6 @@ for(const f of pages){
   const page=expected['@graph'].find(n=>n['@type']==='WebPage');
   page.relatedLink=[].concat(page.relatedLink||[],origin+url);
   assert.deepEqual(JSON.parse(h.match(script)[1]),expected,f);
- }else if(/\/(?:laminado-cejas-barcelona|extensiones-pestanas-)/.test(f))assert.equal(h,old(f),f);
+ }else if(/\/(?:laminado-cejas-barcelona|extensiones-pestanas-)/.test(f))assert.equal(h,gaze.files.includes(f)?gaze.format(f,old(f)):old(f),f);
 }
 console.log('PASS: PMU ES & retained URLs, prices, FAQ, media and previous language pages.',{questions,offerCount,contacts});
