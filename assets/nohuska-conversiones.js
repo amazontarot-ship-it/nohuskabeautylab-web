@@ -176,6 +176,8 @@
   var pmuLanguage = pmuPage ? (path.startsWith("/tratamientos/") ? "es" : path.slice(1, 3)) : "";
   if (pmuPage && pmuLanguage !== "es") browLanguage = pmuLanguage;
   // Solo las seis fichas con referencias localizadas, no las guías ni la carta facial.
+  var menuLanguage = /^\/(?:tratamientos\/carta|en\/treatments-prices|ca\/tractaments-preus)-(?:granollers|barcelona)\.html$/.test(path) ?
+    (path.startsWith("/tratamientos/") ? "es" : path.slice(1,3)) : "";
   var scalpLanguage = /^\/(?:tratamientos\/micropigmentacion-capilar|en\/scalp-micropigmentation|ca\/micropigmentacio-capillar)-(?:granollers|barcelona)\.html$/.test(path) ?
     (path.startsWith("/tratamientos/") ? "es" : path.slice(1,3)) : "";
   var freckleLanguage = /^\/(?:tratamientos\/(?:freckles-barcelona|micropigmentacion-pecas-granollers)|(?:en\/freckles-tattoo|ca\/micropigmentacio-pigues)-(?:barcelona|granollers))\.html$/.test(path) &&
@@ -207,6 +209,7 @@
   ];
 
   function getService() {
+    if (menuLanguage) return "carta-tratamientos";
     if (scalpLanguage) return "micropigmentacion-capilar";
     if (freckleLanguage) return "pecas";
     if (extensionPage) return "extensiones-pestanas";
@@ -388,17 +391,17 @@
     var commercial = /^\/tratamientos\/[a-z0-9-]+\.html$/.test(path) &&
       !/\/(henna-lips|ritual-nohuska|guia-|centro-estetica)/.test(path);
     var code = commercial ? path.split("/").pop().replace(".html", "") :
-      browLanguage || scalpLanguage || freckleLanguage ? service : path === "/smile.html" ? "smile" : "";
+      menuLanguage || browLanguage || scalpLanguage || freckleLanguage ? service : path === "/smile.html" ? "smile" : "";
     var targets = new Map();
     function watch(el, name) {
       if (el && !observedViews.has(name)) targets.set(el, name);
     }
     if (code) watch(document.querySelector("main h1"), "view_treatment");
     if (code || path === "/tratamientos/guia-tratamientos-nohuska.html") {
-      var prices = browLanguage || scalpLanguage || freckleLanguage ? "main h3, main p, main a[data-contact-intent]" :
+      var prices = menuLanguage || browLanguage || scalpLanguage || freckleLanguage ? "main h3, main p, main a[data-contact-intent]" :
         "main .amount, main .program-price, main td, main strong, main p, main a[data-contact-intent]";
       document.querySelectorAll(prices).forEach(function (el) {
-        if ((/\d\s*€/.test(el.textContent) || (browLanguage || scalpLanguage || freckleLanguage) && /€\s*\d/.test(el.textContent)) &&
+        if ((/\d\s*€/.test(el.textContent) || (menuLanguage || browLanguage || scalpLanguage || freckleLanguage) && /€\s*\d/.test(el.textContent)) &&
             !el.querySelector("select, option")) watch(el, "view_prices");
       });
     }
@@ -417,7 +420,7 @@
         observedViews.add(name);
         var data = {service: code || service, location: locationName, source: source, campaign: campaign, page_path: path};
         if (pmuPage || browLanguage || lashLanguage) data.page_language = pmuLanguage || lashLanguage || browLanguage;
-        if (freckleLanguage || scalpLanguage) data.page_language = freckleLanguage || scalpLanguage;
+        if (menuLanguage || freckleLanguage || scalpLanguage) data.page_language = menuLanguage || freckleLanguage || scalpLanguage;
         if (isContactQa()) { data.debug_mode = true; data.test_event = true; }
         window.gtag("event", name, data);
         targets.forEach(function (event, el) { if (event === name) observer.unobserve(el); });
@@ -619,7 +622,7 @@
       page_path: path
     };
     if (pmuPage || browLanguage || lashLanguage) eventData.page_language = pmuLanguage || lashLanguage || browLanguage;
-    if (freckleLanguage || scalpLanguage) eventData.page_language = freckleLanguage || scalpLanguage;
+    if (menuLanguage || freckleLanguage || scalpLanguage) eventData.page_language = menuLanguage || freckleLanguage || scalpLanguage;
     if (isContactQa()) {
       eventData.debug_mode = true;
       eventData.test_event = true;
@@ -676,6 +679,15 @@
       var url = new URL(link.href);
       var message = url.searchParams.get("text") || "Hola Nohuska, quiero información.";
       var linkService = normalizeService(link.dataset.service || service);
+      if (menuLanguage && link.dataset.f9 !== undefined) {
+        var attributed = message.replace(/(WEB-[A-Z0-9_-]+-(?:GRANOLLERS|BARCELONA)-(?:ES|EN|CA)-)DIRECTO-O-DESCONOCIDO$/, "$1" + source.toUpperCase());
+        if (attributed !== message) {
+          url.searchParams.set("text", attributed);
+          link.href = url.toString();
+        }
+        link.dataset.source = source;
+        return;
+      }
       if ((freckleLanguage && link.dataset.f6 !== undefined) || ((smpGuide || scalpLanguage) && link.dataset.f8 !== undefined)) {
         var adapted = message.replace(/(WEB-[A-Z0-9_-]+-(?:GRANOLLERS|BARCELONA|SIN-ESPECIFICAR)-(?:ES|EN|CA)-(?:VALORACION|RESERVA)-)DIRECTO-O-DESCONOCIDO$/, "$1" + source.toUpperCase());
         if (adapted !== message) {
@@ -1060,7 +1072,7 @@
         page_path: path
       };
       if (pmuPage || browLanguage || lashLanguage) eventData.page_language = pmuLanguage || lashLanguage || browLanguage;
-      if (freckleLanguage || scalpLanguage) eventData.page_language = freckleLanguage || scalpLanguage;
+      if (menuLanguage || freckleLanguage || scalpLanguage) eventData.page_language = menuLanguage || freckleLanguage || scalpLanguage;
       window.gtag("event", "maps_click", eventData);
     });
   });

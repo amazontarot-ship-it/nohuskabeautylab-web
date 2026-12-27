@@ -18,8 +18,9 @@ const original=fs.mkdtempSync(path.join(base,'../antes-de-pecas-'));
 fs.cpSync(out,original,{recursive:true});
 require('./build_freckles.cjs').build(original,out);
 require('./build_phase8.cjs').build(out,out);
+require('./build_phase9.cjs').build(out,out);
 const files=fs.readdirSync(out,{recursive:true}).map(f=>f.replaceAll('\\','/')).filter(f=>fs.statSync(path.join(out,f)).isFile());
-assert.equal(files.length,283);
+assert.equal(files.length,288);
 for(const f of files){
  const expected=fs.readFileSync(path.join(out,f)),actual=fs.readFileSync(path.join(root,f));
  const normalize=b=>b.toString().replace(/\r/g,'');

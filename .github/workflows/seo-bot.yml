@@ -60,6 +60,7 @@ jobs:
           node scripts/check_granollers_mirada.cjs
           node scripts/check_freckles_phase6.cjs
           node scripts/check_phase8.cjs
+          node scripts/check_phase9.cjs
 
       - name: Ejecutar auditoría SEO
         id: audit
