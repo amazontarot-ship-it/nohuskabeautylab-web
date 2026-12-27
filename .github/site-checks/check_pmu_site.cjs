@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=path.resolve(__dirname,'..'),origin='https://nohuska.com';
 const git=(...args)=>require('node:child_process').execFileSync('git',args,{cwd:root,encoding:'utf8',maxBuffer:8000000}).replace(/\r/g,'');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r/g,'');
-const old=f=>git('show','da25414c069461892d0c475f1f12c4f8ab509705:'+f);
+const old=f=>require('./review_links.cjs').repair(git('show','da25414c069461892d0c475f1f12c4f8ab509705:'+f));
 const plain=t=>t.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
 const pages=git('ls-files','*.html').trim().split('\n');
 const staticTags=html=>html.match(/<(?:img|source|video|link [^>]+stylesheet)[^>]*>/g)?.map(t=>t.replace(/alt="[^"]*"/g,''));

@@ -29,7 +29,7 @@ pages.forEach((f,i)=>{
   assert.deepEqual(identity(html[i]),identity(before),f);
   if (i===4) {
     const fixed = h => h.replace(ld,'').replace(/<details>[^]*?<\/details>/,'');
-    assert.equal(fixed(html[i]),fixed(before),'Laminado: solo se modifica la primera FAQ y su marcado');
+    assert.equal(fixed(html[i]),fixed(require('./review_links.cjs').repair(before)),'Laminado: primera FAQ y destino de lectura de opiniones');
   }
   if (i===1 || i===9) return;
   const faq = graphs[i].find(x=>x['@type']==='FAQPage').mainEntity;

@@ -13,7 +13,8 @@ for(const f of files){
   if([...local,...skin.slice(1)].includes(f))continue;
   const before=execFileSync('git',['show',previous+':'+f],{encoding:'utf8'}).replace(/\r/g,'');
   const current=read(f);
-  assert.ok(JSON.stringify(identity(before))===JSON.stringify(identity(current)),'Diseño o medios: '+f);
+  const {repair}=require('./review_links.cjs');
+  assert.ok(JSON.stringify(identity(repair(before)))===JSON.stringify(identity(current)),'Diseño o medios: '+f);
   if(cards.includes(f)){
     assert.equal(rates(current).length,88);
     assert.ok(JSON.stringify(rates(before))===JSON.stringify(rates(current)),'Tarifas/WhatsApp: '+f);

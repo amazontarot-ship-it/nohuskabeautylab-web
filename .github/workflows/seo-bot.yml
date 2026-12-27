@@ -21,6 +21,9 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Preparar herramientas fuera de la publicación de Pages
+        run: node .github/prepare-checks.cjs
+
       - name: Preparar la entrada inmutable de los generadores anteriores
         run: git worktree add --detach "$RUNNER_TEMP/base" 0d30c675253eedb7422961a8d2a97af3aa95d8cf
 

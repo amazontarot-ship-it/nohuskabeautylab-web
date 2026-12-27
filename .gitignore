@@ -1,4 +1,5 @@
 seo-report/
+/scripts/
 # Documentos internos: se guardan fuera de este repositorio público
 outputs/
 docs/

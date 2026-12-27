@@ -20,6 +20,7 @@ require('./build_freckles.cjs').build(original,out);
 require('./build_phase8.cjs').build(out,out);
 require('./build_phase9.cjs').build(out,out);
 require('./build_phase10.cjs').build(out,out);
+require('./review_links.cjs').build(out);
 const files=fs.readdirSync(out,{recursive:true}).map(f=>f.replaceAll('\\','/')).filter(f=>fs.statSync(path.join(out,f)).isFile());
 assert.equal(files.length,292);
 for(const f of files){
