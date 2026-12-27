@@ -49,7 +49,8 @@ for(const [f,h] of pages){
    assert(h===rebuilt,'Generación desde la edición anterior: '+f);
    const fallback='<noscript><link rel="stylesheet" href="/assets/rediseno/css/sedes-sin-js.css"></noscript>';
    if(h.includes('data-menu-toggle'))assert.equal(h.split(fallback).length,2,f);
-   assert.deepEqual(h.replace(fallback,'').match(visual),initial.match(visual),'Componentes visuales: '+f);
+   const withSizes=require('./fotos_adaptativas.cjs').format(f,initial);
+   assert.deepEqual(h.replace(fallback,'').match(visual),withSizes.match(visual),'Componentes visuales: '+f);
    for(const [,id] of initial.matchAll(/\sid="([^"]+)"/g))assert(anchors.get(f).has(id),f+' #'+id);
  }
  assert.equal(gen.format(f,h)===h,true,'Idempotencia '+f);

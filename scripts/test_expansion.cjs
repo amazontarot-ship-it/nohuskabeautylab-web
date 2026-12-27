@@ -52,7 +52,7 @@ for(const f of files){
               'width="1086" height="1448" alt="Valentina, formadora de Nohuska Academy, muestra el perfil de Instagram de Nohuska en su móvil"');
    assert(fs.existsSync(path.join(root,portrait)));
    assert.equal(now.split(portrait).length-1,4,'Foto en portada, Open Graph, Twitter y JSON-LD');
-   assert(read('nohuska-partners.html').includes('<img src="assets/rediseno/img/valentina-academy-diciembre.webp"'));
+   assert.match(read('nohuska-partners.html'),/<img [^>]*srcset="[^"]*assets\/rediseno\/img\/valentina-academy-diciembre\.webp 1086w"/);
  }
  expected=require('./local17.cjs').metadata(f,expected);
  expected=require('./refuerzo_local.cjs').metadata(f,expected);

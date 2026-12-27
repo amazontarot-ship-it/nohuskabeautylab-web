@@ -95,7 +95,29 @@ function connect(value,inCity=false){
   }
   return value;
 }
+// Las URL históricas explican una baja, no son servicios ni ofertas reservables.
+const retired=new Set(['tratamientos/henna-lips-granollers.html','tratamientos/ritual-nohuska-masaje-granollers.html']);
+function archiveMetadata(file,html){
+  const url=base+file;
+  const title=html.match(/<title>([^<]+)<\/title>/)[1];
+  const description=html.match(/<meta content="([^"]+)" name="description"/)[1];
+  return html.replace(ld,(block,open,raw)=>{
+    const graph=JSON.parse(raw)['@graph'];
+    const trail=graph?.find(n=>n['@type']==='BreadcrumbList');
+    if(!trail)return block;
+    const crumbs={'@id':url+'#breadcrumbs'};
+    const page={'@type':'WebPage','@id':url+'#webpage',url,name:title,description,
+      inLanguage:'es',breadcrumb:crumbs,publisher:ref('business')};
+    const place=multi.sede.granollers;
+    const publisher={'@type':['BeautySalon','LocalBusiness'],'@id':place.id,
+      name:'Nohuska Beauty Lab',url:base,telephone:'+34624011715',parentOrganization:brand,
+      address:{'@type':'PostalAddress',streetAddress:place.address,addressLocality:place.name,
+        postalCode:place.postal,addressRegion:'Barcelona',addressCountry:'ES'}};
+    return json({'@context':'https://schema.org','@graph':[{...trail,...crumbs},page,publisher]});
+  });
+}
 function metadata(file,html){
+  if(retired.has(file))return archiveMetadata(file,html);
   let attached=html.includes('"branchCode":"BCN"');
   return html.replace(ld,(block,open,raw)=>{
     if(!changed(file)&&!priority.has(file)&&!raw.includes(oldPlace)&&!raw.includes('https://nohuska.com/#barcelona"'))return block;

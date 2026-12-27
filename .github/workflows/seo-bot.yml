@@ -25,6 +25,7 @@ jobs:
         run: |
           node scripts/test_business_identity.cjs
           node scripts/test_multisede.cjs
+          node scripts/test_fotos_archivo.cjs
           node scripts/test_runtime_sedes.cjs
           node scripts/test_catalogue_prices.cjs
           node scripts/test_geo_premium.cjs

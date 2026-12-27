@@ -2,6 +2,7 @@
 // Una sola matriz de destinos. En las páginas compartidas la sede viaja en el
 // enlace, no en una cookie, una redirección o una deducción por geolocalización.
 const {tarifa}=require('./tarifas.cjs');
+const photos=require('./fotos_adaptativas.cjs');
 const base='https://nohuska.com/', dir='tratamientos/';
 const carta=dir+'carta-barcelona.html', men=dir+'nohuska-men-granollers.html';
 const sede={
@@ -229,7 +230,7 @@ function format(file,h){
       return updated+anchor.slice(tag.length);
     }).replace(/https:\/\/wa\.me\/34624011715\?text=[^"<>\s]+/g,stamped);
   }
-  return h;
+  return photos.format(file,h);
 }
 function llms(t){
   return t.replace(/https:\/\/wa\.me\/34624011715\?text=[^)<>\s]+/g,stamped);
