@@ -12,8 +12,9 @@ for(const n of ['lash_languages','lash_copy','lash_tracking','build_lash_phase3'
  fs.copyFileSync(path.join(root,f),path.join(base,f));
 }
 run(base,'scripts/build_lash_phase3.cjs');
+require('./build_pmu.cjs').build(out,out);
 const files=fs.readdirSync(out,{recursive:true}).map(f=>f.replaceAll('\\','/')).filter(f=>fs.statSync(path.join(out,f)).isFile());
-assert.equal(files.length,271);
+assert.equal(files.length,275);
 for(const f of files){
  const expected=fs.readFileSync(path.join(out,f)),actual=fs.readFileSync(path.join(root,f));
  const normalize=b=>b.toString().replace(/\r/g,'');

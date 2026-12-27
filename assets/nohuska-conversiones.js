@@ -172,6 +172,9 @@
   var lashLanguage = extensionPage ? (path.startsWith("/tratamientos/") ? "es" : path.slice(1, 3)) : "";
   // Las fichas internacionales de extensiones comparten la referencia localizada de cejas.
   if (extensionPage && lashLanguage !== "es") browLanguage = lashLanguage;
+  var pmuPage = /^\/(?:tratamientos\/micropigmentacion-cejas|en\/microblading-nanoblading|ca\/micropigmentacio-celles)-(?:granollers|barcelona)\.html$/.test(path);
+  var pmuLanguage = pmuPage ? (path.startsWith("/tratamientos/") ? "es" : path.slice(1, 3)) : "";
+  if (pmuPage && pmuLanguage !== "es") browLanguage = pmuLanguage;
   var serviceRules = [
     ["henna-lips", "henna-lips"],
     ["ritual-nohuska-masaje", "ritual-nohuska"],
@@ -198,6 +201,7 @@
 
   function getService() {
     if (extensionPage) return "extensiones-pestanas";
+    if (pmuPage) return "micropigmentacion-cejas";
     if (browLanguage) return "laminado-cejas";
     for (var i = 0; i < serviceRules.length; i += 1) {
       if (path.indexOf(serviceRules[i][0]) !== -1) return serviceRules[i][1];
@@ -403,7 +407,7 @@
         if (!entry.isIntersecting || entry.intersectionRatio < 0.5 || observedViews.has(name)) return;
         observedViews.add(name);
         var data = {service: code || service, location: locationName, source: source, campaign: campaign, page_path: path};
-        if (browLanguage || lashLanguage) data.page_language = lashLanguage || browLanguage;
+        if (pmuPage || browLanguage || lashLanguage) data.page_language = pmuLanguage || lashLanguage || browLanguage;
         if (isContactQa()) { data.debug_mode = true; data.test_event = true; }
         window.gtag("event", name, data);
         targets.forEach(function (event, el) { if (event === name) observer.unobserve(el); });
@@ -415,7 +419,6 @@
   // Solo elecciones explícitas del selector: no enviar el texto libre del acabado.
   var serviceChoice = /^\/tratamientos\/(cejas|nohuska-men|nohuska-natural-brow|lifting-pestanas|extensiones-pestanas)-granollers\.html$/.test(path)
     ? document.getElementById("consultation-choice") : null;
-  var pmuPage = /^\/tratamientos\/micropigmentacion-cejas-(granollers|barcelona)\.html$/.test(path);
   var powderPage = path === "/tratamientos/powder-brows-granollers.html";
   var browMenu = /^\/tratamientos\/(cejas|nohuska-men)-granollers\.html$/.test(path);
   if (pmuPage) serviceChoice = document.getElementById("consultation-choice");
@@ -448,7 +451,7 @@
     } else if (link && link.dataset.rateId) {
       code = browCode(link.dataset.rateId);
     } else if (link && !code && data.method === "whatsapp" && data.contact_intent) {
-      if (pmuPage && /^(microblading|nanoblading)$/.test(data.service)) code = data.service;
+      if (pmuPage && browCode(data.service)) code = browCode(data.service);
       if (powderPage && data.service === "powder-brows") code = browCodes["powder-brows"];
       if (pmuPage && data.service === "micropigmentacion-cejas" && !(serviceChoice && serviceChoice.value)) {
         code = data.contact_intent === "valuation" ? "valoracion_cejas" : "micropigmentacion_cejas";
@@ -586,7 +589,7 @@
       data.location = serviceChoice.dataset.studioCity || locationName;
       data.audience = "men";
     }
-    if (lashLanguage) data.page_language = lashLanguage;
+    if (pmuPage || lashLanguage) data.page_language = pmuLanguage || lashLanguage;
     addExtensionType(data);
     addBrowType(data);
     if (isContactQa()) { data.debug_mode = true; data.test_event = true; }
@@ -604,7 +607,7 @@
       cta_position: link.dataset.ctaPosition || String(position),
       page_path: path
     };
-    if (browLanguage || lashLanguage) eventData.page_language = lashLanguage || browLanguage;
+    if (pmuPage || browLanguage || lashLanguage) eventData.page_language = pmuLanguage || lashLanguage || browLanguage;
     if (isContactQa()) {
       eventData.debug_mode = true;
       eventData.test_event = true;
@@ -996,7 +999,7 @@
         cta_position: link.dataset.ctaPosition || "mapa-" + (index + 1),
         page_path: path
       };
-      if (browLanguage || lashLanguage) eventData.page_language = lashLanguage || browLanguage;
+      if (pmuPage || browLanguage || lashLanguage) eventData.page_language = pmuLanguage || lashLanguage || browLanguage;
       window.gtag("event", "maps_click", eventData);
     });
   });

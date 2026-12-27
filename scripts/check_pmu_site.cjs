@@ -1,0 +1,60 @@
+'use strict';
+// Independent prices and site invariants, not the renderer's own expected output.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=path.resolve(__dirname,'..'),origin='https://nohuska.com';
+const git=(...args)=>require('node:child_process').execFileSync('git',args,{cwd:root,encoding:'utf8',maxBuffer:8000000}).replace(/\r/g,'');
+const read=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r/g,'');
+const old=f=>git('show','da25414c069461892d0c475f1f12c4f8ab509705:'+f);
+const plain=t=>t.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
+const pages=git('ls-files','*.html').trim().split('\n');
+const staticTags=html=>html.match(/<(?:img|source|video|link [^>]+stylesheet)[^>]*>/g)?.map(t=>t.replace(/alt="[^"]*"/g,''));
+let offerCount=0,questions=0,contacts=0;
+for(const c of ['granollers','barcelona']){
+ const b=c==='barcelona',file='tratamientos/micropigmentacion-cejas-'+c+'.html',id=origin+(b?'/#barcelona':'/#business');
+ const prior=old(file),h=read(file),hd=s=>s.match(/<(?:title|h1)>.+?<\/(?:title|h1)>/g);
+ assert.deepEqual(hd(h),hd(prior));assert.equal(hd(h).length,2);
+ assert.deepEqual(staticTags(h),staticTags(prior));
+ for(const [,anchor] of prior.matchAll(/\sid="([^"]+)"/g))assert(h.includes('id="'+anchor+'"'),anchor);
+ const nodes=[...h.matchAll(/<script type="application\/ld\+json"[^>]*>([^]*?)<\/script>/g)].flatMap(x=>JSON.parse(x[1])['@graph']);
+ const entity=nodes.find(x=>x['@id']===id);
+ assert.equal(entity.address.addressLocality,b?'Barcelona':'Granollers');
+ assert.equal(entity.address.streetAddress,b?'Carrer de Provença, 238':'Avinguda Sant Esteve, 40');
+ const amounts=b?[279,299,289,329,375,80,177,0]:[257,277,287,327,350,50,177,0];
+ const anchors=['microblading','nanoblading','powder-brows','tecnica-mixta','correccion','repaso-nohuska','retoque-anual-cejas',b?'valoracion':'valoracion-gratuita'];
+ const catalog=nodes.find(x=>x.hasOfferCatalog?.['@type']==='OfferCatalog'&&x['@type']==='Service').hasOfferCatalog.itemListElement;
+ assert.equal(catalog.length,4);
+ for(const [i,key] of anchors.entries()){
+  const anchor=b&&i>=2&&i<=6?'bcn-'+key:key;
+  const url=origin+'/'+file+'#'+anchor,s=nodes.find(x=>x['@type']==='Service'&&x.url===url);
+  assert(s&&h.includes('id="'+anchor+'"'),url);
+  const a=s.offers,price=i===4?a.priceSpecification:a;
+  assert.equal(+(i===4?price.minPrice:price.price),amounts[i],key);
+  assert.equal(price.priceCurrency,'EUR');
+  if(i===4)assert(!Object.hasOwn(a,'price'));
+  assert.equal(s.provider['@id'],id);assert.equal(a.seller['@id'],id);
+  assert.equal(a.itemOffered['@id'],s['@id']);
+  assert.equal(catalog.some(x=>x['@id']===a['@id']),i<4);
+  if(i<4)assert(plain(h.split('<main').pop()).includes((amounts[i]+amounts[5])+' €'),key);
+  for(const action of [s.potentialAction].flat()){
+    const u=new URL(action.target),msg=u.searchParams.get('text');
+    assert.equal(u.origin+u.pathname,'https://wa.me/34624011715');
+    assert(msg.includes(c.toUpperCase())&&msg.includes(b?'Barcelona':'Granollers'),msg);
+    if(i!==7)assert(msg.includes(amounts[i]+' €'),key);
+    assert(!/undefined|NaN|�/.test(msg));contacts++;
+  }
+  offerCount++;
+ }
+ const details=[...h.matchAll(/<details[^>]*>\s*<summary[^>]*>([^]*?)<\/summary>([^]*?)<\/details>/g)].map(([,q,a])=>[plain(q),plain(a)]);
+ assert.deepEqual(details,nodes.find(x=>x['@type']==='FAQPage').mainEntity.map(x=>[x.name,x.acceptedAnswer.text]));
+ for(const [,label] of prior.matchAll(/<summary[^>]*>([^]*?)<\/summary>/g))assert(details.some(([q])=>q===plain(label)),label);
+ questions+=details.length;
+ for(const [,url] of h.matchAll(/<a [^>]*href="(https:\/\/wa.me[^"]+)"/g)){
+  const msg=new URL(url).searchParams.get('text');assert(msg.includes(c.toUpperCase())&&!msg.includes(b?'GRANOLLERS':'BARCELONA'),msg);
+ }
+}
+for(const f of pages){
+ const h=read(f);
+ assert(!/257\s*€.{0,8}(?:en|a)\s*Barcelona|([0-9]+)\s*€\s*\[CIUDAD\]/i.test(h),f);
+ if(/\/(?:laminado-cejas-barcelona|nohuska-natural-brow-granollers|extensiones-pestanas-|eyelash-extensions-|extensions-pestanyes-|laminat-celles-|brow-lamination-)/.test(f))assert.equal(h,old(f),f);
+}
+console.log('PASS: PMU ES & retained URLs, prices, FAQ, media and previous language pages.',{questions,offerCount,contacts});
