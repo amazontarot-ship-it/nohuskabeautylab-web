@@ -21,7 +21,11 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Proteger identidad y enlaces de contacto
+      - name: Preparar la entrada inmutable de los generadores anteriores
+        run: git worktree add --detach "$RUNNER_TEMP/base" 0d30c675253eedb7422961a8d2a97af3aa95d8cf
+
+      - name: Verificar los contratos de la versión de origen
+        working-directory: ${{ runner.temp }}/base
         run: |
           node scripts/test_business_identity.cjs
           node scripts/test_multisede.cjs
@@ -38,6 +42,18 @@ jobs:
           node scripts/test_iris_journey.cjs
           node scripts/test_byte_navigation.cjs
           node scripts/test_redesign_publication.cjs
+
+      - name: Reproducir la publicación y verificar las páginas finales
+        run: |
+          node scripts/verify_release.cjs "$RUNNER_TEMP/base"
+          node scripts/test_redesign_publication.cjs
+          node scripts/test_fotos_archivo.cjs
+          node scripts/test_brow_attribution.cjs
+          node scripts/test_tarifas_bcn.cjs
+          node scripts/test_iris_journey.cjs
+          node scripts/check_lash_site.cjs
+          node scripts/check_lash_tracking.cjs .
+          node scripts/check_lash_copy.cjs .
 
       - name: Ejecutar auditoría SEO
         id: audit

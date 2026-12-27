@@ -1,0 +1,22 @@
+'use strict';
+// Rebuild the static export from its immutable input. The older checks assert exact
+// equality to that input, so run those there as well as current contracts on this tree.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const run=(cwd,...a)=>require('node:child_process').execFileSync(process.execPath,a,{cwd,stdio:'inherit'});
+const root=path.resolve(__dirname,'..'),base=path.resolve(process.argv[2]),out=path.join(base,'../lash-export');
+assert.notEqual(root,base);
+assert.equal(require('node:child_process').execFileSync('git',['rev-parse','HEAD'],{cwd:base,encoding:'utf8'}).trim(),'0d30c675253eedb7422961a8d2a97af3aa95d8cf');
+assert.equal(path.basename(base),'base');
+for(const n of ['lash_languages','lash_copy','lash_tracking','build_lash_phase3','brow_routes']){
+ const f='scripts/'+n+'.cjs';
+ fs.copyFileSync(path.join(root,f),path.join(base,f));
+}
+run(base,'scripts/build_lash_phase3.cjs');
+const files=fs.readdirSync(out,{recursive:true}).map(f=>f.replaceAll('\\','/')).filter(f=>fs.statSync(path.join(out,f)).isFile());
+assert.equal(files.length,271);
+for(const f of files){
+ const expected=fs.readFileSync(path.join(out,f)),actual=fs.readFileSync(path.join(root,f));
+ const normalize=b=>b.toString().replace(/\r/g,'');
+ assert(expected.equals(actual)||(/\.(html|css|js|xml|txt|svg)$/.test(f)&&normalize(expected)===normalize(actual)),f);
+}
+console.log('PASS: public release reproduced',files.length);

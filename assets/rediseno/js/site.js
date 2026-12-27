@@ -92,7 +92,7 @@ document.querySelectorAll("[data-map-load]").forEach(button => {
   });
   button.addEventListener("click", () => {
     const frame = document.createElement("iframe");
-    const place = barcelona ? "Carrer de Provença, 238, bajos, 08008 Barcelona" :
+    const place = barcelona ? "Carrer de Provença, 238, 08008 Barcelona" :
       "Nohuska Beauty Lab, Avinguda Sant Esteve 40, Granollers";
     frame.src = "https://www.google.com/maps?q=" + encodeURIComponent(place) + "&output=embed";
     frame.title = "Mapa: Nohuska Beauty Lab en " + (barcelona ? "Barcelona" : "Granollers");

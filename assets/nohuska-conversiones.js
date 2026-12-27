@@ -168,6 +168,10 @@
   // Idioma de estas fichas, no el del navegador ni el de la campaña.
   var browLanguage = /^\/(?:en\/brow-lamination|ca\/laminat-celles)-(?:granollers|barcelona)\.html$/.test(path)
     ? path.slice(1, 3) : "";
+  var extensionPage = /^\/(?:tratamientos\/extensiones-pestanas|en\/eyelash-extensions|ca\/extensions-pestanyes)-(?:granollers|barcelona)\.html$/.test(path);
+  var lashLanguage = extensionPage ? (path.startsWith("/tratamientos/") ? "es" : path.slice(1, 3)) : "";
+  // Las fichas internacionales de extensiones comparten la referencia localizada de cejas.
+  if (extensionPage && lashLanguage !== "es") browLanguage = lashLanguage;
   var serviceRules = [
     ["henna-lips", "henna-lips"],
     ["ritual-nohuska-masaje", "ritual-nohuska"],
@@ -193,6 +197,7 @@
   ];
 
   function getService() {
+    if (extensionPage) return "extensiones-pestanas";
     if (browLanguage) return "laminado-cejas";
     for (var i = 0; i < serviceRules.length; i += 1) {
       if (path.indexOf(serviceRules[i][0]) !== -1) return serviceRules[i][1];
@@ -398,7 +403,7 @@
         if (!entry.isIntersecting || entry.intersectionRatio < 0.5 || observedViews.has(name)) return;
         observedViews.add(name);
         var data = {service: code || service, location: locationName, source: source, campaign: campaign, page_path: path};
-        if (browLanguage) data.page_language = browLanguage;
+        if (browLanguage || lashLanguage) data.page_language = lashLanguage || browLanguage;
         if (isContactQa()) { data.debug_mode = true; data.test_event = true; }
         window.gtag("event", name, data);
         targets.forEach(function (event, el) { if (event === name) observer.unobserve(el); });
@@ -451,7 +456,6 @@
     }
     if (code && Object.values(browCodes).includes(code)) data.brow_type = code;
   }
-  var extensionPage = path === "/tratamientos/extensiones-pestanas-granollers.html";
   var extensionCodes = {
     primera_puesta: "extensiones_primera_puesta",
     natural: "extensiones_natural",
@@ -473,6 +477,8 @@
         code = link.dataset.extensionType;
       } else if (data.modality) {
         code = extensionCodes[data.modality];
+      } else if (data.service === "primera-puesta" && data.contact_intent === "appointment") {
+        code = extensionCodes.primera_puesta;
       } else if (data.service === "extensiones-pestanas" && data.contact_intent === "valuation") {
         code = extensionCodes.valoracion;
       }
@@ -580,6 +586,7 @@
       data.location = serviceChoice.dataset.studioCity || locationName;
       data.audience = "men";
     }
+    if (lashLanguage) data.page_language = lashLanguage;
     addExtensionType(data);
     addBrowType(data);
     if (isContactQa()) { data.debug_mode = true; data.test_event = true; }
@@ -597,7 +604,7 @@
       cta_position: link.dataset.ctaPosition || String(position),
       page_path: path
     };
-    if (browLanguage) eventData.page_language = browLanguage;
+    if (browLanguage || lashLanguage) eventData.page_language = lashLanguage || browLanguage;
     if (isContactQa()) {
       eventData.debug_mode = true;
       eventData.test_event = true;
@@ -683,7 +690,7 @@
     var text = (url.searchParams.get("text") || "Hola, Nohuska.")
       .replace(/\n\nReferencia: WEB-[A-Z0-9_-]+-DIRECTO-O-DESCONOCIDO$/, "");
     var town = city === "barcelona" ? "Barcelona ciudad" : "Granollers";
-    var street = city === "barcelona" ? "Carrer de Provença, 238, bajos" : "Av. de Sant Esteve, 40";
+    var street = city === "barcelona" ? "Carrer de Provença, 238" : "Av. de Sant Esteve, 40";
     // Sin selección se indican ambas tarifas; una vez elegida la sede solo queda la suya.
     text = text.replace(/(Granollers \(desde [\d.]+ €\)) o (Barcelona ciudad \(desde [\d.]+ €\))/gi,
       city === "barcelona" ? "$2" : "$1");
@@ -989,7 +996,7 @@
         cta_position: link.dataset.ctaPosition || "mapa-" + (index + 1),
         page_path: path
       };
-      if (browLanguage) eventData.page_language = browLanguage;
+      if (browLanguage || lashLanguage) eventData.page_language = lashLanguage || browLanguage;
       window.gtag("event", "maps_click", eventData);
     });
   });

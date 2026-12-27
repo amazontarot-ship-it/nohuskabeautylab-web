@@ -26,6 +26,7 @@ function format(file,h){
   return h;
 }
 function sitemap(t){
+  t=t.replace(/(<loc>https:\/\/nohuska\.com\/(?:ca\/laminat-celles|en\/brow-lamination)-(?:granollers|barcelona)\.html<\/loc>)<\/url>(?=<lastmod>)/g,'$1');
   for(const {file} of entries){
     const loc='<loc>'+base+'/'+file+'</loc>';
     if(!t.includes(loc))t=t.replace('</urlset>','  <url>'+loc+'</url><lastmod>2026-12-27</lastmod></url>\n</urlset>');
