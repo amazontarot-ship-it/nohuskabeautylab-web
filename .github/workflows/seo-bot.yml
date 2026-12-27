@@ -59,6 +59,7 @@ jobs:
           node scripts/check_pmu_site.cjs
           node scripts/check_granollers_mirada.cjs
           node scripts/check_freckles_phase6.cjs
+          node scripts/check_phase8.cjs
 
       - name: Ejecutar auditoría SEO
         id: audit

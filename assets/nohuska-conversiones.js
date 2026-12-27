@@ -176,6 +176,8 @@
   var pmuLanguage = pmuPage ? (path.startsWith("/tratamientos/") ? "es" : path.slice(1, 3)) : "";
   if (pmuPage && pmuLanguage !== "es") browLanguage = pmuLanguage;
   // Solo las seis fichas con referencias localizadas, no las guías ni la carta facial.
+  var scalpLanguage = /^\/(?:tratamientos\/micropigmentacion-capilar|en\/scalp-micropigmentation|ca\/micropigmentacio-capillar)-(?:granollers|barcelona)\.html$/.test(path) ?
+    (path.startsWith("/tratamientos/") ? "es" : path.slice(1,3)) : "";
   var freckleLanguage = /^\/(?:tratamientos\/(?:freckles-barcelona|micropigmentacion-pecas-granollers)|(?:en\/freckles-tattoo|ca\/micropigmentacio-pigues)-(?:barcelona|granollers))\.html$/.test(path) &&
     Array.from(document.querySelectorAll('a[href^="https://wa.me/34624011715"]')).some(function (a) {
       return a.dataset.f6 !== undefined;
@@ -205,6 +207,7 @@
   ];
 
   function getService() {
+    if (scalpLanguage) return "micropigmentacion-capilar";
     if (freckleLanguage) return "pecas";
     if (extensionPage) return "extensiones-pestanas";
     if (pmuPage) return "micropigmentacion-cejas";
@@ -385,17 +388,17 @@
     var commercial = /^\/tratamientos\/[a-z0-9-]+\.html$/.test(path) &&
       !/\/(henna-lips|ritual-nohuska|guia-|centro-estetica)/.test(path);
     var code = commercial ? path.split("/").pop().replace(".html", "") :
-      browLanguage || freckleLanguage ? service : path === "/smile.html" ? "smile" : "";
+      browLanguage || scalpLanguage || freckleLanguage ? service : path === "/smile.html" ? "smile" : "";
     var targets = new Map();
     function watch(el, name) {
       if (el && !observedViews.has(name)) targets.set(el, name);
     }
     if (code) watch(document.querySelector("main h1"), "view_treatment");
     if (code || path === "/tratamientos/guia-tratamientos-nohuska.html") {
-      var prices = browLanguage || freckleLanguage ? "main h3, main p, main a[data-contact-intent]" :
+      var prices = browLanguage || scalpLanguage || freckleLanguage ? "main h3, main p, main a[data-contact-intent]" :
         "main .amount, main .program-price, main td, main strong, main p, main a[data-contact-intent]";
       document.querySelectorAll(prices).forEach(function (el) {
-        if ((/\d\s*€/.test(el.textContent) || (browLanguage || freckleLanguage) && /€\s*\d/.test(el.textContent)) &&
+        if ((/\d\s*€/.test(el.textContent) || (browLanguage || scalpLanguage || freckleLanguage) && /€\s*\d/.test(el.textContent)) &&
             !el.querySelector("select, option")) watch(el, "view_prices");
       });
     }
@@ -414,7 +417,7 @@
         observedViews.add(name);
         var data = {service: code || service, location: locationName, source: source, campaign: campaign, page_path: path};
         if (pmuPage || browLanguage || lashLanguage) data.page_language = pmuLanguage || lashLanguage || browLanguage;
-        if (freckleLanguage) data.page_language = freckleLanguage;
+        if (freckleLanguage || scalpLanguage) data.page_language = freckleLanguage || scalpLanguage;
         if (isContactQa()) { data.debug_mode = true; data.test_event = true; }
         window.gtag("event", name, data);
         targets.forEach(function (event, el) { if (event === name) observer.unobserve(el); });
@@ -517,10 +520,10 @@
     }
     return freckleTypes.includes(code) ? code : "";
   }
-  var smpPage = /^\/tratamientos\/micropigmentacion-capilar-(barcelona|granollers)\.html$/.test(path);
+  var smpPage = !!scalpLanguage;
   var smpGuide = /^\/guias\/micropigmentacion-capilar-(mujer-densidad-entradas|precio-duracion-sesiones)\.html$/.test(path);
   var smpTypes = [
-    "valoracion_capilar", "smp_hombre", "smp_mujer", "smp_entradas", "smp_coronilla",
+    "valoracion_capilar", "smp_nano", "smp_completa", "smp_hombre", "smp_mujer", "smp_entradas", "smp_coronilla",
     "smp_densidad", "smp_rapado", "smp_cicatrices", "smp_post_injerto", "smp_mantenimiento"
   ];
   // Solo códigos editoriales de la web. No deducir una ciudad de la URL de campaña ni del mensaje.
@@ -616,7 +619,7 @@
       page_path: path
     };
     if (pmuPage || browLanguage || lashLanguage) eventData.page_language = pmuLanguage || lashLanguage || browLanguage;
-    if (freckleLanguage) eventData.page_language = freckleLanguage;
+    if (freckleLanguage || scalpLanguage) eventData.page_language = freckleLanguage || scalpLanguage;
     if (isContactQa()) {
       eventData.debug_mode = true;
       eventData.test_event = true;
@@ -673,8 +676,8 @@
       var url = new URL(link.href);
       var message = url.searchParams.get("text") || "Hola Nohuska, quiero información.";
       var linkService = normalizeService(link.dataset.service || service);
-      if (freckleLanguage && link.dataset.f6 !== undefined) {
-        var adapted = message.replace(/(WEB-[A-Z0-9_-]+-(?:GRANOLLERS|BARCELONA)-(?:ES|EN|CA)-(?:VALORACION|RESERVA)-)DIRECTO-O-DESCONOCIDO$/, "$1" + source.toUpperCase());
+      if ((freckleLanguage && link.dataset.f6 !== undefined) || ((smpGuide || scalpLanguage) && link.dataset.f8 !== undefined)) {
+        var adapted = message.replace(/(WEB-[A-Z0-9_-]+-(?:GRANOLLERS|BARCELONA|SIN-ESPECIFICAR)-(?:ES|EN|CA)-(?:VALORACION|RESERVA)-)DIRECTO-O-DESCONOCIDO$/, "$1" + source.toUpperCase());
         if (adapted !== message) {
           url.searchParams.set("text", adapted);
           link.href = url.toString();
@@ -878,7 +881,7 @@
       } else if (smpPage) {
         // Tanto la sección como su enlace de valoración apuntan al mismo servicio.
         var targetId = /^(valoracion-)?densidad-femenina$/.test(id) ? "micropigmentacion-femenina" : id;
-        if (!/^(entradas|coronilla|densidad|efecto-rapado|cicatrices|cicatrices-fue|cicatriz-fut|post-injerto|mantenimiento|micropigmentacion-femenina|micropigmentacion-masculina)$/.test(targetId)) return;
+        if (!/^(nano-capilar|rapado|entradas|coronilla|densidad|efecto-rapado|cicatrices|cicatrices-fue|cicatriz-fut|post-injerto|mantenimiento|micropigmentacion-femenina|micropigmentacion-masculina)$/.test(targetId)) return;
         target = document.querySelector('main a[data-smp-target="' + targetId + '"]');
       } else if (!facialMenu && /^(pecas-nariz|pecas-mejillas|pecas-full-face)$/.test(id)) {
         target = anchor;
@@ -928,6 +931,7 @@
           return;
         }
         if (smpPage) {
+          a.dataset.service = target.dataset.service;
           a.dataset.smpType = target.dataset.smpType;
           a.dataset.smpLocation = target.dataset.smpLocation;
           if (!item.href.startsWith("tel:")) {
@@ -1056,7 +1060,7 @@
         page_path: path
       };
       if (pmuPage || browLanguage || lashLanguage) eventData.page_language = pmuLanguage || lashLanguage || browLanguage;
-      if (freckleLanguage) eventData.page_language = freckleLanguage;
+      if (freckleLanguage || scalpLanguage) eventData.page_language = freckleLanguage || scalpLanguage;
       window.gtag("event", "maps_click", eventData);
     });
   });
