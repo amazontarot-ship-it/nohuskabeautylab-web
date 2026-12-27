@@ -175,9 +175,16 @@
   var pmuPage = /^\/(?:tratamientos\/micropigmentacion-cejas|en\/microblading-nanoblading|ca\/micropigmentacio-celles)-(?:granollers|barcelona)\.html$/.test(path);
   var pmuLanguage = pmuPage ? (path.startsWith("/tratamientos/") ? "es" : path.slice(1, 3)) : "";
   if (pmuPage && pmuLanguage !== "es") browLanguage = pmuLanguage;
-  // Solo las seis fichas con referencias localizadas, no las guías ni la carta facial.
+  // Las fichas derivadas de la carta comparten su referencia, no su categoría.
+  var localService = {
+    "/ca/neteja-facial-coreana-barcelona.html": "limpieza-facial",
+    "/en/korean-facial-barcelona.html": "limpieza-facial",
+    "/tratamientos/diseno-cejas-barcelona.html": "diseno-cejas",
+    "/tratamientos/nohuska-men-barcelona.html": "nohuska-men"
+  }[path];
   var menuLanguage = /^\/(?:tratamientos\/carta|en\/treatments-prices|ca\/tractaments-preus)-(?:granollers|barcelona)\.html$/.test(path) ?
     (path.startsWith("/tratamientos/") ? "es" : path.slice(1,3)) : "";
+  if (localService) menuLanguage = path.startsWith("/tratamientos/") ? "es" : path.slice(1,3);
   var scalpLanguage = /^\/(?:tratamientos\/micropigmentacion-capilar|en\/scalp-micropigmentation|ca\/micropigmentacio-capillar)-(?:granollers|barcelona)\.html$/.test(path) ?
     (path.startsWith("/tratamientos/") ? "es" : path.slice(1,3)) : "";
   var freckleLanguage = /^\/(?:tratamientos\/(?:freckles-barcelona|micropigmentacion-pecas-granollers)|(?:en\/freckles-tattoo|ca\/micropigmentacio-pigues)-(?:barcelona|granollers))\.html$/.test(path) &&
@@ -209,6 +216,7 @@
   ];
 
   function getService() {
+    if (localService) return localService;
     if (menuLanguage) return "carta-tratamientos";
     if (scalpLanguage) return "micropigmentacion-capilar";
     if (freckleLanguage) return "pecas";
@@ -760,6 +768,8 @@
       var price = d.priceBarcelona && d.priceGranollers && link.querySelector(".pack-price");
       dynamic.push(function (city) {
         if (price) price.textContent = city === "barcelona" ? d.priceBarcelona : d.priceGranollers;
+        // La carta visible de Smile comienza en Granollers. No fijar los contactos genéricos.
+        if (price && path === "/smile.html" && d.rateId && !isBranch(city)) city = "granollers";
         var target = city === "barcelona" ? d.hrefBarcelona : city === "granollers" ? d.hrefGranollers : "";
         var assigned = isBranch(city) && (target || generic);
         if (wa || phone || d.studioCity !== undefined || /google\.com\/maps/.test(original.href)) {

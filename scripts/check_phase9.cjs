@@ -58,7 +58,11 @@ for(const b of [0,1])for(const l of langs){
   prices++;
  }
  const grid=doc.split('<div class="prices">')[1].split('</section>')[0];
- for(const m of grid.matchAll(/href="(\/[^"]+)"/g))assert(m[1].includes('-'+x.slug+'.html'),f+m[1]);
+ for(const m of grid.matchAll(/href="(\/[^"]+)"/g)){
+  const u=new URL(m[1],x.url);
+  if(u.pathname==='/smile.html')assert.equal(m[1],'/smile.html?sede='+x.slug+'#precios');
+  else assert(u.pathname.endsWith('-'+x.slug+'.html')&&!u.searchParams.has('sede'),f+m[1]);
+ }
  for(const m of doc.matchAll(/<a [^>]*class="btn btn--ink"[^>]+>[^<]+/g)){
   if(m[0].includes('wa.me'))assert.equal(attr(m[0],'data-contact-intent'),'appointment');
  }

@@ -61,6 +61,8 @@ jobs:
           node scripts/check_freckles_phase6.cjs
           node scripts/check_phase8.cjs
           node scripts/check_phase9.cjs
+          node scripts/check_phase10.cjs
+          node scripts/check_sede_phase10.cjs
 
       - name: Ejecutar auditoría SEO
         id: audit
