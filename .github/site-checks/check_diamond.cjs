@@ -32,7 +32,8 @@ for(const f of files){
   if(q.acceptedAnswer.text!==original[i].acceptedAnswer.text)changed++;
  }
  if(!catalogues.includes(f))continue;
- assert.deepEqual(graph(h),graph(prior),f+' · carta y precios');
+ const expectedCard=require('./omega.cjs').edit(f,prior);
+ assert.deepEqual(graph(h),graph(expectedCard),f+' · carta y precios');
  assert.equal(strip(h.split('<body').pop()),strip(prior.split('<body').pop()),f+' · texto de carta');
  for(const [id,url] of Object.entries(routes(f))){
   const [to,hash]=url.slice(1).split('#');

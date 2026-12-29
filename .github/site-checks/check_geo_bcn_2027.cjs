@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const exec=require('node:child_process').execFileSync;
 const root=path.resolve(__dirname,path.basename(__dirname)==='scripts'?'..':'../..');
 const before='4ac72e7c9a2dad1a331126da13937e8ec860609d';
-const read=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r/g,'');
+const read=f=>fs.readFileSync(path.join(process.argv[2]||root,f),'utf8').replace(/\r/g,'');
 const prior=f=>exec('git',['show',before+':'+f],{cwd:root,encoding:'utf8'}).replace(/\r/g,'');
 const {files,edit,edits,plain}=require('./geo_bcn_2027.cjs');
 const graph=h=>[...h.matchAll(/<script [^>]+ld\+json[^>]*>([^]*?)<\/script>/g)]

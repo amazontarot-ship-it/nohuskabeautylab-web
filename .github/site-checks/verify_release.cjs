@@ -30,6 +30,8 @@ run(root,'scripts/check_dominio_2027.cjs',out);
 require('./elite_2027.cjs').build(out);
 run(root,'scripts/check_elite_2027.cjs',out);
 require('./geo_bcn_2027.cjs').build(out);
+run(root,'scripts/check_geo_bcn_2027.cjs',out);
+require('./omega.cjs').build(out);
 const files=fs.readdirSync(out,{recursive:true}).map(f=>f.replaceAll('\\','/')).filter(f=>fs.statSync(path.join(out,f)).isFile());
 assert.equal(files.length,292);
 for(const f of files){
@@ -37,5 +39,5 @@ for(const f of files){
  const normalize=b=>b.toString().replace(/\r/g,'');
  assert(expected.equals(actual)||(/\.(html|css|js|xml|txt|svg)$/.test(f)&&normalize(expected)===normalize(actual)),f);
 }
-require('./check_geo_bcn_2027.cjs');
+require('./check_omega.cjs');
 console.log('PASS: public release reproduced',files.length);

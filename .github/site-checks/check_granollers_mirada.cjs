@@ -33,6 +33,10 @@ pages.forEach((f,i)=>{
     assert.equal(protectedTags[0],'<title>Microblading en Granollers | Nanoblading manual · Nohuska</title>');
     protectedTags[0]='<title>Microblading y nanoblading en Granollers | Nohuska</title>';
   }
+  if(f==='tratamientos/pestanas-valles-oriental.html'){
+    assert.equal(protectedTags[0],'<title>Pestañas en el Vallès Oriental | Cita en Granollers · Nohuska</title>');
+    protectedTags[0]='<title>Lifting y extensiones de pestañas en el Vallès Oriental | Nohuska</title>';
+  }
   assert.deepEqual(identity(html[i]),protectedTags,f);
   if(mixed){
     const buttons=html[i].match(/<a [^>]+>Reservar<\/a>/g);
