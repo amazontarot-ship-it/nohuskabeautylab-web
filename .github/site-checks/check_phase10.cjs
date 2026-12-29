@@ -15,7 +15,12 @@ for(const f of files){
   const before=reference(f,execFileSync('git',['show',previous+':'+f],{encoding:'utf8'}).replace(/\r/g,''));
   const current=read(f);
   const {repair}=require('./review_links.cjs');
-  assert.ok(JSON.stringify(identity(repair(before)))===JSON.stringify(identity(current)),'Diseño o medios: '+f);
+  const expected=f==='resultados.html'?repair(before)
+    .replace('alt="Marina, antes"','alt="Marina antes del nanoblading de cejas"')
+    .replace('alt="Marina, después"','alt="Marina después del nanoblading de cejas"')
+    .replace('alt="Ceja real con Natural Brow"','alt="Antes y después de Natural Brow™: laminado y tinte híbrido de cejas"')
+    :repair(before);
+  assert.deepEqual(identity(current),identity(expected),'Diseño o medios: '+f);
   if(cards.includes(f)){
     assert.equal(rates(current).length,88);
     assert.ok(JSON.stringify(rates(before))===JSON.stringify(rates(current)),'Tarifas/WhatsApp: '+f);

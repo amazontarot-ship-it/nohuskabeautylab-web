@@ -55,7 +55,7 @@ for(const c of ['granollers','barcelona']){
  }
 }
 const gaze=require('./diamond_gaze.cjs');
-const {localize}=require('./dominio_2027.cjs');
+const localize=(f,h)=>require('./elite_2027.cjs').edit(f,require('./dominio_2027.cjs').localize(f,h));
 const expectedLashes=f=>localize(f,require('./phase11_brows.cjs').update(f,gaze.files.includes(f)?gaze.format(f,old(f)):old(f)));
 for(const f of pages){
  const h=read(f);
