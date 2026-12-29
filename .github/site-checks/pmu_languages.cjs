@@ -128,7 +128,9 @@ function schema(ctx,data){
 function shell(ctx,data,there){
  const {city,lang,here}=ctx;
  const source=require('./lash_languages.cjs').route(city,lang);
- const original=fs.readFileSync(path.join(__dirname,'..',source),'utf8').replace(/\r/g,'');
+ // Historical PMU export: the live navigation now belongs to a later build stage.
+ const original=require('node:child_process').execFileSync('git',['show','025db3813647c874e12bb5642cc4022dae12ab10:'+source.replace(/^\//,'')],
+   {cwd:path.join(__dirname,'..'),encoding:'utf8'}).replace(/\r/g,'');
  const head=original.split('<script type="application/ld+json"')[0]
   .replaceAll(original.match(/<title>(.+?)<\/title>/)[1],data.title)
   .replaceAll(original.match(/<meta content="(.+?)" name="description"/)[1],data.desc)

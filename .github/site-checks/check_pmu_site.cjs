@@ -71,7 +71,7 @@ for(const f of pages){
   const anchor=' · <a href="'+url+'">'+(ca?'Tractaments i preus a ':'Treatments and prices in ')+city+'</a>';
   assert.equal(h.split(anchor).length,2,f);
   const script=/<script type="application\/ld\+json">([^]*?)<\/script>/;
-  const baseline=expectedLashes(f);
+  const baseline=require('./brow_menu.cjs').edit(f,expectedLashes(f));
   assert.equal(h.replace(anchor,'').replace(script,''),baseline.replace(script,''),f);
   const expected=JSON.parse(baseline.match(script)[1]);
   const branch=expected['@graph'].find(n=>n.address?.addressLocality===city);

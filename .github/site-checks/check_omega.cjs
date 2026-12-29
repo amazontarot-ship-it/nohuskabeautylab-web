@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,path.basename(__dirname)==='scripts'?'..':'../
 const base='c4f7c84e92af411e96b7697fad7ec0858475dded';
 const {files,edit,plans,ld,row}=require('./omega.cjs');
 const {plain}=require('./geo_bcn_2027.cjs');
-const read=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r/g,'');
+const read=f=>fs.readFileSync(path.join(process.argv[2]||root,f),'utf8').replace(/\r/g,'');
 const graph=h=>[...h.matchAll(ld)].flatMap(m=>JSON.parse(m[2])['@graph']||[JSON.parse(m[2])]);
 const fixed=h=>h.replace(ld,'').replace(/<title>[^<]+<\/title>/,'').replace(/<meta [^>]+(?:description|og:title|twitter:title)[^>]*>/g,'').replace(row,'$1$4');
 const contacts=h=>h.replace(ld,'').match(/(?:https:\/\/wa\.me\/|tel:)[^"'\s<>]+/g);

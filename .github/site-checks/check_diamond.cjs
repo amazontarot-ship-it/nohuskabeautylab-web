@@ -18,7 +18,8 @@ for(const f of files){
  const h=read(f),prior=reference(f,git('show',before+':'+f));
  assert(sitemap.includes('<loc>'+site+f+'</loc>'),f);
  assert(!/noindex/i.test(h),f);
- assert.deepEqual(protectedParts(h),protectedParts(prior),f+' · identidad');
+ const expected=/^(ca|en)\//.test(f)?require('./brow_menu.cjs').edit(f,prior):prior;
+ assert.deepEqual(protectedParts(h),protectedParts(expected),f+' · identidad');
  assert.deepEqual(contacts(h),contacts(prior),f+' · contacto');
  cta+=contacts(h).length;
  assert(Buffer.byteLength(h)<150000,f);
