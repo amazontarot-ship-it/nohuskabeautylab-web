@@ -3,8 +3,33 @@ const fs = require('node:fs'),path=require('node:path'), assert=require('node:as
 const readUrl='https://www.google.com/maps/place//data=!4m4!3m3!1s0x12a4c77ebd55dc5b:0x75c96dffffd853b8!9m1!1b1';
 const writeUrl='https://g.page/r/CbhT2P__bcl1EBM/review';
 const personalUrl='https://share.google/avmiWneWwmrhqdJWC';
+// El mismo destino debe funcionar desde la cabecera y la barra móvil, incluso
+// sin JavaScript. bindBranch añade la sede solo si el cliente la ha elegido.
+function directBooking(html) {
+  const legacy='<a class="btn btn--ink" href="contacto.html" data-href-barcelona="/contacto.html?sede=barcelona" data-href-granollers="/contacto.html?sede=granollers">Reservar</a>';
+  if(!html.includes(legacy))return html;
+  const floating=html.match(/<a class="wa-float" [^>]+>/)?.[0];
+  const service=floating?.match(/data-service="([^"]+)"/)?.[1];
+  assert(service,'Falta el servicio de WhatsApp de la página');
+  let attrs;
+  if(service==='partners'){
+    const url=floating.match(/href="(https:\/\/wa\.me\/34624011715\?text=[^"]+)"/)[1];
+    attrs='href="'+url+'" data-service="partners" data-contact-intent="partnership"';
+  }else{
+    const academy=service==='academy';
+    const city=academy?'granollers':'sin-especificar';
+    const intent=academy?'education':'appointment';
+    const request=academy?'reservar una formación en Granollers':
+      service==='smile'?'pedir cita para Nohuska Smile':'pedir cita';
+    const message='Hola, Nohuska. Me gustaría '+request+'. ¿Qué disponibilidad tenéis?'+
+      '\n\nReferencia: WEB-'+service.toUpperCase()+'-'+city.toUpperCase()+'-DIRECTO-O-DESCONOCIDO';
+    attrs='href="https://wa.me/34624011715?text='+encodeURIComponent(message)+'" data-service="'+service+
+      '" data-studio-city="'+city+'" data-contact-intent="'+intent+'" data-web-reference=""';
+  }
+  return html.replaceAll(legacy,'<a class="btn btn--ink" '+attrs+'>Reservar</a>');
+}
 function repair(h) {
-  return h.replace(/<a\b[^>]*>[^<]+<\/a>/g, tag=>{
+  return directBooking(h).replace(/<a\b[^>]*>[^<]+<\/a>/g, tag=>{
     if (/>(?:Reseñas de Granollers en Google|Ressenyes de Granollers a Google|Google reviews for Granollers)<\/a>$/.test(tag))
       return tag.replace(writeUrl, readUrl);
     if (tag.endsWith('>59 reseñas de Granollers en Google</a>'))return tag.replace(personalUrl,readUrl);

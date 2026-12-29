@@ -76,6 +76,9 @@ function run(file,query) {
 }
 function verify(page,file,city,where) {
   let priced=0;
+  for(const a of page.fixture.anchors.filter(a=>a.textContent==='Reservar')){
+    check(a.href.startsWith('https://wa.me/34624011715?text='),file+' '+where+' · reserva indirecta');
+  }
   for(const a of page.fixture.wa){
     const d=a.dataset;
     const key=d.rateId||d.service;
@@ -117,6 +120,16 @@ function verify(page,file,city,where) {
 }
 for(const file of files) {
   const doc=docs[file],city=doc.body.sede;
+  const bookings=doc.tags.filter(a=>a.text==='Reservar');
+  if(['index','contacto','valentina','resultados','the-soul-of-nohuska','smile','formacion','nohuska-partners'].includes(file.replace(/\.html$/,''))){
+    assert.equal(bookings.length,2,file+' · cabecera y barra móvil');
+    const intent=file==='formacion.html'?'education':file==='nohuska-partners.html'?'partnership':'appointment';
+    for(const a of bookings){
+      assert.equal(a['data-contact-intent'],intent,file);
+      assert.equal(a.href,bookings[0].href,file);
+    }
+  }
+  for(const a of bookings)check(a.href?.startsWith('https://wa.me/34624011715?text='),file+' · reserva indirecta sin JS');
   for(const a of doc.tags) {
     if(!a.href)continue;
     for(const href of [a.href,a['data-href-granollers'],a['data-href-barcelona']].filter(Boolean)){
