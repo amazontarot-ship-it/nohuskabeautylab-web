@@ -33,8 +33,20 @@ for(const f of files){
   if(q.acceptedAnswer.text!==original[i].acceptedAnswer.text)changed++;
  }
  if(!catalogues.includes(f))continue;
- const expectedCard=require('./omega.cjs').edit(f,prior);
- assert.deepEqual(graph(h),graph(expectedCard),f+' · carta y precios');
+ const expectedCard=graph(require('./omega.cjs').edit(f,prior));
+ const currentCard=graph(h);
+ if(f.endsWith('-barcelona.html')){
+  const page=currentCard.find(n=>n['@type']==='WebPage');
+  const action=page.potentialAction;
+  assert.equal(action['@type'],'CommunicateAction');
+  assert.equal(action.recipient['@id'],site+'#barcelona');
+  assert(action.name.includes('WhatsApp')&&action.target.startsWith(wa));
+  assert(contacts(h).some(a=>a.includes('href="'+action.target+'"')&&a.includes('data-contact-intent="appointment"')));
+  const previous=expectedCard.find(n=>n['@type']==='WebPage');
+  previous.dateModified='2026-12-29';
+  delete page.potentialAction;
+ }
+ assert.deepEqual(currentCard,expectedCard,f+' · carta y precios');
  assert.equal(strip(h.split('<body').pop()),strip(prior.split('<body').pop()),f+' · texto de carta');
  for(const [id,url] of Object.entries(routes(f))){
   const [to,hash]=url.slice(1).split('#');

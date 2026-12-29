@@ -110,7 +110,9 @@ const refs = read('llms.txt').split('\n').filter(l=>l.includes('[Barcelona](')&&
 assert.equal(refs.length,8);
 for (const line of refs) {
   const urls = [...line.matchAll(/\((https:\/\/nohuska\.com\/tratamientos\/[^)]+)\)/g)].map(m=>m[1]);
-  assert.equal(urls.filter(u=>!u.includes('/guia-tratamientos-nohuska.html#')).length,2);
+  const primary=urls.filter(u=>!u.includes('/guia-tratamientos-nohuska.html#'));
+  assert.equal(primary.length,3);
+  assert.equal(primary[2],origin+'/tratamientos/carta-barcelona.html#tarifa-'+new URL(urls[0]).hash.slice(1));
   assert.ok(urls[0].includes('-granollers.html#') && urls[1].includes('-barcelona.html#'));
   assert.equal(new URL(urls[0]).hash,new URL(urls[1]).hash);
   urls.forEach(target);

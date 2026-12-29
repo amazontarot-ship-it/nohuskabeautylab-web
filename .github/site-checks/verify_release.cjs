@@ -34,6 +34,7 @@ run(root,'scripts/check_geo_bcn_2027.cjs',out);
 require('./omega.cjs').build(out);
 run(root,'scripts/check_omega.cjs',out);
 require('./brow_menu.cjs').build(out);
+require('./booking_barcelona.cjs').build(out);
 const files=fs.readdirSync(out,{recursive:true}).map(f=>f.replaceAll('\\','/')).filter(f=>fs.statSync(path.join(out,f)).isFile());
 assert.equal(files.length,292);
 for(const f of files){
