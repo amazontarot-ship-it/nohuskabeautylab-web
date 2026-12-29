@@ -50,7 +50,8 @@ pages.forEach((f,i)=>{
   }
   if (i===4) {
     const fixed = h => h.replace(ld,'').replace(/<details>[^]*?<\/details>/,'');
-    assert.equal(fixed(html[i]),fixed(require('./review_links.cjs').repair(before)),'Laminado: primera FAQ y destino de lectura de opiniones');
+    const updated=require('./dominio_2027.cjs').localize(f,require('./review_links.cjs').repair(before));
+    assert.equal(fixed(html[i]),fixed(updated),'Laminado: FAQ locales y destino de lectura de opiniones');
   }
   if (i===1 || i===9) return;
   const faq = graphs[i].find(x=>x['@type']==='FAQPage').mainEntity;

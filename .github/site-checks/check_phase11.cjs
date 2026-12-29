@@ -21,7 +21,8 @@ function prior(){
   offset=end+2+bytes;
   return blobs.toString('utf8',end+1,offset-1).replace(/\r/g,'');
 }
-const read=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r/g,'');
+const snapshot=process.argv[2]||root;
+const read=f=>fs.readFileSync(path.join(snapshot,f),'utf8').replace(/\r/g,'');
 const amounts=s=>[...s.matchAll(/\d+(?:[.,]\d{3})?\s*€|€\d+(?:[.,]\d{3})?/g)].map(t=>Number(t[0].replace(/\D/g,'')));
 const aliases={'limpieza-facial':'kbeauty',freckles:'signature-freckles','beauty-spot':'lunar',
   'pelo-a-pelo':'primera-puesta',volumen:'primera-puesta','candy-lips':'lip-blush','powder-lips':'lip-blush'};

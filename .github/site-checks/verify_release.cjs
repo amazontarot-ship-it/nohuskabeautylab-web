@@ -23,6 +23,9 @@ require('./build_phase10.cjs').build(out,out);
 require('./review_links.cjs').build(out);
 require('./diamond.cjs').build(out);
 require('./build_phase11.cjs').build(out);
+// Verify the price-only transition before adding local discovery links.
+run(root,'scripts/check_phase11.cjs',out);
+require('./dominio_2027.cjs').build(out);
 const files=fs.readdirSync(out,{recursive:true}).map(f=>f.replaceAll('\\','/')).filter(f=>fs.statSync(path.join(out,f)).isFile());
 assert.equal(files.length,292);
 for(const f of files){
@@ -30,5 +33,5 @@ for(const f of files){
  const normalize=b=>b.toString().replace(/\r/g,'');
  assert(expected.equals(actual)||(/\.(html|css|js|xml|txt|svg)$/.test(f)&&normalize(expected)===normalize(actual)),f);
 }
-require('./check_phase11.cjs');
+require('./check_dominio_2027.cjs');
 console.log('PASS: public release reproduced',files.length);

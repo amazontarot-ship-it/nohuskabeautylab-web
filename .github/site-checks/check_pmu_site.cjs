@@ -55,12 +55,13 @@ for(const c of ['granollers','barcelona']){
  }
 }
 const gaze=require('./diamond_gaze.cjs');
-const expectedLashes=f=>require('./phase11_brows.cjs').update(f,gaze.files.includes(f)?gaze.format(f,old(f)):old(f));
+const {localize}=require('./dominio_2027.cjs');
+const expectedLashes=f=>localize(f,require('./phase11_brows.cjs').update(f,gaze.files.includes(f)?gaze.format(f,old(f)):old(f)));
 for(const f of pages){
  const h=read(f);
  assert(!/257\s*€.{0,8}(?:en|a)\s*Barcelona|([0-9]+)\s*€\s*\[CIUDAD\]/i.test(h),f);
  if(f==='tratamientos/nohuska-natural-brow-granollers.html'){
-  assert.equal(h,gaze.format(f,require('./granollers_mirada.cjs').laminado(old(f))),f);
+  assert.equal(h,localize(f,gaze.format(f,require('./granollers_mirada.cjs').laminado(old(f)))),f);
  }else if(/\/(?:eyelash-extensions-|extensions-pestanyes-|laminat-celles-|brow-lamination-)/.test(f)){
   // F10: solo un enlace a precios en la franja de idiomas y sus referencias de sede.
   const city=f.includes('barcelona')?'Barcelona':'Granollers',ca=f.startsWith('ca/');
