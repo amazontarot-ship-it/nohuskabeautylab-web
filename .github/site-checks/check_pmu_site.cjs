@@ -14,6 +14,7 @@ for(const c of ['granollers','barcelona']){
  const prior=old(file),h=read(file),hd=s=>s.match(/<(?:title|h1)>.+?<\/(?:title|h1)>/g);
  const headings=hd(prior);
  if(!b)headings[0]='<title>Microblading y nanoblading en Granollers | Nohuska</title>';
+ else headings[0]='<title>Microblading 279 € y nanoblading 319 € en Barcelona | Nohuska</title>';
  assert.deepEqual(hd(h),headings);assert.equal(hd(h).length,2);
  assert.deepEqual(staticTags(h),staticTags(prior));
  for(const [,anchor] of prior.matchAll(/\sid="([^"]+)"/g))assert(h.includes('id="'+anchor+'"'),anchor);
@@ -55,7 +56,7 @@ for(const c of ['granollers','barcelona']){
  }
 }
 const gaze=require('./diamond_gaze.cjs');
-const localize=(f,h)=>require('./elite_2027.cjs').edit(f,require('./dominio_2027.cjs').localize(f,h));
+const localize=(f,h)=>require('./geo_bcn_2027.cjs').edit(f,require('./elite_2027.cjs').edit(f,require('./dominio_2027.cjs').localize(f,h)));
 const expectedLashes=f=>localize(f,require('./phase11_brows.cjs').update(f,gaze.files.includes(f)?gaze.format(f,old(f)):old(f)));
 for(const f of pages){
  const h=read(f);
