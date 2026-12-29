@@ -21,7 +21,7 @@ for(const c of ['granollers','barcelona']){
  const entity=nodes.find(x=>x['@id']===id);
  assert.equal(entity.address.addressLocality,b?'Barcelona':'Granollers');
  assert.equal(entity.address.streetAddress,b?'Carrer de Provença, 238':'Avinguda Sant Esteve, 40');
- const amounts=b?[279,299,289,329,375,80,177,0]:[257,277,287,327,350,50,177,0];
+ const amounts=b?[279,319,289,339,375,80,177,0]:[257,277,287,327,350,50,177,0];
  const anchors=['microblading','nanoblading','powder-brows','tecnica-mixta','correccion','repaso-nohuska','retoque-anual-cejas',b?'valoracion':'valoracion-gratuita'];
  const catalog=nodes.find(x=>x.hasOfferCatalog?.['@type']==='OfferCatalog'&&x['@type']==='Service').hasOfferCatalog.itemListElement;
  assert.equal(catalog.length,4);
@@ -55,6 +55,7 @@ for(const c of ['granollers','barcelona']){
  }
 }
 const gaze=require('./diamond_gaze.cjs');
+const expectedLashes=f=>require('./phase11_brows.cjs').update(f,gaze.files.includes(f)?gaze.format(f,old(f)):old(f));
 for(const f of pages){
  const h=read(f);
  assert(!/257\s*€.{0,8}(?:en|a)\s*Barcelona|([0-9]+)\s*€\s*\[CIUDAD\]/i.test(h),f);
@@ -68,7 +69,7 @@ for(const f of pages){
   const anchor=' · <a href="'+url+'">'+(ca?'Tractaments i preus a ':'Treatments and prices in ')+city+'</a>';
   assert.equal(h.split(anchor).length,2,f);
   const script=/<script type="application\/ld\+json">([^]*?)<\/script>/;
-  const baseline=gaze.files.includes(f)?gaze.format(f,old(f)):old(f);
+  const baseline=expectedLashes(f);
   assert.equal(h.replace(anchor,'').replace(script,''),baseline.replace(script,''),f);
   const expected=JSON.parse(baseline.match(script)[1]);
   const branch=expected['@graph'].find(n=>n.address?.addressLocality===city);
@@ -76,6 +77,6 @@ for(const f of pages){
   const page=expected['@graph'].find(n=>n['@type']==='WebPage');
   page.relatedLink=[].concat(page.relatedLink||[],origin+url);
   assert.deepEqual(JSON.parse(h.match(script)[1]),expected,f);
- }else if(/\/(?:laminado-cejas-barcelona|extensiones-pestanas-)/.test(f))assert.equal(h,gaze.files.includes(f)?gaze.format(f,old(f)):old(f),f);
+ }else if(/\/(?:laminado-cejas-barcelona|extensiones-pestanas-)/.test(f))assert.equal(h,expectedLashes(f),f);
 }
 console.log('PASS: PMU ES & retained URLs, prices, FAQ, media and previous language pages.',{questions,offerCount,contacts});

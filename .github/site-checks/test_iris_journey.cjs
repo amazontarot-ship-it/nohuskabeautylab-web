@@ -148,7 +148,7 @@ for(const probe of [false,true]){
      location.hash='#cita-'+city;emit('hashchange');emit('pageshow');
      assert.equal(choice.selectedIndex,i);
      assert.equal(switchTown.href,city==='barcelona'?'#cita-granollers':'#cita-barcelona');
-     const totals=city==='barcelona'?[104,124,173,229]:[75,95,144,190];
+     const totals=city==='barcelona'?[114,134,183,239]:[75,95,144,190];
      const packs=city==='barcelona'?[99,115,159,209]:[72,90,137,177];
      const expected=totals.flatMap((sum,index)=>[packs[index]+' €',sum+' €','Ahorro de '+(sum-packs[index])+' €']);
      assert.deepEqual(comparisons.map(item=>item.firstChild.nodeValue),expected,city);

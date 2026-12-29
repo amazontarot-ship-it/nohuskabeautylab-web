@@ -98,7 +98,7 @@ for(const {city,lang,file} of routes){
  assert(depth.get(file)<=3,file);
  console.log(file,Buffer.byteLength(h),'bytes; profundidad',depth.get(file));
 }
-for(const [where,prices] of Object.entries({'pestanas-granollers':[55,35,15,45,55,85],'carta-barcelona':[65,40,20,49,59,95]})){
+for(const [where,prices] of Object.entries({'pestanas-granollers':[55,35,15,45,55,85],'carta-barcelona':[65,40,20,49,59,105]})){
  const doc=markup(read('tratamientos/'+where+'.html'));
  for(const [i,key] of ['primera-puesta','relleno','retirada-extensiones','lifting-sin-tinte','lifting-con-tinte','korean-gaze'].entries()){
   const id=where==='pestanas-granollers'&&key==='korean-gaze'?key:'tarifa-'+key;

@@ -93,7 +93,7 @@ function target(url) {
   if (u.hash) assert.ok(h.includes('id="'+u.hash.slice(1)+'"'),url);
 }
 const prices = [...html[7].matchAll(/<a ([^>]+)>(\d+) € en (Granollers|Barcelona)<\/a>/g)];
-assert.deepEqual(prices.map(m=>Number(m[2])),[45,49,55,59,55,65,85,95,45,49,55,59]);
+assert.deepEqual(prices.map(m=>Number(m[2])),[45,49,55,59,55,65,85,105,45,49,55,59]);
 for (const m of prices) {
   const city = m[3].toLowerCase();
   assert.equal(attr(m[0],'data-cambio-sede'),city);

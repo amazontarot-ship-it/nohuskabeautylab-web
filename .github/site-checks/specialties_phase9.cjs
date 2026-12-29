@@ -111,7 +111,7 @@ function rateActions(file, h) {
 }
 
 function transform(file,source) {
-  const h=content(file,source);
+  const h=content(file,file===men?require('./phase11_skin.cjs').update(file,source):source);
   const [title,description]=meta[file];
   const rates=file===smile||file===men?rateActions(file,h):[];
   const links=[...h.matchAll(/<a [^>]*href="https:\/\/wa\.me\/[^"]+"[^>]*>/g)].map(m=>m[0]);

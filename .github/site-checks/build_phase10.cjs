@@ -141,7 +141,7 @@ function build(src,target){
  '## Consultas de Barcelona · Eixample',
  '- [Diseño de cejas con visagismo y depilación](https://nohuska.com'+design+') · 20 €. Mantenimiento de la forma actual: 15 €.',
  '- [Nohuska Men Barcelona](https://nohuska.com'+men+') · Diseño Premium 29 €. Rituales de cuidado y servicios masculinos con reserva por tratamiento.',
- '- [K-Beauty Luxury Facial](https://nohuska.com/tratamientos/limpieza-facial-barcelona.html) · Barcelona: 75 €. Silk Skin Ritual con dermaplaning: 90 €. [Català](https://nohuska.com/'+cat+') · [English](https://nohuska.com/'+eng+').',
+ '- [K-Beauty Luxury Facial](https://nohuska.com/tratamientos/limpieza-facial-barcelona.html) · Barcelona: 85 €. Silk Skin Ritual con dermaplaning: 100 €. [Català](https://nohuska.com/'+cat+') · [English](https://nohuska.com/'+eng+').',
  '- [Lifting coreano en Barcelona](https://nohuska.com/tratamientos/pestanas-barcelona.html#tarifas-pestanas) · Sin tinte 49 €, con tinte vegano 59 €.',
  '- [Carta de Barcelona y citas directas](https://nohuska.com'+bcn+') · [Precios y citas de Granollers](https://nohuska.com'+gr+'). Cada importe enlaza al WhatsApp de Nohuska para esa sede.',
  ''].join('\n');

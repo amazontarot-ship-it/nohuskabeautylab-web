@@ -14,7 +14,7 @@ const cities = {
   },
   barcelona: {
     city: 'Barcelona', branch: site + '/#barcelona', postal: '08008', street: 'Carrer de Provença, 238',
-    rates: [199,69,119,159,325,375,325], es: 'tratamientos/freckles-barcelona.html'
+    rates: [219,69,119,159,325,375,325], es: 'tratamientos/freckles-barcelona.html'
   }
 };
 const words = {

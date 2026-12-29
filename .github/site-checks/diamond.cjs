@@ -58,7 +58,7 @@ function facial(f,h){
  const links=h.slice(start,end).match(/<a [^>]+>[^<]+<\/a>/g);
  assert.equal(links.length,2);
  const reply=b?
-  'En Nohuska Beauty Lab Barcelona puedes '+links[0]+' al +34 624 011 715. Dinos qué día te va bien. Te esperamos con cita previa en el Eixample, en '+links[1]+'. El ritual vegano K-Beauty cuesta 75 € e incluye masaje facial, cervical y capilar en unos 60 minutos.':
+  'En Nohuska Beauty Lab Barcelona puedes '+links[0]+' al +34 624 011 715. Dinos qué día te va bien. Te esperamos con cita previa en el Eixample, en '+links[1]+'. El ritual vegano K-Beauty cuesta 85 € e incluye masaje facial, cervical y capilar en unos 60 minutos.':
   'Nohuska Beauty Lab está en Avinguda Sant Esteve, 40, 08402 Granollers. Si vienes del '+links[0]+', cuenta con unos 60 minutos para la higiene facial coreana. El ritual vegano de 50 € incluye masaje facial, cervical y capilar. Puedes '+links[1]+' al +34 624 011 715. Te confirmaremos la disponibilidad.';
  let matched=0;
  const out=(h.slice(0,start)+lead+reply+h.slice(end)).replace(json,(tag,raw)=>{

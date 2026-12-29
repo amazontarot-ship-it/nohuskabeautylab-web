@@ -2,6 +2,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
 const {files,cards}=require('./build_phase10.cjs');
+const reference=require('./check_phase11_reference.cjs');
 const local=require('./local_phase10.cjs').files,skin=require('./skin_phase10.cjs').files;
 const previous='554d344cc98371518edf4b5396a01f70205721a2',site='https://nohuska.com/';
 const read=f=>fs.readFileSync(f,'utf8').replace(/\r/g,'');
@@ -11,7 +12,7 @@ const rates=h=>h.match(/<a [^>]*data-rate-id=[^>]+>[^]*?<\/a>/g);
 const identity=h=>h.match(/<h1\b[^]*?<\/h1>|<header\b(?! class="category-head")[^]*?<\/header>|<footer\b[^]*?<\/footer>|<(?:img|video|source)\b[^>]*>|<link [^>]*rel="stylesheet"[^>]*>/g);
 for(const f of files){
   if([...local,...skin.slice(1)].includes(f))continue;
-  const before=execFileSync('git',['show',previous+':'+f],{encoding:'utf8'}).replace(/\r/g,'');
+  const before=reference(f,execFileSync('git',['show',previous+':'+f],{encoding:'utf8'}).replace(/\r/g,''));
   const current=read(f);
   const {repair}=require('./review_links.cjs');
   assert.ok(JSON.stringify(identity(repair(before)))===JSON.stringify(identity(current)),'Diseño o medios: '+f);
@@ -47,8 +48,8 @@ for(const f of skin){
     assert.equal(s.provider['@id'],site+'#barcelona');
     assert.equal(s.offers.priceCurrency,'EUR');
     assert.equal(s.offers.price,ref.offers.price);
-    if(id==='service')assert.equal(+s.offers.price,75);
-    if(id==='servicio-silk-skin-ritual')assert.equal(+s.offers.price,90);
+    if(id==='service')assert.equal(+s.offers.price,85);
+    if(id==='servicio-silk-skin-ritual')assert.equal(+s.offers.price,100);
   }
 }
 for(const f of [...skin,...local]){

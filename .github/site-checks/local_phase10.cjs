@@ -2,6 +2,7 @@
 // Dos intenciones distintas: escoger la forma sin pigmentar y comparar los rituales de Men.
 // Precios, intenciones, nombres y acciones salen de la carta publicada, no de una segunda tabla.
 const assert=require('node:assert/strict');
+const priceBCN=code=>require('./tarifas.cjs').tarifa('barcelona',code).price;
 const site='https://nohuska.com', card='/tratamientos/carta-barcelona.html', other='/tratamientos/carta-granollers.html';
 const pages=[
  {
@@ -40,9 +41,9 @@ const pages=[
   groups:[['Cejas, bigote y piel',['men-mantenimiento','men-premium','men-laminado','men-natural-brow','men-bigote','men-facial']],['Rituales Nohuska Men',['men-essential','men-signature','men-total','men-diamond']],['Micropigmentación de cejas',['men-microblading','men-nanoblading','men-powder-brows','men-tecnica-mixta']],['Continuidad y corrección',['men-correccion','men-repaso','men-retoque']]],
   qa:[
    ['¿Puedo hacerme las cejas sin que queden finas?','Sí. Acordamos antes qué grosor y qué bordes quieres conservar. El mantenimiento respeta la forma actual; el diseño Premium permite revisar las proporciones.'],
-   ['¿Qué incluye la limpieza facial para hombre en Barcelona?','K-Beauty Luxury Facial cuesta 75 € y dura unos 60 minutos. Es una higiene facial vegana con masaje facial, cervical y capilar. Puedes pedirla sola o combinarla con cejas en un ritual Men.'],
+   ['¿Qué incluye la limpieza facial para hombre en Barcelona?','K-Beauty Luxury Facial cuesta '+priceBCN('men-facial')+' y dura unos 60 minutos. Es una higiene facial vegana con masaje facial, cervical y capilar. Puedes pedirla sola o combinarla con cejas en un ritual Men.'],
    ['¿Qué diferencia hay entre Men Essential y Men Signature?','Essential combina diseño Premium y limpieza facial por 99 €. Signature combina laminado sin tinte y limpieza facial por 115 €. Si también quieres alisado de bigote, consulta Men Total.'],
-   ['¿El repaso está incluido en el nanoblading masculino?','No. En Barcelona la primera sesión cuesta 299 €. El repaso a las 6–8 semanas cuesta 80 € aparte. Si ya llevas pigmento, pide una valoración antes de reservar.']
+   ['¿El repaso está incluido en el nanoblading masculino?','No. En Barcelona la primera sesión cuesta '+priceBCN('men-nanoblading')+'. El repaso a las 6–8 semanas cuesta '+priceBCN('men-repaso')+' aparte. Si ya llevas pigmento, pide una valoración antes de reservar.']
   ],
   related:[['limpieza-facial','Limpieza facial coreana'],['micropigmentacion-cejas','Cejas pelo a pelo'],['micropigmentacion-capilar','Efecto rapado y densidad capilar']]
  }

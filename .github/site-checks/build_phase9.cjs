@@ -78,9 +78,10 @@ function note(x,key,a){
   const total=money((parseInt(a.price)+parseInt(fee))+' €');
   s=small(tr('Primera sesión. Repaso a las 6–8 semanas aparte: '+fee+'. Total con un repaso: ', 'Primera sessió. Repàs a les 6–8 setmanes a part: '+fee+'. Total amb un repàs: ','First session. Touch-up at 6–8 weeks charged separately: '+money(fee)+'. Total with one touch-up: ')+total+'.');
  }
- if(b&&!x.n&&/^(korean-gaze|men-(essential|signature|total|diamond)|pack-duo|pack-fortuna|bono-hydra-lips(-color)?|dermapen-[35]|(luxury|diamond)-skin-journey)$/.test(key)){
+ if(b&&/^(korean-gaze|men-(essential|signature|total|diamond)|pack-duo|pack-fortuna|bono-hydra-lips(-color)?|dermapen-[35]|(luxury|diamond)-skin-journey)$/.test(key)){
   const comp=combinado(slug,key);
-  s+=small('Por separado, '+comp.total+' · Ahorro de '+comp.saving);
+  s+=small(tr('Por separado, ','Preu per separat: ','Separate price: ')+money(comp.total)+
+    tr(' · Ahorro de ',' · Estalvi: ',' · Savings: ')+money(comp.saving));
  }
  return s;
 }

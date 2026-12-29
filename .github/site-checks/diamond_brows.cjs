@@ -3,6 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
+const {tarifa} = require('./tarifas.cjs');
 
 const routes = {
   es: 'tratamientos/micropigmentacion-cejas-',
@@ -16,7 +17,8 @@ const plain = html => html.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replac
 function answers(lang, city) {
   const b = city === 'barcelona';
   const town = b ? 'Barcelona' : 'Granollers';
-  const [micro,nano,touch] = b ? [279,299,80] : [257,277,50];
+  const [micro,nano,touch] = ['microblading','nanoblading','repaso-nohuska']
+    .map(code=>parseInt(tarifa(city,code).price,10));
   if (lang === 'ca') return [
     ['Quin preu té el nanoblading', () =>
       `A Nohuska Beauty Lab ${town}, la primera sessió de nanoblading manual costa ${nano} € i dura unes dues hores. Si cal un repàs al cap de 6–8 setmanes, es paga a part: ${touch} €. Amb un repàs, el total és de ${nano+touch} €.`],

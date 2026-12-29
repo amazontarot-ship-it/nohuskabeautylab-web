@@ -16,7 +16,7 @@ const attr=(tag,k)=>tag.match(new RegExp('\\b'+k+'="([^"]*)"'))?.[1];
 const plain=s=>s.replace(/<[^>]*>/g,'').trim();
 const first=['microblading','nanoblading','powder-brows','tecnica-mixta'];
 const amount=(code,city)=>({
- barcelona:{microblading:279,nanoblading:299,'powder-brows':289,'tecnica-mixta':329,correccion:375,'repaso-nohuska':80,'retoque-anual-cejas':177,'valoracion-cejas':0},
+ barcelona:{microblading:279,nanoblading:319,'powder-brows':289,'tecnica-mixta':339,correccion:375,'repaso-nohuska':80,'retoque-anual-cejas':177,'valoracion-cejas':0},
  granollers:{microblading:257,nanoblading:277,'powder-brows':287,'tecnica-mixta':327,correccion:350,'repaso-nohuska':50,'retoque-anual-cejas':177,'valoracion-cejas':0}
 })[city][code];
 function checkAlternates(city){
@@ -73,7 +73,7 @@ function check(city,lang){
   assert(text.includes(town),text);assert.equal(text.match(/Referencia:/g).length,1);
   assert(text.endsWith('Referencia: WEB-'+[code,city,lang].join('-').toUpperCase()+'-DIRECTO-O-DESCONOCIDO'),text);
   if(amount(code,city))assert(text.includes(cost(amount(code,city))),text);
-  if(code==='nanoblading'&&b&&en&&intent==='valuation')assert.equal(text.split('\n')[0],'Hello Nohuska Beauty Lab Barcelona. I am interested in hyperrealistic nanoblading for €299 and would like to request a free consultation. I am looking for a natural-looking result. Could you please let me know your availability?');
+  if(code==='nanoblading'&&b&&en&&intent==='valuation')assert.equal(text.split('\n')[0],'Hello Nohuska Beauty Lab Barcelona. I am interested in hyperrealistic nanoblading for €319 and would like to request a free consultation. I am looking for a natural-looking result. Could you please let me know your availability?');
   if(code==='valoracion-cejas'&&b&&en)assert.equal(text.split('\n')[0],'Hello Nohuska Beauty Lab Barcelona. I am interested in natural-looking eyebrow micropigmentation and would like to request a free personalised consultation with Valentina. Could you please let me know your availability?');
   modes.add(code+':'+intent);
  }
@@ -89,7 +89,7 @@ function check(city,lang){
   for(const a of s.potentialAction)assert(wa.has(a.target),a.target);
   if(first.includes(code)){
    assert(modes.has(code+':appointment'));assert(modes.has(code+':valuation'));
-   const card=main.split('id="'+code+'"')[1].split('</div>')[0];
+   const card=main.split('id="'+code+'"')[1].split('</div>')[0].replace(/[\u202f\u2007](?=€)/g,' ');
    assert(card.includes(cost(amount(code,city)))&&card.includes(cost(amount(code,city)+amount('repaso-nohuska',city))),file+' '+code);
   }
  }

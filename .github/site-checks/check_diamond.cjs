@@ -2,6 +2,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
 const {files,catalogues,routes}=require('./diamond.cjs');
+const reference=require('./check_phase11_reference.cjs');
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8',maxBuffer:5000000}).replace(/\r/g,'');
 const read=f=>fs.readFileSync(f,'utf8').replace(/\r/g,'');
 const before='bb0f39199c52856eaadce706787670c3fc9283a7';
@@ -14,7 +15,7 @@ const sitemap=read('sitemap.xml');
 let faq=0,changed=0,links=0,bookings=0,cta=0;
 assert.equal(new Set(files).size,34);
 for(const f of files){
- const h=read(f),prior=git('show',before+':'+f);
+ const h=read(f),prior=reference(f,git('show',before+':'+f));
  assert(sitemap.includes('<loc>'+site+f+'</loc>'),f);
  assert(!/noindex/i.test(h),f);
  assert.deepEqual(protectedParts(h),protectedParts(prior),f+' · identidad');
@@ -48,7 +49,7 @@ assert.equal(links,52);
 const directory=read('llms.txt').split('## Colaboración profesional')[0];
 for(const city of ['Granollers','Barcelona']){
  const f='tratamientos/carta-'+city.toLowerCase()+'.html';
- const h=read(f),prices=city==='Granollers'?[277,257,45,55,45,55,190,750,50]:[299,279,55,65,49,59,199,790,75];
+ const h=read(f),prices=city==='Granollers'?[277,257,45,55,45,55,190,750,50]:[319,279,55,69,49,59,219,790,85];
  const list=directory.split('### '+city)[1].split('###')[0];
  const entries=[...list.matchAll(/^- \[([^\]]+)\]\(([^)]+)\) · ([^·]+) · \[([^\]]+)\]\(([^)]+)\)\./gm)];
  assert.equal(entries.length,9,city);

@@ -215,7 +215,7 @@ ${questions}
   return head.trimEnd()+'\n'+alternates+'\n'+serialize(nodes)+'</head>'+shell;
 }
 function build(src,target=src) {
-  const es=spanish(read(src,routes.es));
+  const es=require('./phase11_skin.cjs').update(routes.es,spanish(read(src,routes.es)));
   const result=[es,...['ca','en'].map(l=>translation(es,read(src,page(1,l)),l))];
   files.forEach((f,i)=>{
     const dest=path.join(target,f);
