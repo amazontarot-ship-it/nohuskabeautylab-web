@@ -56,13 +56,35 @@ for(const c of ['granollers','barcelona']){
  }
 }
 const gaze=require('./diamond_gaze.cjs');
+function browExpected(f,html){
+ const brow=require('./brow_local.cjs');
+ const i=brow.pages.indexOf(f);
+ if(i<0||i>2)return html;
+ const candidate=brow.edit(i,html);
+ const script=/<script type="application\/ld\+json">([^]*?)<\/script>/;
+ const nodes=s=>JSON.parse(s.match(script)[1])['@graph'];
+ const services=s=>nodes(s).filter(n=>n['@type']==='Service');
+ const commercial=s=>services(s).map(x=>[x['@id'],x.name,x.offers.price,x.offers.priceCurrency,x.offers.url,x.potentialAction]);
+ assert.deepEqual(commercial(candidate),commercial(html));
+ const fixed=s=>s.split('<body')[1].replace(script,'').replace(/(<details[^>]*><summary[^>]*>.*?<\/summary><p>).*?<\/p><\/details>/gs,'$1</p></details>');
+ assert.equal(fixed(candidate),fixed(html));
+ const rate=n=>services(candidate).find(x=>Number(x.offers.price)===n);
+ assert.match(rate(55).description,/integral|Complete brow treatment/);
+ assert.notDeepEqual(rate(45).image,rate(55).image);
+ const faqs=nodes(candidate).find(x=>x['@type']==='FAQPage').mainEntity;
+ const question=faqs[i===0?0:1];
+ assert.match(question.acceptedAnswer.text,/Natural Brow™/);
+ for(const price of [45,55,10])assert(question.acceptedAnswer.text.includes(i===2?'€'+price:price+' €'));
+ assert(plain(candidate).includes(question.acceptedAnswer.text));
+ return candidate;
+}
 const localize=(f,h)=>require('./geo_bcn_2027.cjs').edit(f,require('./elite_2027.cjs').edit(f,require('./dominio_2027.cjs').localize(f,h)));
 const expectedLashes=f=>require('./omega.cjs').edit(f,localize(f,require('./phase11_brows.cjs').update(f,gaze.files.includes(f)?gaze.format(f,old(f)):old(f))));
 for(const f of pages){
  const h=read(f);
  assert(!/257\s*€.{0,8}(?:en|a)\s*Barcelona|([0-9]+)\s*€\s*\[CIUDAD\]/i.test(h),f);
  if(f==='tratamientos/nohuska-natural-brow-granollers.html'){
-  assert.equal(h,localize(f,gaze.format(f,require('./granollers_mirada.cjs').laminado(old(f)))),f);
+  assert.equal(h,browExpected(f,localize(f,gaze.format(f,require('./granollers_mirada.cjs').laminado(old(f))))),f);
  }else if(/\/(?:eyelash-extensions-|extensions-pestanyes-|laminat-celles-|brow-lamination-)/.test(f)){
   // F10: solo un enlace a precios en la franja de idiomas y sus referencias de sede.
   const city=f.includes('barcelona')?'Barcelona':'Granollers',ca=f.startsWith('ca/');
@@ -71,7 +93,7 @@ for(const f of pages){
   const anchor=' · <a href="'+url+'">'+(ca?'Tractaments i preus a ':'Treatments and prices in ')+city+'</a>';
   assert.equal(h.split(anchor).length,2,f);
   const script=/<script type="application\/ld\+json">([^]*?)<\/script>/;
-  const baseline=require('./brow_menu.cjs').edit(f,expectedLashes(f));
+  const baseline=browExpected(f,require('./brow_menu.cjs').edit(f,expectedLashes(f)));
   assert.equal(h.replace(anchor,'').replace(script,''),baseline.replace(script,''),f);
   const expected=JSON.parse(baseline.match(script)[1]);
   const branch=expected['@graph'].find(n=>n.address?.addressLocality===city);
