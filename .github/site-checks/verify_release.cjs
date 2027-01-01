@@ -38,8 +38,9 @@ require('./booking_barcelona.cjs').build(out);
 require('./brow_local.cjs').build(out);
 require('./lash_local.cjs').build(out);
 require('./hiperrealismo.cjs').build(out);
+require('./nano_granollers.cjs').build(out,root);
 const files=fs.readdirSync(out,{recursive:true}).map(f=>f.replaceAll('\\','/')).filter(f=>fs.statSync(path.join(out,f)).isFile());
-assert.equal(files.length,292);
+assert.equal(files.length,294);
 for(const f of files){
  const expected=fs.readFileSync(path.join(out,f)),actual=fs.readFileSync(path.join(root,f));
  const normalize=b=>b.toString().replace(/\r/g,'');

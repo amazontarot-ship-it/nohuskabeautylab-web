@@ -19,8 +19,9 @@ for(const f of files){
  assert(sitemap.includes('<loc>'+site+f+'</loc>'),f);
  assert(!/noindex/i.test(h),f);
  const expected=/^(ca|en)\//.test(f)?require('./brow_menu.cjs').edit(f,prior):prior;
- assert.deepEqual(protectedParts(h),protectedParts(expected),f+' · identidad');
- assert.deepEqual(contacts(h),contacts(prior),f+' · contacto');
+ const reviewed=require('./nano_granollers.cjs').approvedReference(f,expected);
+ assert.deepEqual(protectedParts(h),protectedParts(reviewed),f+' · identidad');
+ assert.deepEqual(contacts(h),contacts(require('./nano_granollers.cjs').approvedReference(f,prior)),f+' · contacto');
  cta+=contacts(h).length;
  assert(Buffer.byteLength(h)<150000,f);
  const faqFor=s=>graph(s).filter(n=>n['@type']==='FAQPage').flatMap(n=>n.mainEntity);
