@@ -94,13 +94,15 @@ for(const f of pages){
   assert.equal(h.split(anchor).length,2,f);
   const script=/<script type="application\/ld\+json">([^]*?)<\/script>/;
   const baseline=browExpected(f,require('./brow_menu.cjs').edit(f,expectedLashes(f)));
-  assert.equal(h.replace(anchor,'').replace(script,''),baseline.replace(script,''),f);
   const expected=JSON.parse(baseline.match(script)[1]);
   const branch=expected['@graph'].find(n=>n.address?.addressLocality===city);
   branch.hasOfferCatalog={'@id':origin+card+'#catalogo'};
   const page=expected['@graph'].find(n=>n['@type']==='WebPage');
   page.relatedLink=[].concat(page.relatedLink||[],origin+url);
-  assert.deepEqual(JSON.parse(h.match(script)[1]),expected,f);
- }else if(/\/(?:laminado-cejas-barcelona|extensiones-pestanas-)/.test(f))assert.equal(h,expectedLashes(f),f);
+  const withCard=baseline.replace(script,()=>'<script type="application/ld+json">'+JSON.stringify(expected)+'</script>');
+  const localized=require('./lash_local.cjs').edit(f,withCard);
+  assert.equal(h.replace(anchor,'').replace(script,''),localized.replace(script,''),f);
+  assert.deepEqual(JSON.parse(h.match(script)[1]),JSON.parse(localized.match(script)[1]),f);
+ }else if(/\/(?:laminado-cejas-barcelona|extensiones-pestanas-)/.test(f))assert.equal(h,require('./lash_local.cjs').edit(f,expectedLashes(f)),f);
 }
 console.log('PASS: PMU ES & retained URLs, prices, FAQ, media and previous language pages.',{questions,offerCount,contacts});

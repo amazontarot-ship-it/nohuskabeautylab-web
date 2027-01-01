@@ -65,7 +65,24 @@ function check(read){
   if(city==='barcelona')assert.match(main,/indicaciones de acceso|access details|indicacions d’accés/,pathname);
   assert(main.includes('90 min')&&main.includes('Valentina')&&main.includes('2–3'),pathname);
   for(const amount of doc.rates)assert(main.includes(price(amount)),pathname+' · '+amount);
-  const amounts=[...main.matchAll(/€(\d+)|(\d+)\s*€/g)].map(m=>Number(m[1]||m[2]));
+  // The Granollers comparison FAQ links to three non-extension treatments.
+  // Validate price, language and tariff row before excluding just these links.
+  let extensions=html.match(/<main\b[^>]*>([^]*?)<\/main>/)[1];
+  if(city==='granollers' && lang!=='es'){
+   const card=lang==='ca'?'/ca/tractaments-preus-granollers.html':'/en/treatments-prices-granollers.html';
+   for(const [code,n] of [['tinte-pestanas',10],['lifting-sin-tinte',45],['lifting-con-tinte',55]]){
+    const ref=card+'#tarifa-'+code;
+    const links=[...extensions.matchAll(/<a [^>]+>[^<]+<\/a>/g)].filter(m=>attr(m[0],'href')===ref);
+    assert.equal(links.length,1,ref);
+    const phrase=links[0][0]+(lang==='ca'&&code==='tinte-pestanas'?' costa 10 €':'');
+    assert.ok(extensions.includes(phrase),ref);
+    assert.deepEqual(plain(phrase).match(/€\d+|\d+\s*€/g),[price(n)],ref);
+    const row=read(card).split('<li id="tarifa-'+code+'">')[1].split('</li>')[0];
+    assert.ok(plain(row).includes(price(n)),ref);
+    extensions=extensions.replace(phrase,'');
+   }
+  }
+  const amounts=[...plain(extensions).matchAll(/€(\d+)|(\d+)\s*€/g)].map(m=>Number(m[1]||m[2]));
   assert(amounts.every(n=>doc.rates.includes(n)),pathname+' · importe de otra sede: '+amounts);
   assert.equal(amounts[0],doc.rates[0],pathname+' · importe destacado');
   if(city==='barcelona')assert.match(main,/sin suplementos|no extra charge|sense suplements/i,pathname);
