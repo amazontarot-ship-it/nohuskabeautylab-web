@@ -245,17 +245,25 @@
   }
   function selectedBranch() {
     var match = /^#cita-(barcelona|granollers)$/.exec(window.location.hash);
-    var selected = new URLSearchParams(window.location.search).get("sede");
-    if (!match) return isBranch(selected) ? selected : "";
+    var params = new URLSearchParams(window.location.search);
+    var selected = params.get("sede");
+    // Enlace de reserva publicado en la ficha de Granollers. No inferir la sede
+    // del referente, cookies, campañas anteriores ni de otras páginas o perfiles.
+    var mapsBooking = (path === "/" || path === "/index.html") &&
+      window.location.hash === "#reserva" && !params.has("sede") &&
+      params.get("utm_source") === "google" && params.get("utm_medium") === "organic" &&
+      params.get("utm_campaign") === "reserva_perfil_empresa";
+    var requested = match ? match[1] : (mapsBooking ? "granollers" : "");
+    if (!requested) return isBranch(selected) ? selected : "";
     // Mantener la elección al saltar a otra sección o recargar, sin añadir pasos al historial.
-    if (selected !== match[1] && window.history && window.history.replaceState) {
+    if (selected !== requested && window.history && window.history.replaceState) {
       try {
         var current = new URL(window.location.href);
-        current.searchParams.set("sede", match[1]);
+        current.searchParams.set("sede", requested);
         window.history.replaceState(window.history.state, "", current.href);
       } catch (ignore) { /* El fragmento sigue identificando la sede. */ }
     }
-    return match[1];
+    return requested;
   }
   function getLocation() {
     if (mensMenu) return selectedBranch() || "granollers";
