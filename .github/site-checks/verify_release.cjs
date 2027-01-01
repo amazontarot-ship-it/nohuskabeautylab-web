@@ -40,6 +40,7 @@ require('./lash_local.cjs').build(out);
 require('./hiperrealismo.cjs').build(out);
 require('./nano_granollers.cjs').build(out,root);
 require('./signature_granollers.cjs').build(out);
+require('./skin_granollers.cjs').build(out);
 const files=fs.readdirSync(out,{recursive:true}).map(f=>f.replaceAll('\\','/')).filter(f=>fs.statSync(path.join(out,f)).isFile());
 assert.equal(files.length,294);
 for(const f of files){
