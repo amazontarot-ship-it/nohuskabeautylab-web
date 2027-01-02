@@ -43,6 +43,8 @@ require('./signature_granollers.cjs').build(out);
 require('./skin_granollers.cjs').build(out);
 require('./centro_granollers.cjs').build(out);
 require('./reserva_mapa_granollers.cjs').build(out);
+require('./mirada_directa.cjs').build(out);
+require('./test_mirada_directa.cjs');
 require('./test_reserva_mapa.cjs');
 const files=fs.readdirSync(out,{recursive:true}).map(f=>f.replaceAll('\\','/')).filter(f=>fs.statSync(path.join(out,f)).isFile());
 assert.equal(files.length,294);

@@ -84,7 +84,8 @@ for(const f of pages){
  const h=read(f);
  assert(!/257\s*€.{0,8}(?:en|a)\s*Barcelona|([0-9]+)\s*€\s*\[CIUDAD\]/i.test(h),f);
  if(f==='tratamientos/nohuska-natural-brow-granollers.html'){
-  assert.equal(h,browExpected(f,localize(f,gaze.format(f,require('./granollers_mirada.cjs').laminado(old(f))))),f);
+  const baseline=browExpected(f,localize(f,gaze.format(f,require('./granollers_mirada.cjs').laminado(old(f)))));
+  assert.equal(h,require('./mirada_directa.cjs').edit(f,baseline),f);
  }else if(/\/(?:eyelash-extensions-|extensions-pestanyes-|laminat-celles-|brow-lamination-)/.test(f)){
   // F10: solo un enlace a precios en la franja de idiomas y sus referencias de sede.
   const city=f.includes('barcelona')?'Barcelona':'Granollers',ca=f.startsWith('ca/');
@@ -103,6 +104,9 @@ for(const f of pages){
   const localized=require('./lash_local.cjs').edit(f,withCard);
   assert.equal(h.replace(anchor,'').replace(script,''),localized.replace(script,''),f);
   assert.deepEqual(JSON.parse(h.match(script)[1]),JSON.parse(localized.match(script)[1]),f);
- }else if(/\/(?:laminado-cejas-barcelona|extensiones-pestanas-)/.test(f))assert.equal(h,require('./lash_local.cjs').edit(f,expectedLashes(f)),f);
+ }else if(/\/(?:laminado-cejas-barcelona|extensiones-pestanas-)/.test(f)){
+  const baseline=require('./lash_local.cjs').edit(f,expectedLashes(f));
+  assert.equal(h,require('./mirada_directa.cjs').edit(f,baseline),f);
+ }
 }
 console.log('PASS: PMU ES & retained URLs, prices, FAQ, media and previous language pages.',{questions,offerCount,contacts});

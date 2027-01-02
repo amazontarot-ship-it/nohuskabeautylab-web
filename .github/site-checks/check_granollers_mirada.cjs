@@ -29,6 +29,10 @@ pages.forEach((f,i)=>{
   const mixed=['guias/lifting-o-extensiones-pestanas.html','tratamientos/pestanas-valles-oriental.html'].includes(f);
   const expected=mixed?require('./review_links.cjs').repairLashBooking(f,before):before;
   const protectedTags=identity(f==='index.html'?require('./review_links.cjs').repair(expected):expected);
+  if(f==='tratamientos/cejas-granollers.html'){
+    assert.equal(protectedTags[0],'<title>Diseño de cejas en Granollers | Depilación y laminado · Nohuska</title>');
+    protectedTags[0]='<title>Diseño y depilación de cejas en Granollers | Nohuska</title>';
+  }
   if(f==='tratamientos/pestanas-granollers.html'){
     assert.equal(protectedTags[0],'<title>Pestañas en Granollers | Lifting y extensiones · Nohuska</title>');
     protectedTags[0]='<title>Pestañas en Granollers | Tinte, lifting y extensiones · Nohuska</title>';

@@ -21,7 +21,20 @@ for(const f of files){
  const expected=/^(ca|en)\//.test(f)?require('./brow_menu.cjs').edit(f,prior):prior;
  const reviewed=require('./nano_granollers.cjs').approvedReference(f,expected);
  assert.deepEqual(protectedParts(h),protectedParts(reviewed),f+' · identidad');
- assert.deepEqual(contacts(h),contacts(require('./nano_granollers.cjs').approvedReference(f,prior)),f+' · contacto');
+ const originalLinks=contacts(require('./nano_granollers.cjs').approvedReference(f,prior));
+ const repeated={
+  'tratamientos/nohuska-natural-brow-granollers.html':['laminado','natural'],
+  'tratamientos/lifting-pestanas-granollers.html':['lifting']
+ }[f] || [];
+ const currentLinks=contacts(h);
+ for(const slot of repeated){
+  const i=currentLinks.findIndex(a=>a.includes('data-cta-position="faq-gr-'+slot+'"'));
+  assert(i>=0,slot);
+  const [copy]=currentLinks.splice(i,1);
+  const href=copy.match(/ href="[^"]+"/)[0];
+  assert(originalLinks.some(a=>a.includes(href)),slot+' · el enlace debe existir en la versión anterior');
+ }
+ assert.deepEqual(currentLinks,originalLinks,f+' · contacto');
  cta+=contacts(h).length;
  assert(Buffer.byteLength(h)<150000,f);
  const faqFor=s=>graph(s).filter(n=>n['@type']==='FAQPage').flatMap(n=>n.mainEntity);
